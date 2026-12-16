@@ -14,7 +14,19 @@ if (hasReleaseKeystore) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val syncLegalNotices by tasks.registering(Sync::class) {
+    from(rootProject.file("../../LICENSE"))
+    from(rootProject.file("../../THIRD-PARTY-NOTICES.md"))
+    from(rootProject.file("../../licenses")) { into("licenses") }
+    into(layout.buildDirectory.dir("generated/legalAssets/legal"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(syncLegalNotices)
+}
+
 android {
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets").get().asFile)
     namespace = "com.jianji.jianji_mobile"
     // Round29 A1：receive_sharing_intent 要求 compileSdk 37（compileSdk 向后兼容；target/min 不动）。
     // AGP 9.1 推荐上限是 36，越限时加系统属性 suppressUnsupportedCompileSdk 压制告警。

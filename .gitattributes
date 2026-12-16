@@ -5,3 +5,5 @@
 # 后两种由程序读出（换行统一成 LF）；磁盘文件若被检出成 CRLF，就和它们不逐字节一致。
 # 发版流水线在 Windows 上跑测试、检出即 CRLF，技能包的那条一致性测试会红（2026-12-12 全新检出模拟抓到）。
 frontend/skills/jianji/SKILL.md text eol=lf
+# Preserve upstream license bytes because FILES-SHA256.json hashes the original text.
+licenses/** -text

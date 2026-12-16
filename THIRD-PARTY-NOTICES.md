@@ -2,6 +2,17 @@
 
 此清单覆盖源码仓库中能确认的主要直接运行依赖和随应用分发的前端组件。版本以对应锁文件或随包文件为准。传递依赖、平台系统库和构建工具可能另有许可证；对外分发安装包或容器镜像前，维护者仍需依据实际产物生成完整依赖清单并保留相应版权声明与许可证文本。
 
+## 已保留的许可材料
+
+`licenses/` 保存上游许可原文、版权声明和来源记录，不改变这些组件的独立许可。`licenses/FILES-SHA256.json` 可用于核对材料是否缺失或被改动；运行 `python tools/test-license-materials.py` 检查文本哈希、锁定依赖对应关系及三端打包入口。
+
+- `licenses/python/PYTHON-SOURCES.json`：37 个锁定包的官方归档及许可文件来源；36 个 sdist 和 1 个 Windows wheel 的哈希均匹配锁文件。
+- `licenses/web/WEB-SOURCES.json`：前端资源、CodeMirror/Lezer、可确认版本的 Mermaid 内嵌依赖及字体许可材料。两个 WOFF2 的精确上游二进制版本尚未确立；本地文件哈希只是指纹，不是来源认证。Mermaid 无版本内嵌依赖仍需按实际 bundle 核对。
+- `licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json`：PyMuPDF/MuPDF 源码归档地址、哈希与上游法律材料。这里不内置完整引擎源码，也不是源码提供义务已履行的证明。
+- `licenses/android/SOURCES.json`：172 个托管包的许可文本和 Flutter SDK/Material Icons 许可。其中 164 项为包缓存名称/版本对应，未认证原始归档哈希；8 项官方归档已匹配锁文件。覆盖范围含开发包和非 Android 平台包，不是 APK 的实际依赖闭包。
+
+Windows 打包配置、Dockerfile 和 Android Gradle 配置均显式收录根目录 `LICENSE`、本说明及 `licenses/`。Android 放入 APK 的 `assets/legal/`；这项配置不替代对最终安装包、镜像及原生库的发行核验。
+
 ## 服务端运行依赖
 
 | 组件 | 锁定版本 | 许可证 |
@@ -36,7 +47,7 @@ Mermaid 文件包含其依赖的版权和许可片段，应随分发继续保留
 
 ## Android
 
-`mobile/pubspec.lock` 有 180 个锁定项：8 个 Flutter SDK 包、172 个托管包；`flutter pub deps --json` 显示 20 个直接运行依赖和 144 个非开发依赖图节点，另有 36 个开发依赖节点。本机缓存中已找到 172 个托管包的许可证文件。以下直接托管依赖按锁定版本根目录的 `LICENSE` 文本核对：
+`mobile/pubspec.lock` 有 180 个锁定项：8 个 Flutter SDK 包、172 个托管包；`flutter pub deps --json` 显示 20 个直接运行依赖和 144 个非开发依赖图节点，另有 36 个开发依赖节点。172 个托管包均已将其许可原文纳入 `licenses/android/`，对应包名、版本、锁文件 checksum、来源类型与文本 SHA-256 见 `licenses/android/SOURCES.json`。对 164 个缓存包，仅核对了缓存中的 pubspec 名称/版本，未验证原始归档哈希；其余 8 个官方归档哈希与锁文件一致。
 
 | 组件 | 版本 | 许可证 |
 |---|---:|---|
@@ -76,14 +87,14 @@ Android 平台实现包的锁定版本及许可证文本初核如下：
 
 传递包的自动分类只能用于定位；部分许可证文件带有额外第三方声明，尚未逐项复核，因此不能把扫描分类当成最终清单。
 
-SQLite 相关锁定包的 Dart 代码许可如下：`sqlite3` 3.6.0、`sqlite3_flutter_libs` 0.6.0+eol 与 `sqlcipher_flutter_libs` 0.7.0+eol 均带 MIT 许可证文本；后两个版本的上游说明称其不再提供原生库。`sqlcipher_flutter_libs` 的许可证文件还附有 OpenSSL Apache-2.0 许可文本。候选采用 `sqlite3` 3.6.0 默认的版本锁定预编译原生 SQLite；其 hook 校验下载文件 SHA-256，上游说明每个 native build 提供 CycloneDX SBOM。已在候选中完成一次 Android debug 构建：SQLite hook 输出 `dynamic_loading_bundle`，APK 包含 `lib/arm64-v8a/libsqlite3.so`、`lib/armeabi-v7a/libsqlite3.so` 和 `lib/x86_64/libsqlite3.so`；该 APK SHA-256 为 `958d66b6d11b07e6ad2d4a28eecd17ec56fc12abf9419cd614493ca8764e7658`。SQLite 原生库不依赖 Android 系统私有库。由于只读 API 36 模拟器已安装同包应用，本轮未覆盖安装候选 APK，未完成应用层数据库运行烟测；因此这里只确认构建产物闭包，不宣称运行时验证通过。发行前仍须从最终发布 APK 和该次构建 SBOM 核对组件、许可证文本与对应源码。
+SQLite 相关锁定包的 Dart 代码许可如下：`sqlite3` 3.6.0、`sqlite3_flutter_libs` 0.6.0+eol 与 `sqlcipher_flutter_libs` 0.7.0+eol 均带 MIT 许可证文本；后两个版本的上游说明称其不再提供原生库。`sqlcipher_flutter_libs` 的许可证文件还附有 OpenSSL Apache-2.0 许可文本。候选采用 `sqlite3` 3.6.0 默认的版本锁定预编译原生 SQLite；其 hook 校验下载文件 SHA-256，上游说明每个 native build 提供 CycloneDX SBOM。隔离副本的 Android debug APK 构建确认三个 ABI 均包含 `libsqlite3.so`；构建 hook 选择 `dynamic_loading_bundle`，字体及 Flutter `NOTICES.Z` 也存在。新 APK 的 `assets/legal/` 共 354 个文件（根许可证、本文及 `licenses/` 下 352 个文件），均与候选内容逐字节一致。该验证只覆盖此 debug APK 中已检查的许可证资产和 SQLite 库，不证明完整原生依赖闭包已核验。Flutter 静态分析及 Windows 宿主 116 项测试通过，但 Android 应用层数据库运行烟测未完成：尝试的临时模拟器未成功隔离已有同包应用，安装被签名冲突拒绝后已停止，未卸载或覆盖应用。发行前仍须从最终发布 APK 和该次构建 SBOM 核对组件、许可证文本与对应源码。
 
-锁文件还包含开发/构建依赖及非 Android 平台插件，不能直接代表 APK 的实际依赖闭包。Flutter SDK 附带的许可证文本为 BSD-3-Clause；`material_ui` 1.11.1 许可证文本同为 BSD-3-Clause。`uses-material-design: true` 会使用 Flutter SDK 的 Material Icons 字体；SDK 随字体提供的许可证是 CC BY 4.0，发行 APK 时应提供所需署名和许可链接。Android 发行前仍需从实际构建产物核实平台插件、Gradle 依赖和原生库，逐项确认许可证版本，并提供必需的版权与许可证文本。
+锁文件还包含开发/构建依赖及非 Android 平台插件，不能直接代表 APK 的实际依赖闭包。Flutter SDK 附带的许可证文本为 BSD-3-Clause；`material_ui` 1.11.1 许可证文本同为 BSD-3-Clause。`uses-material-design: true` 会使用 Flutter SDK 的 Material Icons 字体；SDK 随字体提供的许可为 CC BY 4.0。隔离副本重建的 Android debug APK 已确认该原文位于 `assets/legal/licenses/android/materialicons_license.txt`，且与候选文件逐字节一致。另一个前次测试 APK 未包含新加的 `assets/legal/`，不作为本次资产验证证据；上述 debug APK 验证也不替代正式发行物完整 SBOM/原生依赖核查。
 
 ## 构建依赖与传递依赖
 
-- Python 运行依赖和传递依赖版本由 `backend/requirements-locked.txt` 锁定。对锁定的 36 个包查询 PyPI 精确版本元数据，36 个均提供许可证字段；复合表达式应保留原始选择语义。元数据存在不等于发行 wheel 中的许可证文本已收集或核实。
-- Web 测试及构建依赖由 `package-lock.json` 锁定，共 51 项：48 项元数据标为 MIT，3 项 Playwright 包标为 Apache-2.0。锁文件含平台可选包；最终应按实际构建闭包及随应用分发的 bundle 核对声明和许可证文本。
+- Python 运行依赖和传递依赖版本由 `backend/requirements-locked.txt` 锁定，共 37 项（含平台条件依赖）。`licenses/python/PYTHON-SOURCES.json` 记录 36 个官方 sdist 及 pywin32 的官方 Windows wheel；归档哈希均在锁文件中，许可原文已收集。此材料不等于各平台 wheel 内嵌原生依赖已全部核验。
+- Web 测试及构建依赖由 `package-lock.json` 锁定，共 51 项：48 项元数据标为 MIT，3 项 Playwright 包标为 Apache-2.0。`licenses/web/WEB-SOURCES.json` 为 25 项保存许可全文；另有 26 个 esbuild 平台包的 npm tarball 未带许可全文。锁文件含平台可选项；最终仍须按实际构建闭包及随应用分发的 bundle 核对声明和许可文本。
 - Android 依赖版本由 `mobile/pubspec.lock` 锁定；该文件本身不含完整许可证结论，也不等于 APK 物料清单。
 - PyInstaller 构建依赖为 GPL-2.0 with Bootloader Exception；仅作为构建工具使用。若分发其生成物，仍应检查对应版本和生成物条款。
 - Docker 基础镜像、操作系统软件包和平台构建工具须按最终产物单独核对。

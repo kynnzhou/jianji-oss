@@ -1,0 +1,675 @@
+{
+  "scope": "Web vendor resources distributed in source tree",
+  "packages": [
+    {
+      "name": "highlight.js",
+      "version": "11.11.1",
+      "license": "BSD-3-Clause",
+      "registry_url": "https://registry.npmjs.org/highlight.js/-/highlight.js-11.11.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "fbc9443263e976583bd5640e550b77f84d8d7e19fc8408dfe53776a5bae7ed39",
+      "license_path": "licenses/web/highlightjs/LICENSE",
+      "license_sha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+      "distributed_bundle": "frontend/vendor/hljs.min.js",
+      "distributed_bundle_sha256": "f1e7fac1af8089b2281e623dbbd49e4dc307b51074e02a4d6473959688f556db"
+    },
+    {
+      "name": "mermaid",
+      "version": "12.2.0",
+      "license": "MIT",
+      "registry_url": "https://registry.npmjs.org/mermaid/-/mermaid-12.2.0.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "071914164d0f6d53e5c26a10a220230d4ae8d37ed0f2263fbf072266f0af3a0a",
+      "license_path": "licenses/web/mermaid/LICENSE",
+      "license_sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+      "distributed_bundle": "frontend/vendor/mermaid/mermaid.min.js",
+      "distributed_bundle_sha256": "a85b011b0bc3923d0fbfa25846bc491293b9dbde241ab13860fd5c906ae9387b"
+    },
+    {
+      "name": "katex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "registry_url": "https://registry.npmjs.org/katex/-/katex-0.19.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "24da5a599eb2fcede2e270b99a6ff48bca816beecc95feeb84e8cccbd1bb34fd",
+      "license_path": "licenses/web/katex/LICENSE",
+      "license_sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+      "distributed_bundle": "frontend/vendor/katex/katex.min.js",
+      "distributed_bundle_sha256": "fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc"
+    }
+  ],
+  "codemirror_bundle_dependencies": [
+    {
+      "name": "@codemirror/autocomplete",
+      "version": "6.20.3",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/autocomplete/-/autocomplete-6.20.3.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "0060be265a063bfd1a35adf59937217c2b9d1560abde4d717e15c3d1ffaf98de",
+      "license_path": "licenses/web/codemirror/codemirror__autocomplete/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/commands",
+      "version": "6.11.1",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/commands/-/commands-6.11.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "f477f46d8c00278e1b387baebd53bd6556fd5f3c7401ebe2a05543600fcbff0f",
+      "license_path": "licenses/web/codemirror/codemirror__commands/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/lang-css",
+      "version": "6.3.1",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-css/-/lang-css-6.3.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "48d29b0297b1afab1f4e6bfd80061749de46e7037e3f943f1ca355bc08af400e",
+      "license_path": "licenses/web/codemirror/codemirror__lang-css/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/lang-html",
+      "version": "6.4.12",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-html/-/lang-html-6.4.12.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "1e0ee63c7507765866f069227481994a563510c1c3e1ae8ce7dcb90864783044",
+      "license_path": "licenses/web/codemirror/codemirror__lang-html/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/lang-javascript",
+      "version": "6.2.5",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-javascript/-/lang-javascript-6.2.5.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "58578e6e8612d9f51da46b26c768970a956f6e10083254d7d0807db75a56710f",
+      "license_path": "licenses/web/codemirror/codemirror__lang-javascript/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/lang-markdown",
+      "version": "6.5.2",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-markdown/-/lang-markdown-6.5.2.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "071566be4017c63b791fd934c05a2c750f8d9db58b92a9e9adcd8baa8d7ccab7",
+      "license_path": "licenses/web/codemirror/codemirror__lang-markdown/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/language",
+      "version": "6.12.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/language/-/language-6.12.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "5e49acf55fde65ce9848068f0f06478be9ec71f818e91de6eca00824e9152226",
+      "license_path": "licenses/web/codemirror/codemirror__language/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/lint",
+      "version": "6.9.7",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lint/-/lint-6.9.7.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "934a9dbd3dd10ea35e7dc3aa3a3cd0609edd53d040d4a44dac2cbf678592d691",
+      "license_path": "licenses/web/codemirror/codemirror__lint/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/state",
+      "version": "6.7.6",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/state/-/state-6.7.6.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "91d75acc955ceeaf86af9396c11cda7694fe6222aac8427fa033d89eff5ac839",
+      "license_path": "licenses/web/codemirror/codemirror__state/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@codemirror/view",
+      "version": "6.43.13",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/view/-/view-6.43.13.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "1246c9b6e1ad1d9d870b3e67672d3a8f8c9bc73af3b63c081c1549a94d5850db",
+      "license_path": "licenses/web/codemirror/codemirror__view/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07"
+    },
+    {
+      "name": "@lezer/common",
+      "version": "1.5.3",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/common/-/common-1.5.3.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "a8854639c04adabe5e72c26fa2876475116dc099ae5aa02250a5a938bb5ea4ae",
+      "license_path": "licenses/web/codemirror/lezer__common/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/css",
+      "version": "1.3.8",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/css/-/css-1.3.8.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "dfc84aa24809e0e06bc1fec8a8ad40b033c4b613360b3f069d14824483e7661b",
+      "license_path": "licenses/web/codemirror/lezer__css/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/highlight",
+      "version": "1.2.5",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/highlight/-/highlight-1.2.5.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "e349eec1ff4382439c1e6286ae937e0203a8349c5192e2e133863391775ac7ff",
+      "license_path": "licenses/web/codemirror/lezer__highlight/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/html",
+      "version": "1.3.13",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/html/-/html-1.3.13.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "3b5b2276cf2ef11fced6ac5624af47f0e44545dcdd2ffe1dc86d5c773c84e092",
+      "license_path": "licenses/web/codemirror/lezer__html/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/javascript",
+      "version": "1.5.6",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/javascript/-/javascript-1.5.6.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "f82e3176800656e8ff920988be92b221a8526403f62c5eeadf055e090812ed4d",
+      "license_path": "licenses/web/codemirror/lezer__javascript/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/lr",
+      "version": "1.4.10",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/lr/-/lr-1.4.10.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "c71e654cd0d153898e744a613bb82714fcd3c7d8e4df8cef7d193fd5ddfa6015",
+      "license_path": "licenses/web/codemirror/lezer__lr/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba"
+    },
+    {
+      "name": "@lezer/markdown",
+      "version": "1.7.2",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/markdown/-/markdown-1.7.2.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "bb09db4a9a59282dcf010fe3493cfef820df6759651e1e75ab230d7587e15a48",
+      "license_path": "licenses/web/codemirror/lezer__markdown/LICENSE",
+      "license_sha256": "54bd812a6d334e0c438b78a43cea74b67e882739fd3450115ddc7c52be5706c1"
+    },
+    {
+      "name": "@marijn/find-cluster-break",
+      "version": "1.0.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@marijn/find-cluster-break/-/find-cluster-break-1.0.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "5d12b770b64d46632c84fcd18e1d4c09f195ed0f5dbc71f94a41f0af333eaeae",
+      "license_path": "licenses/web/codemirror/marijn__find-cluster-break/LICENSE",
+      "license_sha256": "9360b00fdd091f05c783b568bdd46c679c41b72415599252de98949462ea1acb"
+    },
+    {
+      "name": "crelt",
+      "version": "1.0.7",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/crelt/-/crelt-1.0.7.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "3542299c0278fdc26aceb2b13d31bffbcb89d7367706bbc457130e3fd103c03e",
+      "license_path": "licenses/web/codemirror/crelt/LICENSE",
+      "license_sha256": "23852ebf6aef7fadffc92514b3c5df163a8651f2c3ed0dbb494cb49d93bd5de5"
+    },
+    {
+      "name": "style-mod",
+      "version": "4.1.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/style-mod/-/style-mod-4.1.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "769073434ab698eb035cbaa9df5d028231c25d95bc7b8676a46d603fb2e89e39",
+      "license_path": "licenses/web/codemirror/style-mod/LICENSE",
+      "license_sha256": "cb4474e26547397169061d3586c00022cda5330a1b64fa13e872319f3b63aff1"
+    },
+    {
+      "name": "w3c-keyname",
+      "version": "2.2.8",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/w3c-keyname/-/w3c-keyname-2.2.8.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "05d21484026d1f2dd842c843181e391e66d60f1d5dff292d562c3f40302dab36",
+      "license_path": "licenses/web/codemirror/w3c-keyname/LICENSE",
+      "license_sha256": "869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884"
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Inter",
+      "version": "Source revision 3ac1bd32a473ea60d40d8f444820247e96dd7e70; binary font release not embedded in WOFF2",
+      "license": "OFL-1.1",
+      "license_source_url": "https://raw.githubusercontent.com/rsms/inter/3ac1bd32a473ea60d40d8f444820247e96dd7e70/LICENSE.txt",
+      "license_path": "licenses/web/fonts/inter/OFL.txt",
+      "license_sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "distributed_file": "frontend/vendor/inter-latin-wght-normal.woff2",
+      "distributed_file_sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "license_source_revision": "3ac1bd32a473ea60d40d8f444820247e96dd7e70",
+      "immutable_source_license_hash_verified": true,
+      "binary_provenance": "Not established: bundled WOFF2 hash is an inventory hash, not proof of exact upstream release."
+    },
+    {
+      "name": "JetBrains Mono",
+      "version": "Source revision 61cf0cedc2d9d29efcab968e97707d6899133e68; binary font release not embedded in WOFF2",
+      "license": "OFL-1.1",
+      "license_source_url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/61cf0cedc2d9d29efcab968e97707d6899133e68/OFL.txt",
+      "license_path": "licenses/web/fonts/jetbrains-mono/OFL.txt",
+      "license_sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "distributed_file": "frontend/vendor/jetbrains-mono-latin-wght-normal.woff2",
+      "distributed_file_sha256": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      "license_source_revision": "61cf0cedc2d9d29efcab968e97707d6899133e68",
+      "immutable_source_license_hash_verified": true,
+      "binary_provenance": "Not established: bundled WOFF2 hash is an inventory hash, not proof of exact upstream release."
+    }
+  ],
+  "mermaid_embedded_licenses": [
+    {
+      "name": "dompurify",
+      "version": "3.4.12",
+      "version_evidence": "literal version in distributed Mermaid bundle or bundled license block",
+      "license": "(MPL-2.0 OR Apache-2.0)",
+      "source_url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.12.tgz",
+      "archive_sha256": "4fd255d4cd435ffc74d59b7ffa8b4a92f8e4a7fc84faf1d0f9d298cd7d741616",
+      "files": [
+        {
+          "source_member": "package/LICENSE",
+          "path": "licenses/web/mermaid-dependencies/dompurify/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.18.1",
+      "version_evidence": "literal version in distributed Mermaid bundle or bundled license block",
+      "license": "MIT",
+      "source_url": "https://registry.npmjs.org/lodash-es/-/lodash-es-4.18.1.tgz",
+      "archive_sha256": "b0c810e5cd4cd580ed7b18fc71384b9a80c151dc5c85b1729bd656a49e3f16f8",
+      "files": [
+        {
+          "source_member": "package/LICENSE",
+          "path": "licenses/web/mermaid-dependencies/lodash-es/LICENSE",
+          "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc"
+        }
+      ]
+    },
+    {
+      "name": "katex",
+      "version": "0.18.11",
+      "version_evidence": "literal version in distributed Mermaid bundle or bundled license block",
+      "license": "MIT",
+      "source_url": "https://registry.npmjs.org/katex/-/katex-0.18.11.tgz",
+      "archive_sha256": "a11d6ab44180c6e25a09108c6c391866d0600b49a61ef725368d567f4918ffc3",
+      "files": [
+        {
+          "source_member": "package/LICENSE",
+          "path": "licenses/web/mermaid-dependencies/katex/LICENSE",
+          "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The CM6 package list follows package-lock.json, not an independently reproducible bundle build.",
+    "Font license texts come from official upstream repositories; exact font release and byte provenance have not yet been established.",
+    "Mermaid dependency declarations are ranges, not a transitive lock: unversioned bundled dependencies remain to be matched."
+  ],
+  "distributed_asset_sha256": {
+    "frontend/vendor/hljs.min.js": "f1e7fac1af8089b2281e623dbbd49e4dc307b51074e02a4d6473959688f556db",
+    "frontend/vendor/mermaid/mermaid.min.js": "a85b011b0bc3923d0fbfa25846bc491293b9dbde241ab13860fd5c906ae9387b",
+    "frontend/vendor/katex/katex.min.js": "fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc",
+    "frontend/vendor/katex/katex.min.css": "fee530f17401430d694d521db1e6aa6676398986874bf18dfaa3565d52d9f2ac",
+    "frontend/vendor/cm6/cm6.bundle.js": "181eb9a9dd0470ca0318e0501d7da09ffb893295e3bc1c27c29aca1e88621ad5",
+    "frontend/vendor/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "frontend/vendor/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+  },
+  "npm_lock_packages": [
+    {
+      "name": "@codemirror/autocomplete",
+      "version": "6.20.3",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/autocomplete/-/autocomplete-6.20.3.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "0060be265a063bfd1a35adf59937217c2b9d1560abde4d717e15c3d1ffaf98de",
+      "license_path": "licenses/web/codemirror/codemirror__autocomplete/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/autocomplete/-/autocomplete-6.20.3.tgz",
+      "lock_integrity": "sha512-tlosUqb+3BbxCxZdu4tKeRghPFC+QM7q4X5YhKV2eCmPG+1r2F3f4AaSz5sCrFqUtX4Jh20VFTKecl16MgiV9g==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/commands",
+      "version": "6.11.1",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/commands/-/commands-6.11.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "f477f46d8c00278e1b387baebd53bd6556fd5f3c7401ebe2a05543600fcbff0f",
+      "license_path": "licenses/web/codemirror/codemirror__commands/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/commands/-/commands-6.11.1.tgz",
+      "lock_integrity": "sha512-O/4hG3SC1YwcmQ0d2UVNDs+AsaNWd1iHVxbTeEBuqH+6bExAiPK3iS/BvpY6rZGURALv4ZD3sIgcCmRvw3ehBg==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/lang-css",
+      "version": "6.3.1",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-css/-/lang-css-6.3.1.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "48d29b0297b1afab1f4e6bfd80061749de46e7037e3f943f1ca355bc08af400e",
+      "license_path": "licenses/web/codemirror/codemirror__lang-css/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/lang-css/-/lang-css-6.3.1.tgz",
+      "lock_integrity": "sha512-kr5fwBGiGtmz6l0LSJIbno9QrifNMUusivHbnA1H6Dmqy4HZFte3UAICix1VuKo0lMPKQr2rqB+0BkKi/S3Ejg==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/lang-html",
+      "version": "6.4.12",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-html/-/lang-html-6.4.12.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "1e0ee63c7507765866f069227481994a563510c1c3e1ae8ce7dcb90864783044",
+      "license_path": "licenses/web/codemirror/codemirror__lang-html/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/lang-html/-/lang-html-6.4.12.tgz",
+      "lock_integrity": "sha512-pw2ReWKUqSkbvh76RAT4NYxiogRu+PWkR2ukAwO9uOgrm8uipkzjtKKtNpyeAQwHOqxEeSvAXZ6vr3AfyB9y/w==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/lang-javascript",
+      "version": "6.2.5",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-javascript/-/lang-javascript-6.2.5.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "58578e6e8612d9f51da46b26c768970a956f6e10083254d7d0807db75a56710f",
+      "license_path": "licenses/web/codemirror/codemirror__lang-javascript/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/lang-javascript/-/lang-javascript-6.2.5.tgz",
+      "lock_integrity": "sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/lang-markdown",
+      "version": "6.5.2",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lang-markdown/-/lang-markdown-6.5.2.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "071566be4017c63b791fd934c05a2c750f8d9db58b92a9e9adcd8baa8d7ccab7",
+      "license_path": "licenses/web/codemirror/codemirror__lang-markdown/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/lang-markdown/-/lang-markdown-6.5.2.tgz",
+      "lock_integrity": "sha512-AwBOdkWYuA//WcM0xO5PfHPUcmz/O2i5o0Nsg1U69SII/loCJlFI1Romd9xp2HYb1kYJRGZotyqRghuHH5n8Kw==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/language",
+      "version": "6.12.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/language/-/language-6.12.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "5e49acf55fde65ce9848068f0f06478be9ec71f818e91de6eca00824e9152226",
+      "license_path": "licenses/web/codemirror/codemirror__language/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/language/-/language-6.12.4.tgz",
+      "lock_integrity": "sha512-1q4PaT+o6PbgpkJt4Q8Fv5XJxTy4FUZ4MWETtyiDw3J0Pyr9E2vqcKL+k9wcvjNTIsauxvE7OfmWj3FRPHQ76A==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/lint",
+      "version": "6.9.7",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/lint/-/lint-6.9.7.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "934a9dbd3dd10ea35e7dc3aa3a3cd0609edd53d040d4a44dac2cbf678592d691",
+      "license_path": "licenses/web/codemirror/codemirror__lint/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/lint/-/lint-6.9.7.tgz",
+      "lock_integrity": "sha512-28/+iWLYxKxsvGYhSYL7zaCZqLz5+FFFDq9tVsvGv9kv8RY4fFAchJ5WX9M3YrrRlTIsECjsXPqeNgnSmNP2dg==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/state",
+      "version": "6.7.6",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/state/-/state-6.7.6.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "91d75acc955ceeaf86af9396c11cda7694fe6222aac8427fa033d89eff5ac839",
+      "license_path": "licenses/web/codemirror/codemirror__state/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/state/-/state-6.7.6.tgz",
+      "lock_integrity": "sha512-kAz+AncRtKuIknedxT1bq4XwXv4UowhbkHU1myPrtVb/jZtImWuV5BXzv5vK6i3kYACsdiZiQKFQQ5Mq7elW8w==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@codemirror/view",
+      "version": "6.43.13",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@codemirror/view/-/view-6.43.13.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "1246c9b6e1ad1d9d870b3e67672d3a8f8c9bc73af3b63c081c1549a94d5850db",
+      "license_path": "licenses/web/codemirror/codemirror__view/LICENSE",
+      "license_sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "lock_resolved": "https://registry.npmjs.org/@codemirror/view/-/view-6.43.13.tgz",
+      "lock_integrity": "sha512-sihaFrUzAsYBQsL9J2t69y8nfMQGwcYmggAZsk+kjPbjYZMyuf2hU8tUNTZ+P+isb6XRr8JE22TZlJxBoVdH1A==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/common",
+      "version": "1.5.3",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/common/-/common-1.5.3.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "a8854639c04adabe5e72c26fa2876475116dc099ae5aa02250a5a938bb5ea4ae",
+      "license_path": "licenses/web/codemirror/lezer__common/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/common/-/common-1.5.3.tgz",
+      "lock_integrity": "sha512-H0iErY4e43LpXbYDyBci5W4v/RwTgGV3YzYOlJPiGZ8RY8w51kVE+xLn1tg3Z6UmSfyETvtsUK3r7YsgDQEI7Q==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/css",
+      "version": "1.3.8",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/css/-/css-1.3.8.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "dfc84aa24809e0e06bc1fec8a8ad40b033c4b613360b3f069d14824483e7661b",
+      "license_path": "licenses/web/codemirror/lezer__css/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/css/-/css-1.3.8.tgz",
+      "lock_integrity": "sha512-EJn1zcL9qoDptief6ipWKZKLiOpXkxSe0+t8CH9oiMVcZlq7NBWrjCqnc/41EIjeo/ITj1gFFiATdTkaJDL+Og==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/highlight",
+      "version": "1.2.5",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/highlight/-/highlight-1.2.5.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "e349eec1ff4382439c1e6286ae937e0203a8349c5192e2e133863391775ac7ff",
+      "license_path": "licenses/web/codemirror/lezer__highlight/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/highlight/-/highlight-1.2.5.tgz",
+      "lock_integrity": "sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/html",
+      "version": "1.3.13",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/html/-/html-1.3.13.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "3b5b2276cf2ef11fced6ac5624af47f0e44545dcdd2ffe1dc86d5c773c84e092",
+      "license_path": "licenses/web/codemirror/lezer__html/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/html/-/html-1.3.13.tgz",
+      "lock_integrity": "sha512-oI7n6NJml729m7pjm9lvLvmXbdoMoi2f+1pwSDJkl9d68zGr7a9Btz8NdHTGQZtW2DA25ybeuv/SyDb9D5tseg==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/javascript",
+      "version": "1.5.6",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/javascript/-/javascript-1.5.6.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "f82e3176800656e8ff920988be92b221a8526403f62c5eeadf055e090812ed4d",
+      "license_path": "licenses/web/codemirror/lezer__javascript/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/javascript/-/javascript-1.5.6.tgz",
+      "lock_integrity": "sha512-sEvOqpl4vJQca0NugSQK02vQPbc5KrvoojnYGoqqFgFO0MtcYhwGiHKVEB+LuXYJnfyXo4QPA8ztbrEa4Fw5NA==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/lr",
+      "version": "1.4.10",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/lr/-/lr-1.4.10.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "c71e654cd0d153898e744a613bb82714fcd3c7d8e4df8cef7d193fd5ddfa6015",
+      "license_path": "licenses/web/codemirror/lezer__lr/LICENSE",
+      "license_sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/lr/-/lr-1.4.10.tgz",
+      "lock_integrity": "sha512-rnCpTIBafOx4mRp43xOxDJbFipJm/c0cia/V5TiGlhmMa+wsSdoGmUN3w5Bqrks/09Q/D4tNAmWaT8p6NRi77A==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@lezer/markdown",
+      "version": "1.7.2",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@lezer/markdown/-/markdown-1.7.2.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "bb09db4a9a59282dcf010fe3493cfef820df6759651e1e75ab230d7587e15a48",
+      "license_path": "licenses/web/codemirror/lezer__markdown/LICENSE",
+      "license_sha256": "54bd812a6d334e0c438b78a43cea74b67e882739fd3450115ddc7c52be5706c1",
+      "lock_resolved": "https://registry.npmjs.org/@lezer/markdown/-/markdown-1.7.2.tgz",
+      "lock_integrity": "sha512-iTkYvoVcKt3WkeL7qUDyXHONZEwLio4wj8KTNi2dnjQEXBZKMV63BpQrPqfsM+OkvuRbiSTAcycYAsQzLhRNoQ==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@marijn/find-cluster-break",
+      "version": "1.0.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/@marijn/find-cluster-break/-/find-cluster-break-1.0.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "5d12b770b64d46632c84fcd18e1d4c09f195ed0f5dbc71f94a41f0af333eaeae",
+      "license_path": "licenses/web/codemirror/marijn__find-cluster-break/LICENSE",
+      "license_sha256": "9360b00fdd091f05c783b568bdd46c679c41b72415599252de98949462ea1acb",
+      "lock_resolved": "https://registry.npmjs.org/@marijn/find-cluster-break/-/find-cluster-break-1.0.4.tgz",
+      "lock_integrity": "sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "@playwright/test",
+      "version": "1.63.0",
+      "lock_license": "Apache-2.0",
+      "registry_license": "Apache-2.0",
+      "registry_url": "https://registry.npmjs.org/@playwright/test/-/test-1.63.0.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "fc594f36b7b4aafece614ec6852ad728423215a76edd0a2a1821bb0c49539c4e",
+      "license_path": "licenses/web/npm-lock/playwright__test/LICENSE",
+      "license_sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "lock_resolved": "https://registry.npmjs.org/@playwright/test/-/test-1.63.0.tgz",
+      "lock_integrity": "sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ=="
+    },
+    {
+      "name": "crelt",
+      "version": "1.0.7",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/crelt/-/crelt-1.0.7.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "3542299c0278fdc26aceb2b13d31bffbcb89d7367706bbc457130e3fd103c03e",
+      "license_path": "licenses/web/codemirror/crelt/LICENSE",
+      "license_sha256": "23852ebf6aef7fadffc92514b3c5df163a8651f2c3ed0dbb494cb49d93bd5de5",
+      "lock_resolved": "https://registry.npmjs.org/crelt/-/crelt-1.0.7.tgz",
+      "lock_integrity": "sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "lock_license": "MIT",
+      "registry_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "source_license_member": "package/LICENSE.md",
+      "source_archive_sha256": "e045f94c235c7adc50e77ba2a579c7bec41b496b6b47c3a7845f7c1e19959a88",
+      "license_path": "licenses/web/npm-lock/esbuild/LICENSE",
+      "license_sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "lock_resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
+      "lock_integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA=="
+    },
+    {
+      "name": "playwright",
+      "version": "1.63.0",
+      "lock_license": "Apache-2.0",
+      "registry_license": "Apache-2.0",
+      "registry_url": "https://registry.npmjs.org/playwright/-/playwright-1.63.0.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "195a5ee9bfed7c6e9c03965950e32e5e4dbedaa02e740e5a530eb4b87dae050c",
+      "license_path": "licenses/web/npm-lock/playwright/LICENSE",
+      "license_sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "lock_resolved": "https://registry.npmjs.org/playwright/-/playwright-1.63.0.tgz",
+      "lock_integrity": "sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg=="
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.63.0",
+      "lock_license": "Apache-2.0",
+      "registry_license": "Apache-2.0",
+      "registry_url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.63.0.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "208593d4e1bcd8f8fe5f869cad1cc332dc7f1d70dc1d58c102dc3ac36e30f26c",
+      "license_path": "licenses/web/npm-lock/playwright-core/LICENSE",
+      "license_sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "lock_resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.63.0.tgz",
+      "lock_integrity": "sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg=="
+    },
+    {
+      "name": "style-mod",
+      "version": "4.1.4",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/style-mod/-/style-mod-4.1.4.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "769073434ab698eb035cbaa9df5d028231c25d95bc7b8676a46d603fb2e89e39",
+      "license_path": "licenses/web/codemirror/style-mod/LICENSE",
+      "license_sha256": "cb4474e26547397169061d3586c00022cda5330a1b64fa13e872319f3b63aff1",
+      "lock_resolved": "https://registry.npmjs.org/style-mod/-/style-mod-4.1.4.tgz",
+      "lock_integrity": "sha512-XXWIQt633/EpAFx8aZDOTjBzrCaGmhvEQlQo6MVPfa2OzO2cWo+4hV9h+6UkHYlXGfy+ODXKUdP7Pthmcu5ATw==",
+      "license_source": "licenses/web/codemirror"
+    },
+    {
+      "name": "w3c-keyname",
+      "version": "2.2.8",
+      "lock_license": "MIT",
+      "registry_url": "https://registry.npmjs.org/w3c-keyname/-/w3c-keyname-2.2.8.tgz",
+      "source_license_member": "package/LICENSE",
+      "source_archive_sha256": "05d21484026d1f2dd842c843181e391e66d60f1d5dff292d562c3f40302dab36",
+      "license_path": "licenses/web/codemirror/w3c-keyname/LICENSE",
+      "license_sha256": "869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884",
+      "lock_resolved": "https://registry.npmjs.org/w3c-keyname/-/w3c-keyname-2.2.8.tgz",
+      "lock_integrity": "sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==",
+      "license_source": "licenses/web/codemirror"
+    }
+  ],
+  "npm_lock_summary": {
+    "locked_package_count": 51,
+    "license_texts_collected": 25,
+    "packages_without_text": 26,
+    "installed_manifest_comparison": "26 currently installed manifests match lock versions and license fields; 25 platform-optional esbuild packages are absent from current Windows node_modules and resolved from the lock/registry."
+  }
+}

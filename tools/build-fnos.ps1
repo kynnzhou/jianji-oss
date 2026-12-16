@@ -37,6 +37,9 @@ New-Item -ItemType Directory -Path (Join-Path $image 'backend') -Force | Out-Nul
 New-Item -ItemType Directory -Path (Join-Path $image 'frontend') -Force | Out-Null
 Copy-Item (Join-Path $root 'Dockerfile') (Join-Path $image 'Dockerfile')
 Copy-Item (Join-Path $root 'VERSION') (Join-Path $image 'VERSION')
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $image 'LICENSE')
+Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') (Join-Path $image 'THIRD-PARTY-NOTICES.md')
+Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $image -Recurse -Force
 Copy-Item (Join-Path $root 'backend\*.py') (Join-Path $image 'backend')
 Copy-Item (Join-Path $root 'backend\requirements.txt') (Join-Path $image 'backend\requirements.txt')
 Copy-Item (Join-Path $root 'backend\requirements-service.txt') (Join-Path $image 'backend\requirements-service.txt')

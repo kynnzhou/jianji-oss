@@ -28,4 +28,19 @@ $updateCheck = Get-Content (Join-Path $root 'backend\update_check.py') -Raw -Enc
 Pass ($updateCheck.Contains('"serverPlatform": deploy_kind.current()')) '更新检查必须从 deploy_kind 读取部署形态'
 Pass (-not $updateCheck.Contains('sys.platform')) '部署形态判断只能由 deploy_kind 统一处理'
 
+$spec = Get-Content (Join-Path $root 'backend\jianji.spec') -Raw -Encoding UTF8
+Pass ($spec.Contains('("../LICENSE", ".")')) 'Windows 应用必须带项目许可证'
+Pass ($spec.Contains('("../THIRD-PARTY-NOTICES.md", ".")')) 'Windows 应用必须带第三方声明'
+Pass ($spec.Contains('("../licenses", "licenses")')) 'Windows 应用必须带第三方许可材料'
+
+$gradle = Get-Content (Join-Path $root 'mobile\android\app\build.gradle.kts') -Raw -Encoding UTF8
+Pass ($gradle.Contains('val syncLegalNotices by tasks.registering(Sync::class)')) 'Android 必须生成许可证资产'
+Pass ($gradle.Contains('dependsOn(syncLegalNotices)')) 'Android 许可证资产必须接入构建任务'
+Pass ($gradle.Contains('sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/legalAssets").get().asFile)')) 'Android 必须打包许可证资产'
+
+$dockerfile = Get-Content (Join-Path $root 'Dockerfile') -Raw -Encoding UTF8
+Pass ($dockerfile.Contains('COPY LICENSE THIRD-PARTY-NOTICES.md /opt/jianji/')) 'Docker 镜像必须带根许可证和第三方声明'
+Pass ($dockerfile.Contains('COPY licenses/ /opt/jianji/licenses/')) 'Docker 镜像必须带第三方许可材料'
+Pass (Test-Path (Join-Path $root 'tools\test-license-materials.py')) '许可证材料哈希守卫必须随源码提供'
+
 Write-Host "Docker 部署契约：全部通过（$script:checks 项）"

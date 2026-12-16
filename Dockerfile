@@ -51,6 +51,8 @@ RUN python -m pip install -i ${PIP_INDEX} \
 COPY backend/ /opt/jianji/backend/
 COPY frontend/ /opt/jianji/frontend/
 COPY VERSION /opt/jianji/VERSION
+COPY LICENSE THIRD-PARTY-NOTICES.md /opt/jianji/
+COPY licenses/ /opt/jianji/licenses/
 
 RUN groupadd --gid 10001 jianji \
     && useradd --uid 10001 --gid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin jianji \

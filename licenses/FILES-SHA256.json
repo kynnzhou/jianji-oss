@@ -1,0 +1,1765 @@
+{
+  "scope": "Collected source references and verbatim upstream legal text, not a final distribution SBOM",
+  "lockfiles": {
+    "backend/requirements-locked.txt": "a83b285d464fd7ed9709a8d7674be2654d4e9e12377d5db3bb78ffe53bc8573c",
+    "package-lock.json": "42f4d8ce99d0e8b421cd0f2db7222fce7f7e7c5a3a099e756d98fe87a43c6aa8",
+    "mobile/pubspec.lock": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b"
+  },
+  "files": [
+    {
+      "path": "licenses/android/flutter-sdk-LICENSE.txt",
+      "sha256": "a3a9fd82f800a47377f7d3f60c60a5c91cae0495be8f329031e1448ce0f5dab9",
+      "bytes": 1544
+    },
+    {
+      "path": "licenses/android/materialicons_license.txt",
+      "sha256": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "bytes": 18531
+    },
+    {
+      "path": "licenses/android/packages/analyzer/LICENSE.txt",
+      "sha256": "7e124af6a556f045cb3a20cafbdaa31602ac2c82cbcb3c3b15faaaf514b06028",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/args/LICENSE.txt",
+      "sha256": "dfb09c74e29386cd3e2719f32d4995d59526179753931d31840757c77fbf2791",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/async/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/boolean_selector/LICENSE.txt",
+      "sha256": "b71519245009a3b8f126196a5408ec031e216e8e0d985085958c6543f82a8a2a",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/build/LICENSE.txt",
+      "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/build_config/LICENSE.txt",
+      "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/build_daemon/LICENSE.txt",
+      "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/build_runner/LICENSE.txt",
+      "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/built_collection/LICENSE.txt",
+      "sha256": "4f1b0f444c862e8dc586122c00592538fb0e9dd6d81a5214882b25b8054f7dfa",
+      "bytes": 1473
+    },
+    {
+      "path": "licenses/android/packages/built_value/LICENSE.txt",
+      "sha256": "4f1b0f444c862e8dc586122c00592538fb0e9dd6d81a5214882b25b8054f7dfa",
+      "bytes": 1473
+    },
+    {
+      "path": "licenses/android/packages/characters/LICENSE.txt",
+      "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/charcode/LICENSE.txt",
+      "sha256": "8a4dbe6d3ddcf937b18d1768d13f9ba718b45bcb43bc00a3b63eb160d264acf7",
+      "bytes": 1550
+    },
+    {
+      "path": "licenses/android/packages/checked_yaml/LICENSE.txt",
+      "sha256": "4771d808721f4d5f02318ab857c92f5a5dce87b14ae1c3770fe21ca7fd4a9280",
+      "bytes": 1524
+    },
+    {
+      "path": "licenses/android/packages/cli_util/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/clock/LICENSE.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/android/packages/code_assets/LICENSE.txt",
+      "sha256": "21ae23b0b9ff67a2dc75ab085d1e8db8ac548c5faf370af17f28dd2ef3b52b7b",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/collection/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/connectivity_plus/LICENSE.txt",
+      "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+      "bytes": 1481
+    },
+    {
+      "path": "licenses/android/packages/connectivity_plus_platform_interface/LICENSE.txt",
+      "sha256": "1f17ed03a3106daaf13e9d70869cb0735481ae553f029d08787b06380a64bc98",
+      "bytes": 1481
+    },
+    {
+      "path": "licenses/android/packages/convert/LICENSE.txt",
+      "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/cross_file/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/crypto/LICENSE.txt",
+      "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/cryptography/LICENSE.txt",
+      "sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
+      "bytes": 10172
+    },
+    {
+      "path": "licenses/android/packages/cupertino_ui/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/dart_style/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/dbus/LICENSE.txt",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "bytes": 16725
+    },
+    {
+      "path": "licenses/android/packages/dio/LICENSE.txt",
+      "sha256": "0b4d36faa9f74d67c3b7e082fc860c643b41f5bb14b4d262fe9c3559c88992b7",
+      "bytes": 1104
+    },
+    {
+      "path": "licenses/android/packages/dio_web_adapter/LICENSE.txt",
+      "sha256": "0b4d36faa9f74d67c3b7e082fc860c643b41f5bb14b4d262fe9c3559c88992b7",
+      "bytes": 1104
+    },
+    {
+      "path": "licenses/android/packages/drift/LICENSE.txt",
+      "sha256": "31f84e4edff98f0238a5bef1c2ce754e401fbab149782f0ff4dc9b68fd086f75",
+      "bytes": 1069
+    },
+    {
+      "path": "licenses/android/packages/drift_dev/LICENSE.txt",
+      "sha256": "31f84e4edff98f0238a5bef1c2ce754e401fbab149782f0ff4dc9b68fd086f75",
+      "bytes": 1069
+    },
+    {
+      "path": "licenses/android/packages/drift_flutter/LICENSE.txt",
+      "sha256": "7cf86321e740e4ff631ab6d00962c2d65fa85e4163bdd89334f1d22354ab0306",
+      "bytes": 1069
+    },
+    {
+      "path": "licenses/android/packages/fake_async/LICENSE.txt",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/android/packages/fe_analyzer_shared/LICENSE.txt",
+      "sha256": "efa31b5ac790016736fa9761642b0af16d37cd4fb483de2905adb5258cb89722",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/ffi/LICENSE.txt",
+      "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/ffi_leak_tracker/LICENSE.txt",
+      "sha256": "332f290333e64ed007b4f59aeeebd8fd3ceaadfbfa226a6cf2a3ab1583281624",
+      "bytes": 1499
+    },
+    {
+      "path": "licenses/android/packages/file/LICENSE.txt",
+      "sha256": "f6df86b1412172537273e8e80ee2fb8a66aa7307ce0b39ea5ddab47ca41b8c49",
+      "bytes": 1523
+    },
+    {
+      "path": "licenses/android/packages/file_selector_linux/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/file_selector_macos/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/file_selector_platform_interface/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/file_selector_windows/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/fixnum/LICENSE.txt",
+      "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/flutter_highlight/LICENSE.txt",
+      "sha256": "74f15c4199829a470ca46f2be1a9c40ec1d2fa21d1e42a91786d5ef5dc0dde00",
+      "bytes": 1071
+    },
+    {
+      "path": "licenses/android/packages/flutter_lints/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/flutter_plugin_android_lifecycle/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/flutter_riverpod/LICENSE.txt",
+      "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+      "bytes": 1070
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage/LICENSE.txt",
+      "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+      "bytes": 1509
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage_darwin/LICENSE.txt",
+      "sha256": "3754c516086c62307896512b68024837bee5d2bea42a55cfd03f7448b92b06c8",
+      "bytes": 1512
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage_linux/LICENSE.txt",
+      "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+      "bytes": 1509
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage_platform_interface/LICENSE.txt",
+      "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+      "bytes": 1509
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage_web/LICENSE.txt",
+      "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+      "bytes": 1509
+    },
+    {
+      "path": "licenses/android/packages/flutter_secure_storage_windows/LICENSE.txt",
+      "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+      "bytes": 1509
+    },
+    {
+      "path": "licenses/android/packages/glob/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/graphs/LICENSE.txt",
+      "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/highlight/LICENSE.txt",
+      "sha256": "74f15c4199829a470ca46f2be1a9c40ec1d2fa21d1e42a91786d5ef5dc0dde00",
+      "bytes": 1071
+    },
+    {
+      "path": "licenses/android/packages/hooks/LICENSE.txt",
+      "sha256": "21ae23b0b9ff67a2dc75ab085d1e8db8ac548c5faf370af17f28dd2ef3b52b7b",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/http/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/http_multi_server/LICENSE.txt",
+      "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/http_parser/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/image_picker/LICENSE.txt",
+      "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+      "bytes": 12953
+    },
+    {
+      "path": "licenses/android/packages/image_picker_android/LICENSE.txt",
+      "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+      "bytes": 12953
+    },
+    {
+      "path": "licenses/android/packages/image_picker_for_web/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/image_picker_ios/LICENSE.txt",
+      "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+      "bytes": 12953
+    },
+    {
+      "path": "licenses/android/packages/image_picker_linux/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/image_picker_macos/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/image_picker_platform_interface/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/image_picker_windows/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/intl/LICENSE.txt",
+      "sha256": "7e124af6a556f045cb3a20cafbdaa31602ac2c82cbcb3c3b15faaaf514b06028",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/io/LICENSE.txt",
+      "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/jni/LICENSE.txt",
+      "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/jni_flutter/LICENSE.txt",
+      "sha256": "b1fcb475d67817411f335ac92872507011e574c4cb29cfdaaf7707b75641932c",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/jni_util/LICENSE.txt",
+      "sha256": "b1fcb475d67817411f335ac92872507011e574c4cb29cfdaaf7707b75641932c",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/json_annotation/LICENSE.txt",
+      "sha256": "143839f62c9b7f88143ea9f688361c27050888acde7696b34e04414bd254fafc",
+      "bytes": 1524
+    },
+    {
+      "path": "licenses/android/packages/leak_tracker/LICENSE.txt",
+      "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/leak_tracker_flutter_testing/LICENSE.txt",
+      "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/leak_tracker_testing/LICENSE.txt",
+      "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/lints/LICENSE.txt",
+      "sha256": "421fe78c3b5df297f8b4ab2c74f2450a274ee6d245a113091f6b9f90570af193",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/listen/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/local_auth/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/local_auth_android/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/local_auth_darwin/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/local_auth_platform_interface/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/local_auth_windows/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/logging/LICENSE.txt",
+      "sha256": "dfb09c74e29386cd3e2719f32d4995d59526179753931d31840757c77fbf2791",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/markdown/LICENSE.txt",
+      "sha256": "0aa335b5e036b9efbb35ad7a35835cd32e4eb656c08bfe040550a9f6fa84fcc7",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/markdown_widget/LICENSE.txt",
+      "sha256": "9185aae3e70f5ed2d26b720cdfd4c33a5be68c4db0150d51f859989e4aeac1c3",
+      "bytes": 1068
+    },
+    {
+      "path": "licenses/android/packages/matcher/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/material_color_utilities/LICENSE.txt",
+      "sha256": "d103f246ef4c18dab8af0c1dcf6a8af884e5cff554da7261a48ac43c17d98f2e",
+      "bytes": 11317
+    },
+    {
+      "path": "licenses/android/packages/material_ui/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/meta/LICENSE.txt",
+      "sha256": "b71519245009a3b8f126196a5408ec031e216e8e0d985085958c6543f82a8a2a",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/mime/02-LICENSE.txt",
+      "sha256": "47b8c2b6c3309282a99d4a3001575c790fead690cc14734628c4667d2bbffc43",
+      "bytes": 25479
+    },
+    {
+      "path": "licenses/android/packages/mime/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/native_toolchain_c/LICENSE.txt",
+      "sha256": "aa81abb1ac43e40d2f5a606385edd37e974a5858d4109f7f439dd43d964487a7",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/nm/LICENSE.txt",
+      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+      "bytes": 16726
+    },
+    {
+      "path": "licenses/android/packages/objective_c/LICENSE.txt",
+      "sha256": "1cda25a8de6880c5338de0b4a06ee89e8537c213eb1379c16a4c035bfd198b5c",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/open_filex/LICENSE.txt",
+      "sha256": "15fead662602c03b70cedc27bb301ca0722648fbc222dd3d7d06d9dd3c3fc2ad",
+      "bytes": 1535
+    },
+    {
+      "path": "licenses/android/packages/package_config/LICENSE.txt",
+      "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/package_info_plus/LICENSE.txt",
+      "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+      "bytes": 1481
+    },
+    {
+      "path": "licenses/android/packages/package_info_plus_platform_interface/LICENSE.txt",
+      "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+      "bytes": 1481
+    },
+    {
+      "path": "licenses/android/packages/path/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/path_provider/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/path_provider_android/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/path_provider_foundation/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/path_provider_linux/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/path_provider_platform_interface/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/path_provider_windows/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/petitparser/LICENSE.txt",
+      "sha256": "0be767174b97278f17da4923a74169e8645631f03ea3d8482ec3523c9b1a0dd3",
+      "bytes": 1101
+    },
+    {
+      "path": "licenses/android/packages/platform/LICENSE.txt",
+      "sha256": "143839f62c9b7f88143ea9f688361c27050888acde7696b34e04414bd254fafc",
+      "bytes": 1524
+    },
+    {
+      "path": "licenses/android/packages/plugin_platform_interface/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/pool/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/process/LICENSE.txt",
+      "sha256": "5f018bbc25a55406d7a4e1d3229135439e315210b0050ca56dbb367a4934e85d",
+      "bytes": 1502
+    },
+    {
+      "path": "licenses/android/packages/pub_semver/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/pubspec_parse/LICENSE.txt",
+      "sha256": "479bb84361ed3d6b78f55871c9ae5d6c8f15f49c2089e59fc1d6644d8b0ed32b",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/recase/LICENSE.txt",
+      "sha256": "389acee6b73f27ef83bdd997f32acc7dc12970c68fbc505284b7bf39d6d80bde",
+      "bytes": 1266
+    },
+    {
+      "path": "licenses/android/packages/receive_sharing_intent/LICENSE.txt",
+      "sha256": "af6a9f2bc255d76ec881c6d282ca62b7dcde3e74ab1d204ab49d73564d5d7040",
+      "bytes": 11343
+    },
+    {
+      "path": "licenses/android/packages/record/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_android/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_ios/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_linux/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_macos/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_platform_interface/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_use/LICENSE.txt",
+      "sha256": "1cda25a8de6880c5338de0b4a06ee89e8537c213eb1379c16a4c035bfd198b5c",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/record_web/LICENSE.txt",
+      "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+      "bytes": 1579
+    },
+    {
+      "path": "licenses/android/packages/record_windows/LICENSE.txt",
+      "sha256": "b0cbe4a6717dc8286d44792bd905fdc49f179b80af8d1543e4194e61766803a3",
+      "bytes": 1553
+    },
+    {
+      "path": "licenses/android/packages/riverpod/LICENSE.txt",
+      "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+      "bytes": 1070
+    },
+    {
+      "path": "licenses/android/packages/scroll_to_index/LICENSE.txt",
+      "sha256": "3dd59a29e79070db6a3eb1884e01dc84d97e6fb1b2d13f48ecd2da91a2e9835b",
+      "bytes": 1062
+    },
+    {
+      "path": "licenses/android/packages/share_plus/LICENSE.txt",
+      "sha256": "eb9741a672906ebd01fd9b3bef38f6c82eff250e91149cf404539ee7981079fd",
+      "bytes": 1489
+    },
+    {
+      "path": "licenses/android/packages/share_plus_platform_interface/LICENSE.txt",
+      "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+      "bytes": 1481
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_android/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_foundation/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_linux/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_platform_interface/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_web/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/shared_preferences_windows/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/shelf/LICENSE.txt",
+      "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/shelf_web_socket/LICENSE.txt",
+      "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/source_gen/LICENSE.txt",
+      "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/source_span/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/sqlcipher_flutter_libs/LICENSE.txt",
+      "sha256": "1052710c769806debc27128a04dd1819fffb0585828acb7816a3a1f485b6998a",
+      "bytes": 12929
+    },
+    {
+      "path": "licenses/android/packages/sqlite3/LICENSE.txt",
+      "sha256": "67e5d73a3a0c6e41f33d688a672b1161bf7f16e04da9ae48a7a14f1ba7436a4d",
+      "bytes": 1068
+    },
+    {
+      "path": "licenses/android/packages/sqlite3_flutter_libs/LICENSE.txt",
+      "sha256": "67e5d73a3a0c6e41f33d688a672b1161bf7f16e04da9ae48a7a14f1ba7436a4d",
+      "bytes": 1068
+    },
+    {
+      "path": "licenses/android/packages/sqlparser/LICENSE.txt",
+      "sha256": "bec8c7a58f3e043a40123d332260048aeff40ebdcaf33bf8d497a3fea84b8f84",
+      "bytes": 1069
+    },
+    {
+      "path": "licenses/android/packages/stack_trace/LICENSE.txt",
+      "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/state_notifier/LICENSE.txt",
+      "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+      "bytes": 1070
+    },
+    {
+      "path": "licenses/android/packages/stream_channel/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/stream_transform/LICENSE.txt",
+      "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/string_scanner/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/sync_http/LICENSE.txt",
+      "sha256": "b9b748d4dd6f725387bf69e96df4e4ebff167ae83547954242a731504d037644",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/term_glyph/LICENSE.txt",
+      "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/test_api/LICENSE.txt",
+      "sha256": "ff1b9f0df9036c04be424b1e3ce12789bea880ad5ffc3a48e069ae2d40a087a4",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/typed_data/LICENSE.txt",
+      "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/url_launcher/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_android/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_ios/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_linux/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_macos/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_platform_interface/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_web/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/url_launcher_windows/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/uuid/LICENSE.txt",
+      "sha256": "ad3e5523e51004e94ba9ce728805b1b4242dbccdb65e62b523800e35a8a7cfdc",
+      "bytes": 1064
+    },
+    {
+      "path": "licenses/android/packages/vector_math/LICENSE.txt",
+      "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+      "bytes": 1497
+    },
+    {
+      "path": "licenses/android/packages/visibility_detector/LICENSE.txt",
+      "sha256": "d347790d98693ff63129eafe676bac5cb5247c972f1a36f631bfa0e4dbb17293",
+      "bytes": 1527
+    },
+    {
+      "path": "licenses/android/packages/vm_service/LICENSE.txt",
+      "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+      "bytes": 1503
+    },
+    {
+      "path": "licenses/android/packages/watcher/LICENSE.txt",
+      "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/web/LICENSE.txt",
+      "sha256": "aa913ff50d7542eb8cc35b9f48a80928ac6819ba9057f85d424655e3e8dc271c",
+      "bytes": 1502
+    },
+    {
+      "path": "licenses/android/packages/web_socket/LICENSE.txt",
+      "sha256": "cbe822ef3446af4366b2b82c48b0979d0b12865edfe74c22b9aa617fc362d6e0",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/web_socket_channel/LICENSE.txt",
+      "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/android/packages/webdriver/LICENSE.txt",
+      "sha256": "74cb46b123c9fa918ea8e0a0f5be736a1cd661edf145ccc723dc7ce30324ebab",
+      "bytes": 11340
+    },
+    {
+      "path": "licenses/android/packages/win32/LICENSE.txt",
+      "sha256": "87ef8bccdd619f2345ba5b9026cf1d6cccb305e36ab83849a8a3af9293abde7e",
+      "bytes": 1499
+    },
+    {
+      "path": "licenses/android/packages/xdg_directories/LICENSE.txt",
+      "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+      "bytes": 1519
+    },
+    {
+      "path": "licenses/android/packages/xml/LICENSE.txt",
+      "sha256": "0be767174b97278f17da4923a74169e8645631f03ea3d8482ec3523c9b1a0dd3",
+      "bytes": 1101
+    },
+    {
+      "path": "licenses/android/packages/yaml/LICENSE.txt",
+      "sha256": "d47b93335401b052d79a2f5a3710e4cf7b5aed782faedf84d40fbdd6eb934ec7",
+      "bytes": 1106
+    },
+    {
+      "path": "licenses/android/packages/yaml_edit/LICENSE.txt",
+      "sha256": "021c41b9b081664f6ee181aaf4e03602c51591204dabe9ac8c8d736f0965b851",
+      "bytes": 1502
+    },
+    {
+      "path": "licenses/android/SOURCES.json",
+      "sha256": "18c81b90b3b36271ff89b2d7c497107adb7e94eee6e1c7d5db4c864ff4cbd418",
+      "bytes": 197577
+    },
+    {
+      "path": "licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json",
+      "sha256": "ca146e44397fed18529879a27942b9164a8ff80f456c800266f368c437f9d35a",
+      "bytes": 28675
+    },
+    {
+      "path": "licenses/mupdf/upstream/COPYING",
+      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "bytes": 34520
+    },
+    {
+      "path": "licenses/mupdf/upstream/docs/license.txt",
+      "sha256": "1412b5e5fb96eaff8676441921586b1fe3951358815ae1780568779cd5714740",
+      "bytes": 1254
+    },
+    {
+      "path": "licenses/mupdf/upstream/docs/other/third-party.rst",
+      "sha256": "24f49a2ee7e4e3cb2b9d0b8c7d0c303d808ed93cf2bf50cb0cb105620b61429f",
+      "bytes": 2976
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/fonts/droid/NOTICE",
+      "sha256": "38751245389e1e23f73e6f5384b5cbe7fa972cc4410c5adc9c04b082a0b9561a",
+      "bytes": 10695
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/fonts/han/LICENSE.txt",
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "bytes": 4301
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/fonts/noto/COPYING",
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+      "bytes": 4301
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-af.info",
+      "sha256": "1957654979e56e9b77add085430b443bd3217cfa30943a1f293e05f9e88e2c3e",
+      "bytes": 2620
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-as.info",
+      "sha256": "feba53b46eff57eddf04d6cd0639bb59b56a5d6ae38b1e9b5d1c25a4063a8248",
+      "bytes": 2774
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-be.info",
+      "sha256": "58354164feabcef3efe156970712c0818a9c8ffee998c4562b6620fe80cd1612",
+      "bytes": 9239
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-bg.info",
+      "sha256": "06c651f77ec4ce0d507a225b46c3e52fa1a275f6f65f4e3360e37678ea45e4f5",
+      "bytes": 44327
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-bn.info",
+      "sha256": "75e30a3270421007219d277353b13a72c8f925a2b89f16ce5361d82f58ac8437",
+      "bytes": 2770
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ca.info",
+      "sha256": "4a2a2af321330525022c962bb16ab2e2c56512c37cc4f7e7e1467ce9be2822d9",
+      "bytes": 2619
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-cop.info",
+      "sha256": "87891f2e290276a3614b35eb0642071eb34baab4046f56d974bc5841c00423cc",
+      "bytes": 6494
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-da.info",
+      "sha256": "57c58ab01b16cfde961fd45b3e466ad373e8b58504648ff8ff417a82b5ec6480",
+      "bytes": 2287
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-de-1996.info",
+      "sha256": "aad8cc43d41f225e3770475c959f47594b54f780712931aa4f10090bce545d70",
+      "bytes": 2804
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-el-polyton.info",
+      "sha256": "eb429c009b4fbfa8568ef19ec05c9066c3264f814251105be88f6cc91c831e68",
+      "bytes": 3249
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-en-us.info",
+      "sha256": "3296b50a85819db4a81d0983a4197fa5139ef931365ea76a13529a7e762128d3",
+      "bytes": 2392
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-es.info",
+      "sha256": "844cb3e361c4b0d1bd61c31123eb8724753e28ddfe28523106ccd91ee02ad486",
+      "bytes": 2504
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-et.info",
+      "sha256": "644d6ea2cd5801b67a7d97e14dbd691915cd8e1f75486f9d79bf67b23050c7b0",
+      "bytes": 2501
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-fi.info",
+      "sha256": "49e8d96053c4abd893f815424cc88fb812bbb71900c08c1fa6dcaa5281a3ee02",
+      "bytes": 2335
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-fr.info",
+      "sha256": "d66c5b505f330f0f29c9a61c97d0cb5c5f3004d41a29a0435056854d28c18846",
+      "bytes": 7895
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-gu.info",
+      "sha256": "5f87d3a0775a263579c2fecf5d006eacc664f3b0f3824a5e2f8de9942e2c0124",
+      "bytes": 2727
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hi.info",
+      "sha256": "d3452642fb44c3e6a5f5b788acd5a4333b560bf1250daa92c1bf7d7190d76dd0",
+      "bytes": 2715
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hr.info",
+      "sha256": "ccbc3fcd98d5d21a524f94d9bc705f64fded49782b76e9277f61f996874bbac1",
+      "bytes": 3102
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hu.info",
+      "sha256": "103b6a4611f931c3523afee980c81c49c1b3f905dd7bc2ef2df08142f9add0fd",
+      "bytes": 1173
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hy.info",
+      "sha256": "844484512560e53b6b646d901f832b5ec2597e61aada34760bb36b4054e915eb",
+      "bytes": 1373
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-is.info",
+      "sha256": "3771dad6b76cbc7f6fcc79ad751da3768ce566d74cf9fc39cd428e3f50318c3b",
+      "bytes": 1060
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-it.info",
+      "sha256": "7a3508434c511ad06fbddbd9463ea81f64ef916c33c6cd672dbbcc99f6d1f800",
+      "bytes": 3250
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ka.info",
+      "sha256": "097ebc0b6637546f2ac47dc16c45c08454d93fc10b7a02399a27972d4223228c",
+      "bytes": 1097
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-kn.info",
+      "sha256": "c59f140fa0b885d6c6d9497948be4d26d801182f0cdc80d9a52c69ca64044a57",
+      "bytes": 2730
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-la.info",
+      "sha256": "801d8c49cb08d554d08e177f84579aec4211d25a3e4cc25902843ddcd1e4bedb",
+      "bytes": 7332
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-lt.info",
+      "sha256": "6e82ec7a36bbe58965f33146a3cb7c37167a525f793938d7aaa5b081ed60aa37",
+      "bytes": 3170
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-lv.info",
+      "sha256": "a5bfe75b2834d27db323d7a011497a168b89c54b90054d89cbb1232cd619172b",
+      "bytes": 1050
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ml.info",
+      "sha256": "6cec9aa039fbb55855dde2b3b8b47b11fa965903e78ca3af64b0edd941fbc1cb",
+      "bytes": 2728
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-mn-cyrl.info",
+      "sha256": "f2ad505f2669ba1716c236594b72c05538a9bcb30fb2265e129e8b0417c40779",
+      "bytes": 3125
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-mr.info",
+      "sha256": "a09832fff4a5ec0e5ecd0fd858152e1bf2ef441ea3751ff9488d2c2f9b2618e7",
+      "bytes": 2739
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-nb.info",
+      "sha256": "c5308d6b843ac9298ae7ff5f4c28d31ebb0ba8914184b9e18202b675147bbcf6",
+      "bytes": 1609
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-nl.info",
+      "sha256": "f382780d756f13efdba0e913397afb91fddbb28534852381f7b97f93928c3a5c",
+      "bytes": 3656
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-or.info",
+      "sha256": "600541fd8ef59a882f949367b3f08f2a10312daa16d5be17bf4084c27cf50e82",
+      "bytes": 2708
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pa.info",
+      "sha256": "ba71ca37cda98f8fc85737cfa7eb691aa122fb3ba6fd7e40543076f57fae83ee",
+      "bytes": 2740
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pi.info",
+      "sha256": "15da529646346f296bf51a76bc76b86a78457f6a48990270c723c56224699619",
+      "bytes": 1990
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pl.info",
+      "sha256": "3927b7c9364589d501f2eebbf4421be4f2d8cd4df13fcdc616b6b6000fad88dc",
+      "bytes": 3547
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pt.info",
+      "sha256": "befb02719155c9339ec831c30f4ed68204585d34b5d985603456f9c38d336aee",
+      "bytes": 3276
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ro.info",
+      "sha256": "536a7ce30960fea3dfd7a4050ecb9564ca466e78acba75c2764a60d9d2d1372e",
+      "bytes": 1504
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ru.info",
+      "sha256": "392c96dd05aec7d935fc9db7e98c2e90eb0a78bc43c1087fcf651ccb18b8cac1",
+      "bytes": 1928
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sa.info",
+      "sha256": "a54cbc35c551d87169d5d6b3afa41806f3e3b8470dd9f0b0ccf11c16c3b8e6bf",
+      "bytes": 5005
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sl.info",
+      "sha256": "ab0a05c4fb61f3cf0a6c8829696e0c546ba4d07d0699312811af07db037f6db8",
+      "bytes": 3003
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sq.info",
+      "sha256": "2ff8550b54610755551add105cdf1eb2b92453fdda9e12f6ba7ce96db12edd4f",
+      "bytes": 2446
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sv.info",
+      "sha256": "f0db446c81d348e691457239b0250b521ab230aa80abd7b54066783e93ac7fe9",
+      "bytes": 2294
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ta.info",
+      "sha256": "dcf9da99c1927600297de580c6dbf9c9d707c83cd946509fea720e7ead916197",
+      "bytes": 2730
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-te.info",
+      "sha256": "32db1869dc90ea826d4b6a3c4ca1b1e5b5cc1bfa0967bbc74d64ac5611516e20",
+      "bytes": 2730
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-th.info",
+      "sha256": "dd2c5d1dc72327925ebaa901656cbb6badeaaee13f660e48096244fa81ce5eed",
+      "bytes": 32154
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-tk.info",
+      "sha256": "34d483f8d40572b8bda5f6b4ff1aee82710ab72fb78d7d5fa43cf6c2133cf205",
+      "bytes": 2553
+    },
+    {
+      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-tr.info",
+      "sha256": "c9091880f8ba90990f66877a0f40b270ba9d10b91f9bb03d45ebfd2548b1daf7",
+      "bytes": 2942
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/brotli/LICENSE",
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+      "bytes": 1084
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/cmark-gfm/COPYING",
+      "sha256": "c22e885f33b821bddb24cf007145e5540655b6c0f403e49e6c76a93c28e6d9a9",
+      "bytes": 7567
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/curl/COPYING",
+      "sha256": "8c8824f50e73a021f5dde1fccbf69685939247399a33a32abab1fa448c9ddabb",
+      "bytes": 1088
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/curl/docs/LICENSE-MIXING.txt",
+      "sha256": "6f4bfc06c8209f38bb7bd4a16820e94b5c05e9de4e8c14ec094f15dddfaed777",
+      "bytes": 4636
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/extract/COPYING",
+      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "bytes": 34520
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/freeglut/COPYING",
+      "sha256": "b6593d5ec4c113a274abb85b10e8615895cb0ddb89f7912af5fe5aa8df38a275",
+      "bytes": 1439
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/freetype/docs/FTL.TXT",
+      "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
+      "bytes": 6743
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/freetype/docs/GPLv2.TXT",
+      "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18",
+      "bytes": 17994
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/freetype/LICENSE.TXT",
+      "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b",
+      "bytes": 2149
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/gumbo-parser/COPYING",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/harfbuzz/COPYING",
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+      "bytes": 1971
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/harfbuzz/src/ms-use/COPYING",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "bytes": 1141
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/COPYING",
+      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "bytes": 34520
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/LICENSE",
+      "sha256": "1bf5258afe453934484fd0cea97508b72301633a6a78b0ae8a9ee44ac78f26d9",
+      "bytes": 1170
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/README",
+      "sha256": "f997901f0e40323d5be38e411b96047720793aad881241702936454fbd949acf",
+      "bytes": 1193
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/lcms2/LICENSE",
+      "sha256": "74fe8934cee0e63e8368d4a6b3a703b603e753a62b75b75273572e98a57ebf75",
+      "bytes": 1075
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/lcms2/plugins/threaded/COPYING.GPL3",
+      "sha256": "c53a65c2fd561c87eaabf1072ef5dcab8653042bc15308465f52413585eb6271",
+      "bytes": 35146
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/lcms2/utils/jpgicc/LICENSE_iccjpeg",
+      "sha256": "8baac37d14eed89b82ffcb041677dd701164eb5cc0f26e165fe47eb11afa0dca",
+      "bytes": 3234
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/libjpeg/README",
+      "sha256": "913af09f785683accdf660b85dcf27fdd567d4ad649daa95cb8771b040db79d1",
+      "bytes": 18711
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/mujs/COPYING",
+      "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe",
+      "bytes": 759
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/mujs/docs/license.html",
+      "sha256": "533d750392fdfa8a856732a479f9b267310b4fd31732b21695fa3663444dd344",
+      "bytes": 1400
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/openjpeg/LICENSE",
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+      "bytes": 2112
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/tesseract/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/backend_qt/COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "bytes": 35147
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/backend_tcl/licence.txt",
+      "sha256": "b1722b97c78ba93650e62ff02dac8bad2859eaf6d6965ce025510c8c0c508514",
+      "bytes": 728
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend/COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "bytes": 35147
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/COPYING",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "bytes": 35147
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/res/LICENSE_feathericons",
+      "sha256": "7b4fbc0fda4330e71c1c20706b69e69f2c5ea721fcf3791911188e268975b523",
+      "bytes": 1082
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/res/LICENSE_lucide",
+      "sha256": "1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc",
+      "bytes": 880
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zint/LICENSE",
+      "sha256": "d69af7f2442fcde1c3372cbbb43907fa1f4b3a91ef3899be69dd3a726dc255a4",
+      "bytes": 909
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zlib/LICENSE",
+      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+      "bytes": 1002
+    },
+    {
+      "path": "licenses/mupdf/upstream/thirdparty/zxing-cpp/LICENSE",
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/python/annotated-doc/LICENSE",
+      "sha256": "fff170779a6acbf65abdb405c087f1cee1786691e4a96a4034517e4a504a0cdf",
+      "bytes": 1086
+    },
+    {
+      "path": "licenses/python/annotated-types/LICENSE",
+      "sha256": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d",
+      "bytes": 1083
+    },
+    {
+      "path": "licenses/python/anyio/LICENSE",
+      "sha256": "5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0",
+      "bytes": 1081
+    },
+    {
+      "path": "licenses/python/argon2-cffi/LICENSE",
+      "sha256": "b6944d386e87ccf49d9632da083685a4b7624733e686a7fe283dd2d428341d77",
+      "bytes": 1115
+    },
+    {
+      "path": "licenses/python/argon2-cffi-bindings/LICENSE",
+      "sha256": "88707653d5414f2242d597302a769565107ac139817b8ca321b3928cc1346c50",
+      "bytes": 1124
+    },
+    {
+      "path": "licenses/python/argon2-cffi-bindings/upstream/extras/libargon2/LICENSE",
+      "sha256": "ac36638bcfcedb75441a5daeeaf4ef75b565911712583c272830e9fa7fddb590",
+      "bytes": 17881
+    },
+    {
+      "path": "licenses/python/attrs/LICENSE",
+      "sha256": "882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f",
+      "bytes": 1109
+    },
+    {
+      "path": "licenses/python/attrs/license.txt",
+      "sha256": "b26415d5042a70fcc29edc17112f68311aa09935290a208218d4930d9b571a7a",
+      "bytes": 1289
+    },
+    {
+      "path": "licenses/python/cffi/LICENSE",
+      "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63",
+      "bytes": 1123
+    },
+    {
+      "path": "licenses/python/click/license-upstream.txt",
+      "sha256": "b4aa3a8b0dfd4c8cea97ea65b3f19ef54bd280665533478f35c0a5d205a7d341",
+      "bytes": 86
+    },
+    {
+      "path": "licenses/python/click/LICENSE.txt",
+      "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+      "bytes": 1475
+    },
+    {
+      "path": "licenses/python/cryptography/LICENSE",
+      "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+      "bytes": 197
+    },
+    {
+      "path": "licenses/python/cryptography/LICENSE.APACHE",
+      "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+      "bytes": 11360
+    },
+    {
+      "path": "licenses/python/cryptography/LICENSE.BSD",
+      "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb",
+      "bytes": 1532
+    },
+    {
+      "path": "licenses/python/fastapi/LICENSE",
+      "sha256": "4ec89ffc81485b97fec584b2d4a961032eeffe834453894fd9c1274906cc744e",
+      "bytes": 1086
+    },
+    {
+      "path": "licenses/python/h11/LICENSE.txt",
+      "sha256": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361",
+      "bytes": 1124
+    },
+    {
+      "path": "licenses/python/httpcore2/LICENSE.txt",
+      "sha256": "c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9",
+      "bytes": 1599
+    },
+    {
+      "path": "licenses/python/httpx2/LICENSE.txt",
+      "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
+      "bytes": 1589
+    },
+    {
+      "path": "licenses/python/httpx2-jsfetch/LICENSE.txt",
+      "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
+      "bytes": 1589
+    },
+    {
+      "path": "licenses/python/idna/LICENSE.txt",
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+      "bytes": 1541
+    },
+    {
+      "path": "licenses/python/jsonschema/COPYING",
+      "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/jsonschema/LICENSE",
+      "sha256": "837402bd25fad9b704265801ca3f92566a98157c1f9a7acd6f446299ba1c305a",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/jsonschema-specifications/COPYING",
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/mcp/LICENSE",
+      "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d",
+      "bytes": 1071
+    },
+    {
+      "path": "licenses/python/mcp/notices.txt",
+      "sha256": "870c00ee5071b3de0a24b6246d6ffb45132d55922a7d01c28d857f2e6abbab68",
+      "bytes": 854
+    },
+    {
+      "path": "licenses/python/mcp-types/LICENSE",
+      "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d",
+      "bytes": 1071
+    },
+    {
+      "path": "licenses/python/opentelemetry-api/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/python/pycparser/LICENSE",
+      "sha256": "0c846399369ea76ddd7b5c44fe6d16497415fcf015f5cbb508c24bf98b81c5b1",
+      "bytes": 1543
+    },
+    {
+      "path": "licenses/python/pydantic/LICENSE",
+      "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
+      "bytes": 1129
+    },
+    {
+      "path": "licenses/python/pydantic-core/LICENSE",
+      "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a",
+      "bytes": 1080
+    },
+    {
+      "path": "licenses/python/pyjwt/LICENSE",
+      "sha256": "797a7a20231d4c433e9f1911db1731d06b5828b98f499819a034f7c0f56f5ce5",
+      "bytes": 1085
+    },
+    {
+      "path": "licenses/python/pymupdf/COPYING",
+      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+      "bytes": 34520
+    },
+    {
+      "path": "licenses/python/pynacl/LICENSE",
+      "sha256": "d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9",
+      "bytes": 9694
+    },
+    {
+      "path": "licenses/python/pynacl/upstream/src/libsodium/LICENSE",
+      "sha256": "bb55dac9e65555b91aa790eb0655a523ab78f343ab500b326b1d51d7854abb9d",
+      "bytes": 823
+    },
+    {
+      "path": "licenses/python/python-multipart/LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/python/PYTHON-SOURCES.json",
+      "sha256": "284bc37dbb3ff5a7f5de60618b16dc736fab1d9a528957ebcbca94f617b4bfcf",
+      "bytes": 116490
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/adodbapi/license.txt",
+      "sha256": "5ea2f23c7f00c3006bacf267183e816d8d4b6dc95ea57a4ddb0ff81de6d8719e",
+      "bytes": 26925
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/com/License.txt",
+      "sha256": "fad39c18fc3825fa278db1c86fd52cf88d7c525b3c2fbf7817fa383cbae4d423",
+      "bytes": 1570
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/com/win32comext/mapi/src/MAPIStubLibrary/LICENSE",
+      "sha256": "1c4cf44d2fb8bf2d10214d6da80cc9e05502824cc4460f35be4c7bcb4cde53da",
+      "bytes": 1087
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/isapi/README.txt",
+      "sha256": "41383bcc95edb8138d37077ae54bfdcbd2a3b77bf745a8529a9c161146e22303",
+      "bytes": 330
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/pythonwin/License.txt",
+      "sha256": "a74d826efb242db087b850348e20abbfd591b51e2081f2048735290913872924",
+      "bytes": 1541
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/pythonwin/pywin/idle/LICENSE.txt",
+      "sha256": "a0fa1e7b8a4230055685e796548ac084a6c0eea395294574093bba72efd9191b",
+      "bytes": 12540
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/pythonwin/Scintilla/License.txt",
+      "sha256": "57ec79bbeab4fd1cf7460a7ad450d2ab01471810459aeae9e75e4c66b472095f",
+      "bytes": 873
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/win32/License.txt",
+      "sha256": "a74d826efb242db087b850348e20abbfd591b51e2081f2048735290913872924",
+      "bytes": 1541
+    },
+    {
+      "path": "licenses/python/pyyaml/LICENSE",
+      "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4",
+      "bytes": 1101
+    },
+    {
+      "path": "licenses/python/referencing/COPYING",
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/referencing/LICENSE",
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/rpds-py/LICENSE",
+      "sha256": "314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909",
+      "bytes": 1057
+    },
+    {
+      "path": "licenses/python/sse-starlette/LICENSE",
+      "sha256": "80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e",
+      "bytes": 1511
+    },
+    {
+      "path": "licenses/python/starlette/LICENSE.txt",
+      "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+      "bytes": 1518
+    },
+    {
+      "path": "licenses/python/truststore/LICENSE",
+      "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca",
+      "bytes": 1086
+    },
+    {
+      "path": "licenses/python/typing-extensions/LICENSE",
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "bytes": 13936
+    },
+    {
+      "path": "licenses/python/typing-inspection/LICENSE",
+      "sha256": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3",
+      "bytes": 1090
+    },
+    {
+      "path": "licenses/python/uvicorn/LICENSE.txt",
+      "sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371",
+      "bytes": 1526
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__autocomplete/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__commands/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__lang-css/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__lang-html/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__lang-javascript/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__lang-markdown/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__language/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__lint/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__state/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/codemirror__view/LICENSE",
+      "sha256": "05c6130cda97e7600ca91427a41e8a065efcf82365fc0293e7de80faec494c07",
+      "bytes": 1118
+    },
+    {
+      "path": "licenses/web/codemirror/crelt/LICENSE",
+      "sha256": "23852ebf6aef7fadffc92514b3c5df163a8651f2c3ed0dbb494cb49d93bd5de5",
+      "bytes": 1089
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__common/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__css/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__highlight/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__html/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__javascript/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__lr/LICENSE",
+      "sha256": "568902fb66eaf1f11750e966b33fd7b5d7c618e65af09f35ef843635bcf5f1ba",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/lezer__markdown/LICENSE",
+      "sha256": "54bd812a6d334e0c438b78a43cea74b67e882739fd3450115ddc7c52be5706c1",
+      "bytes": 1113
+    },
+    {
+      "path": "licenses/web/codemirror/marijn__find-cluster-break/LICENSE",
+      "sha256": "9360b00fdd091f05c783b568bdd46c679c41b72415599252de98949462ea1acb",
+      "bytes": 1102
+    },
+    {
+      "path": "licenses/web/codemirror/style-mod/LICENSE",
+      "sha256": "cb4474e26547397169061d3586c00022cda5330a1b64fa13e872319f3b63aff1",
+      "bytes": 1100
+    },
+    {
+      "path": "licenses/web/codemirror/w3c-keyname/LICENSE",
+      "sha256": "869c30f368eb08735e779027b9f4bc9fea2f39624351856aebe42741f0bc0884",
+      "bytes": 1100
+    },
+    {
+      "path": "licenses/web/fonts/inter/OFL.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+      "bytes": 4380
+    },
+    {
+      "path": "licenses/web/fonts/jetbrains-mono/OFL.txt",
+      "sha256": "a76abf002c49097d146e86740a3105a5d00450b1592e820a1109a8c5680cd697",
+      "bytes": 4399
+    },
+    {
+      "path": "licenses/web/highlightjs/LICENSE",
+      "sha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+      "bytes": 1514
+    },
+    {
+      "path": "licenses/web/katex/LICENSE",
+      "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+      "bytes": 1107
+    },
+    {
+      "path": "licenses/web/mermaid/LICENSE",
+      "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+      "bytes": 1089
+    },
+    {
+      "path": "licenses/web/mermaid-dependencies/dompurify/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/web/mermaid-dependencies/katex/LICENSE",
+      "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+      "bytes": 1107
+    },
+    {
+      "path": "licenses/web/mermaid-dependencies/lodash-es/LICENSE",
+      "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+      "bytes": 1952
+    },
+    {
+      "path": "licenses/web/npm-lock/esbuild/LICENSE",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "bytes": 1069
+    },
+    {
+      "path": "licenses/web/npm-lock/playwright/LICENSE",
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "bytes": 11601
+    },
+    {
+      "path": "licenses/web/npm-lock/playwright-core/LICENSE",
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "bytes": 11601
+    },
+    {
+      "path": "licenses/web/npm-lock/playwright__test/LICENSE",
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "bytes": 11601
+    },
+    {
+      "path": "licenses/web/WEB-SOURCES.json",
+      "sha256": "697d7a01d406e62533b9139405f51dcf9f4d8871180d73ebe04c88ca204deea6",
+      "bytes": 38027
+    }
+  ]
+}

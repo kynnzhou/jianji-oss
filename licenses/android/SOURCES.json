@@ -1,0 +1,4423 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "lockfile": "mobile/pubspec.lock",
+    "hosted_package_count": 172,
+    "source_integrity_note": "pub-cache entries are associated by package name and locked version only; their archive bytes were not compared with pubspec.lock checksums. pub.dev archives were downloaded and their SHA-256 values compared with pubspec.lock.",
+    "lockfile_sha256": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b",
+    "coverage": "All hosted packages in the lockfile, including development dependencies and non-Android platform implementations. Not a resolved APK dependency inventory or complete APK SBOM.",
+    "license_selection": "Top-level LICENSE/LICENCE/COPYING/NOTICE files and named license directories were copied byte-for-byte. A shared_preferences_windows example/LICENSE is excluded as example-only."
+  },
+  "packages": [
+    {
+      "name": "_fe_analyzer_shared",
+      "version": "108.0.0",
+      "pubspec_lock_sha256": "fdcd9f70f9eb80df3bc5ed0fa67280df2595fd481948df8a9ab082e6a40ad04b",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/_fe_analyzer_shared-108.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a13eaaf7b1677643c3d29d573e23f59374cfeb91fca5097ce5e9be2ff1670a34",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/fe_analyzer_shared/LICENSE.txt",
+          "sha256": "efa31b5ac790016736fa9761642b0af16d37cd4fb483de2905adb5258cb89722",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "analyzer",
+      "version": "14.4.0",
+      "pubspec_lock_sha256": "a51c769bff3b6dfbe9d60199b8606d808290702a296bef0c26a4ca391d414e46",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/analyzer-14.4.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7cc3e0738f1be4e42aaf975bbad112fc44d9113b1abacb30c75350bd44afd320",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/analyzer/LICENSE.txt",
+          "sha256": "7e124af6a556f045cb3a20cafbdaa31602ac2c82cbcb3c3b15faaaf514b06028",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "args",
+      "version": "2.7.0",
+      "pubspec_lock_sha256": "d0481093c50b1da8910eb0bb301626d4d8eb7284aa739614d2b394ee09e3ea04",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/args-2.7.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2b4cd847855bfce84a3dabae75c216974804e068c1ed0a5d663abb7d63006303",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/args/LICENSE.txt",
+          "sha256": "dfb09c74e29386cd3e2719f32d4995d59526179753931d31840757c77fbf2791",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "async",
+      "version": "2.13.1",
+      "pubspec_lock_sha256": "e2eb0491ba5ddb6177742d2da23904574082139b07c1e33b8503b9f46f3e1a37",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/async-2.13.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e3e95b194e5b58db0e6a2649c4ad4957a92027d64a38cfa0de53a225601c030c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/async/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "boolean_selector",
+      "version": "2.1.2",
+      "pubspec_lock_sha256": "8aab1771e1243a5063b8b0ff68042d67334e3feab9e95b9490f9a6ebf73b42ea",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/boolean_selector-2.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "694e93a3e5cb9bea0868a4873f8ea9dd3856e00e3629ee7488cbbec42c41bc5c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/boolean_selector/LICENSE.txt",
+          "sha256": "b71519245009a3b8f126196a5408ec031e216e8e0d985085958c6543f82a8a2a",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "version": "4.0.11",
+      "pubspec_lock_sha256": "8a5c5761af8e31748bba3c82f68925ace40f3225c3eea25be9beb57eca7cd7a8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/build-4.0.11",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8b3c0809102431be8bb61eb3b2c976e26033d54b4fe907d0401639cfa5a9f4b0",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/build/LICENSE.txt",
+          "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "build_config",
+      "version": "1.3.3",
+      "pubspec_lock_sha256": "d466ed2dc9c6cd1d169948879b84ee061eb5e22c64a7c6089879c6296d272a8d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/build_config-1.3.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "4898f41f2e606980b36fadc34ef456fa0cf1d4d465e966500e947f87b7f1bb0b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/build_config/LICENSE.txt",
+          "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "build_daemon",
+      "version": "4.1.6",
+      "pubspec_lock_sha256": "e1d40ef3f7934986d5da2271b1ba07794921ce263e44d622fb6c406d76589e33",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/build_daemon-4.1.6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e7c0d3b765e2642956686df64638d5dd505383ac8e9505a83860085e547ebb2f",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/build_daemon/LICENSE.txt",
+          "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "build_runner",
+      "version": "2.16.1",
+      "pubspec_lock_sha256": "894c243f6bc32015fec466ce30a6925bd537a77a426ee5bf481120477eb3de67",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/build_runner-2.16.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "03ba78eb735de97dc05fd794713190d9bceba52f7e0f16efbce620ef6b9afa97",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/build_runner/LICENSE.txt",
+          "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "built_collection",
+      "version": "5.1.2",
+      "pubspec_lock_sha256": "44922ecebd8e3d0cef743dadd3b54df4e87e2a4c52a29465a1872aa9e192caa8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/built_collection-5.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "326d482babbfff86796f7e2d873e7bebe139029ada0ad4c1a0828cf595c98ce3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/built_collection/LICENSE.txt",
+          "sha256": "4f1b0f444c862e8dc586122c00592538fb0e9dd6d81a5214882b25b8054f7dfa",
+          "size_bytes": 1473,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "built_value",
+      "version": "8.13.0",
+      "pubspec_lock_sha256": "f87ea98192116f7093cb214551ce1929caae0681fdba282b3d8b4462adee7bb7",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/built_value-8.13.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6770422271dd55db0a59856824f7fc4855ecfec6bb60f1ebd63c2adc4738779a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/built_value/LICENSE.txt",
+          "sha256": "4f1b0f444c862e8dc586122c00592538fb0e9dd6d81a5214882b25b8054f7dfa",
+          "size_bytes": 1473,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "characters",
+      "version": "1.4.1",
+      "pubspec_lock_sha256": "faf38497bda5ead2a8c7615f4f7939df04333478bf32e4173fcb06d428b5716b",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/characters-1.4.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5cca9e9296ee6f219922c5e9049b71559b46ac45095b10de9afc57da2c12f951",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/characters/LICENSE.txt",
+          "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "charcode",
+      "version": "1.4.0",
+      "pubspec_lock_sha256": "fb0f1107cac15a5ea6ef0a6ef71a807b9e4267c713bb93e00e92d737cc8dbd8a",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/charcode-1.4.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "496bd40a7a049ea8a42c727be930f1f5b29268d8daf1fb03ebeccff0dd4fc6b3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/charcode/LICENSE.txt",
+          "sha256": "8a4dbe6d3ddcf937b18d1768d13f9ba718b45bcb43bc00a3b63eb160d264acf7",
+          "size_bytes": 1550,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "checked_yaml",
+      "version": "2.0.4",
+      "pubspec_lock_sha256": "959525d3162f249993882720d52b7e0c833978df229be20702b33d48d91de70f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/checked_yaml-2.0.4",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e1fa3c79b3404d762d87492f34c14ad470357e3f5b13b2e1763de1acd10c0465",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/checked_yaml/LICENSE.txt",
+          "sha256": "4771d808721f4d5f02318ab857c92f5a5dce87b14ae1c3770fe21ca7fd4a9280",
+          "size_bytes": 1524,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "cli_util",
+      "version": "0.5.2",
+      "pubspec_lock_sha256": "71e43f1976c3eae2d9468a5b4d6600bf8cae61508b87f27fa1799228935d48ab",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/cli_util-0.5.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7164ab4ac8e2df87627febabed3d2fc8ec5d17964f8933526856341e7c6010a2",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/cli_util/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "clock",
+      "version": "1.1.3",
+      "pubspec_lock_sha256": "e51d50bca3217c9a9fa2b41a30e4a38971133f5f9ec7a3d57bae095007f1d28e",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/clock-1.1.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fa84373a6d748d8b6b6f26d4ee34186e01958a58f5f7b9de6282061a446f806c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/clock/LICENSE.txt",
+          "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+          "size_bytes": 11357,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "code_assets",
+      "version": "2.1.0",
+      "pubspec_lock_sha256": "828110d598123b5ea96c00c9f3c72105bf79f8ee36c20a39b26209ade421ec57",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/code_assets-2.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5f78cf7b46d6fcc5d523479f33fcbada0b613be76b7dc87746a0ed5fafcc4599",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/code_assets/LICENSE.txt",
+          "sha256": "21ae23b0b9ff67a2dc75ab085d1e8db8ac548c5faf370af17f28dd2ef3b52b7b",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "collection",
+      "version": "1.19.1",
+      "pubspec_lock_sha256": "2f5709ae4d3d59dd8f7cd309b4e023046b57d8a6c82130785d2b0e5868084e76",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/collection-1.19.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "0558412e31aacf6a97e6b226e0f9f6b10ab5ae95c57a8a562ff579ee1609f913",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/collection/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "connectivity_plus",
+      "version": "6.1.5",
+      "pubspec_lock_sha256": "b5e72753cf63becce2c61fd04dfe0f1c430cc5278b53a1342dc5ad839eab29ec",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/connectivity_plus-6.1.5",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "cf19171f72c75f8e9581bdefaf72e4939ae1627d21eae8d7ce3bc532263a5358",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/connectivity_plus/LICENSE.txt",
+          "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+          "size_bytes": 1481,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "connectivity_plus_platform_interface",
+      "version": "2.1.0",
+      "pubspec_lock_sha256": "3c09627c536d22fd24691a905cdd8b14520de69da52c7a97499c8be5284a32ed",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/connectivity_plus_platform_interface-2.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8b629ba910ea1faed89c9b633b9872d50ca712bfc8c160b1cc43ae856d29c67c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/connectivity_plus_platform_interface/LICENSE.txt",
+          "sha256": "1f17ed03a3106daaf13e9d70869cb0735481ae553f029d08787b06380a64bc98",
+          "size_bytes": 1481,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "convert",
+      "version": "3.1.2",
+      "pubspec_lock_sha256": "b30acd5944035672bc15c6b7a8b47d773e41e2f17de064350988c5d02adb1c68",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/convert-3.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2970044ca804d99db9fa9b5bdf785a2c95e229d7b919d4bb9f4428f857bc60d2",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/convert/LICENSE.txt",
+          "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "cross_file",
+      "version": "0.3.5+5",
+      "pubspec_lock_sha256": "f141ea4f277af142a0356955707f6556f37b03947d39d55585981a06ca437bd6",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/cross_file-0.3.5+5",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "61cc00bcb8abb3172b541ca572c2ace70f65552c7ee1659e67723c6d0022a29b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/cross_file/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "crypto",
+      "version": "3.0.7",
+      "pubspec_lock_sha256": "c8ea0233063ba03258fbcf2ca4d6dadfefe14f02fab57702265467a19f27fadf",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/crypto-3.0.7",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7e80694c991709360b161f4af801646902127f120b864286dbc413e4f667f712",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/crypto/LICENSE.txt",
+          "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "cryptography",
+      "version": "2.9.0",
+      "pubspec_lock_sha256": "3eda3029d34ec9095a27a198ac9785630fe525c0eb6a49f3d575272f8e792ef0",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/cryptography-2.9.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2769e6bb12719e2f3f5b36b9adf4efebd7a6c9da6856f6eaf2b19bacc77821a0",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/cryptography/LICENSE.txt",
+          "sha256": "59899c6091b540582ed617e8eeaac4919dc985ccfc35459ee9752b699be5205b",
+          "size_bytes": 10172,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "cupertino_ui",
+      "version": "1.1.7",
+      "pubspec_lock_sha256": "c3eaf7f5bdfee36deb0b14a4cbf7602f1b6b8d8b8576b81f38fc08c25881c94c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/cupertino_ui-1.1.7",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6b0eab5c90ed4c4f8963f8986aa8bdc0e2edf569ff13c713e3bb706591a233b0",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/cupertino_ui/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "dart_style",
+      "version": "3.1.13",
+      "pubspec_lock_sha256": "82ade9fc4273f29ed673e33166944465225b4f7fc5d4aaef48605cc751c18fc1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/dart_style-3.1.13",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "4eb69bceeefb924f5e545cb13d3bcd65c32102a9ad336f20455ab311289d6957",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/dart_style/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "dbus",
+      "version": "0.7.15",
+      "pubspec_lock_sha256": "a48d5da28e89bd02196e80d81ed8d7954923d00a0f4a68cc20b575038f023383",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/dbus-0.7.15",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5279ec60a7f3c367b2897081e2b14118975fe3715480cd528480ff58138e3f1e",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/dbus/LICENSE.txt",
+          "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+          "size_bytes": 16725,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "dio",
+      "version": "5.11.1",
+      "pubspec_lock_sha256": "852ec3b48cc431ac04fff978413c541502b67ffc3e26921e74e3d994694192c1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/dio-5.11.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "b033fab162e60b69a09eb0703d93727b1eedf48a8913557dd5635474bda0d892",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/dio/LICENSE.txt",
+          "sha256": "0b4d36faa9f74d67c3b7e082fc860c643b41f5bb14b4d262fe9c3559c88992b7",
+          "size_bytes": 1104,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "dio_web_adapter",
+      "version": "2.2.2",
+      "pubspec_lock_sha256": "3a1b2cd7be71086f38504956e3ebcd2837288d231ff454bafa78021244102bfc",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/dio_web_adapter-2.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "146e2b618d2592ca51a39a885a035c3235ca9f196b4e889faa171f988713d8ce",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/dio_web_adapter/LICENSE.txt",
+          "sha256": "0b4d36faa9f74d67c3b7e082fc860c643b41f5bb14b4d262fe9c3559c88992b7",
+          "size_bytes": 1104,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "drift",
+      "version": "2.35.0",
+      "pubspec_lock_sha256": "e3b6352aa02e60bed6ffc3cc9894c421578dad5fbef21b1f7f57cdc0e4edabcb",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/drift-2.35.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "0ff2715dde95f8f48768b961c3c8fbf028151194dcced1b6c7432a123c078f00",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/drift/LICENSE.txt",
+          "sha256": "31f84e4edff98f0238a5bef1c2ce754e401fbab149782f0ff4dc9b68fd086f75",
+          "size_bytes": 1069,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "drift_dev",
+      "version": "2.35.0",
+      "pubspec_lock_sha256": "fbad5c1e3a73820cdb1f32161eb2f40bb5e5f03c0c1a3d236595725aec7efc6d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/drift_dev-2.35.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fbc69ce288e7feb96e8aab8305dd3331f788447a7032ddaaae80eb6b31bb2041",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/drift_dev/LICENSE.txt",
+          "sha256": "31f84e4edff98f0238a5bef1c2ce754e401fbab149782f0ff4dc9b68fd086f75",
+          "size_bytes": 1069,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "drift_flutter",
+      "version": "0.3.1",
+      "pubspec_lock_sha256": "91acf4bee7c3c84467cba46455aa70e5292a3b889f4582645d74f2e5a8c106f2",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/drift_flutter-0.3.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "d9adb060845c91e2b1ad03bf9f72653932f6a912069a08ed1deb6155cca2329c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/drift_flutter/LICENSE.txt",
+          "sha256": "7cf86321e740e4ff631ab6d00962c2d65fa85e4163bdd89334f1d22354ab0306",
+          "size_bytes": 1069,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "fake_async",
+      "version": "1.3.3",
+      "pubspec_lock_sha256": "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/fake_async-1.3.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e327702810254b2950d552c0cc5d0174fcd287a9b70ff4aa55d9fb5dd477e655",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/fake_async/LICENSE.txt",
+          "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+          "size_bytes": 11357,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "ffi",
+      "version": "2.2.0",
+      "pubspec_lock_sha256": "6d7fd89431262d8f3125e81b50d3847a091d846eafcd4fdb88dd06f36d705a45",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/ffi-2.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "00eb29c9e0d66e1696dd41772e157c8ec4bcc6454ee7ab426128ec270722587b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/ffi/LICENSE.txt",
+          "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "ffi_leak_tracker",
+      "version": "0.1.2",
+      "pubspec_lock_sha256": "4093d4ef9ca06ffe2786e73bfb25e22aa92112b9bb4ec941f11e3e6b61489a97",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/ffi_leak_tracker-0.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e8e6a0bfda685ebcb5547464889a8b0b735718be5d5a72b9bc7bda731f106839",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/ffi_leak_tracker/LICENSE.txt",
+          "sha256": "332f290333e64ed007b4f59aeeebd8fd3ceaadfbfa226a6cf2a3ab1583281624",
+          "size_bytes": 1499,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "file",
+      "version": "7.0.1",
+      "pubspec_lock_sha256": "a3b4f84adafef897088c160faf7dfffb7696046cb13ae90b508c2cbc95d3b8d4",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/file-7.0.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2431ce26b72e9f4000cda857183316cf98fcdc5f1c6143ef97ca54a333500d82",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/file/LICENSE.txt",
+          "sha256": "f6df86b1412172537273e8e80ee2fb8a66aa7307ce0b39ea5ddab47ca41b8c49",
+          "size_bytes": 1523,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "file_selector_linux",
+      "version": "0.9.4+1",
+      "pubspec_lock_sha256": "da76400e7872ce7637ffdce12749ec24169c25f6195c28372208e65a24bcd2ab",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/file_selector_linux-0.9.4+1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1b14991ddd27dc711528737d127b3f50f4d934026e3031f483c733421d3851b6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/file_selector_linux/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "file_selector_macos",
+      "version": "0.9.5+1",
+      "pubspec_lock_sha256": "d57c62362766b5e7ae739448650b66c6aab7a68ba7ecc65e04018652645ae0f4",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/file_selector_macos-0.9.5+1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "97199ec07c75a542d177f7dda63a5c9843c07d2444ded53a2bf00093f3186ae4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/file_selector_macos/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "file_selector_platform_interface",
+      "version": "2.7.0",
+      "pubspec_lock_sha256": "35e0bd61ebcdb91a3505813b055b09b79dfdc7d0aee9c09a7ba59ae4bb13dc85",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/file_selector_platform_interface-2.7.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "70d2fd4c078b4b94ecf4ab89ae04a5f56d7907b0ced8067e4b2dc791e6fd0973",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/file_selector_platform_interface/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "file_selector_windows",
+      "version": "0.9.3+6",
+      "pubspec_lock_sha256": "fbefc5fb92c6d3cbe8d284a2cd971b593bb07d2cd6da8557b81a862250b4acec",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/file_selector_windows-0.9.3+6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a38fb1b676b1d4f4d6ef3b6319bbd853ecbfbfe9f96e01fd0e1a3c916af8f89f",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/file_selector_windows/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "fixnum",
+      "version": "1.1.1",
+      "pubspec_lock_sha256": "b6dc7065e46c974bc7c5f143080a6764ec7a4be6da1285ececdc37be96de53be",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/fixnum-1.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "0e4778875281ea0265bb1b00aa809ff5ac9fbd089e2fa2a0f23750c304d4ee3c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/fixnum/LICENSE.txt",
+          "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_highlight",
+      "version": "0.7.0",
+      "pubspec_lock_sha256": "7b96333867aa07e122e245c033b8ad622e4e3a42a1a2372cbb098a2541d8782c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_highlight-0.7.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7fbe99494773291c89d0f044cff8c1cc9dd0203425a99ba5ede31b30417b49b2",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_highlight/LICENSE.txt",
+          "sha256": "74f15c4199829a470ca46f2be1a9c40ec1d2fa21d1e42a91786d5ef5dc0dde00",
+          "size_bytes": 1071,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_lints",
+      "version": "6.0.0",
+      "pubspec_lock_sha256": "3105dc8492f6183fb076ccf1f351ac3d60564bff92e20bfc4af9cc1651f4e7e1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_lints-6.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8b819dad320bf3f6a7464d3c10f98fe749e5687685cb097534f99e5be0032e9d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_lints/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_plugin_android_lifecycle",
+      "version": "2.0.35",
+      "pubspec_lock_sha256": "3854fe5e3bff0b113c658f260b90c95dea17c92db0f2addeac2e343dd9969785",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_plugin_android_lifecycle-2.0.35",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "cc0ef3b95f7966a6a6cc14f5ef819b20f2b50671213cee9fd746f0c27154da52",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_plugin_android_lifecycle/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_riverpod",
+      "version": "3.4.3",
+      "pubspec_lock_sha256": "2b7f9d2a3c730ac1a98221b420cef966b990fca7ab546ede324642ca57a533e3",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_riverpod-3.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "82e873f4099c6103065d648eb05b04d362427ca9db2bfb5b9383d5a8aba05488",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_riverpod/LICENSE.txt",
+          "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+          "size_bytes": 1070,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage",
+      "version": "11.2.0",
+      "pubspec_lock_sha256": "d4e1fb6b2cb524868929e78dc0282fa000554b22060fb53789dc481c9fc95bb8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage-11.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c759dcbd1c4ccd4cde81f6548b2f395a418896bb52c6ddd3494970a147645912",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage/LICENSE.txt",
+          "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+          "size_bytes": 1509,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage_darwin",
+      "version": "0.4.3",
+      "pubspec_lock_sha256": "a031ceac9b070e62ef183cd7f7d1a8798ebde402d5049f0fe6eb3a51bd797a21",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage_darwin-0.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "66b8912928ba3a6219d39628942f1dbb676ca26a4452e57b46b1cfe4eb72ce83",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage_darwin/LICENSE.txt",
+          "sha256": "3754c516086c62307896512b68024837bee5d2bea42a55cfd03f7448b92b06c8",
+          "size_bytes": 1512,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage_linux",
+      "version": "3.0.3",
+      "pubspec_lock_sha256": "caa75bd78f017422912e3a904933113b2428eb79f981ac37acd2dd2a700458ea",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage_linux-3.0.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6d69e18bebc245729537b15346d8ed18e2a8770015c88c776ba3e83d3da69d5d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage_linux/LICENSE.txt",
+          "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+          "size_bytes": 1509,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage_platform_interface",
+      "version": "2.1.1",
+      "pubspec_lock_sha256": "64951127f001f546891c86f414972bf49ef2c4c8a4c92c65f5790cc0c9100045",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage_platform_interface-2.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c9dfbcf2381ce140db24adf8173c903e683afb641e407757e57eb5be60336152",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage_platform_interface/LICENSE.txt",
+          "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+          "size_bytes": 1509,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage_web",
+      "version": "2.1.1",
+      "pubspec_lock_sha256": "073a62b3aeb866ab4ce795f960413948e51e5a42a9b0c8333b6daf5bb3208a1c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage_web-2.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8d5c9f7ea65f4fe6d29384e89b269f2f9dbe7fd38d6eabcd94ed481ebd17481a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage_web/LICENSE.txt",
+          "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+          "size_bytes": 1509,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "flutter_secure_storage_windows",
+      "version": "4.2.2",
+      "pubspec_lock_sha256": "471951813a97006d899db4948acc654a4f28c440083ea08178935ce20b173ec1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/flutter_secure_storage_windows-4.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1952cbb0d75442f28fee1706fbac2b272157b2670284043eec7fc5a6b12f0ece",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/flutter_secure_storage_windows/LICENSE.txt",
+          "sha256": "55dafb084270616f95b9bea53654adda8bdcad95c022a83c4cf8769073f829fa",
+          "size_bytes": 1509,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "glob",
+      "version": "2.2.0",
+      "pubspec_lock_sha256": "218aeb56050c714f62a3182775320dfa04602b55074873e24e31bbd39bda96fb",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/glob-2.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2500027a5a72ef32e877538c2656be680df534c0cc1a25122a80c14118dca72c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/glob/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "graphs",
+      "version": "2.3.2",
+      "pubspec_lock_sha256": "741bbf84165310a68ff28fe9e727332eef1407342fca52759cb21ad8177bb8d0",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/graphs-2.3.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "03bc1a783198b8a0585354e3b50d7494b66c44c3260e3122a9893cad1277e308",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/graphs/LICENSE.txt",
+          "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "highlight",
+      "version": "0.7.0",
+      "pubspec_lock_sha256": "5353a83ffe3e3eca7df0abfb72dcf3fa66cc56b953728e7113ad4ad88497cf21",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/highlight-0.7.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f9737165cfd1c379fd670c62c2115cd501ecda2835a3aa90133e56d2991497dc",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/highlight/LICENSE.txt",
+          "sha256": "74f15c4199829a470ca46f2be1a9c40ec1d2fa21d1e42a91786d5ef5dc0dde00",
+          "size_bytes": 1071,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "hooks",
+      "version": "2.2.0",
+      "pubspec_lock_sha256": "eaac480a35ec0814146c2c48d96aaa829e0e44a7662c88ae84c9edf4bc35651f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/hooks-2.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "869df373ae443ec2dd52ba6f9d6b71fd360d29d606ea5e5debaf3c4fcac498c4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/hooks/LICENSE.txt",
+          "sha256": "21ae23b0b9ff67a2dc75ab085d1e8db8ac548c5faf370af17f28dd2ef3b52b7b",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "http",
+      "version": "1.6.0",
+      "pubspec_lock_sha256": "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/http-1.6.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ab9b20099e285fcabbdb52188d8a9205adee7eeb9b51f00727206edeb1e72420",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/http/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "http_multi_server",
+      "version": "3.2.2",
+      "pubspec_lock_sha256": "aa6199f908078bb1c5efb8d8638d4ae191aac11b311132c3ef48ce352fb52ef8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/http_multi_server-3.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f55836d45801489e1cc991e59c1771fe672f4d0ffa5ca59ed40bf94a3214696c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/http_multi_server/LICENSE.txt",
+          "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "http_parser",
+      "version": "4.1.2",
+      "pubspec_lock_sha256": "178d74305e7866013777bab2c3d8726205dc5a4dd935297175b19a23a2e66571",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/http_parser-4.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "88a08953bcff87d5b003d46d689a87d4149d4abca5200f7d6534dd2e2aba4751",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/http_parser/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker",
+      "version": "1.2.3",
+      "pubspec_lock_sha256": "d8402284df184bc05f4a2210c6c23983b0720f4cd87cbd05c5390a78af602667",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker-1.2.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5e37fcec85fe58fd5321d13509c2dd24a1fa573559dfe731c0d197a7a70ecf87",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker/LICENSE.txt",
+          "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+          "size_bytes": 12953,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_android",
+      "version": "0.8.13+23",
+      "pubspec_lock_sha256": "0a55d645a670d6ae11efa948f955ae904afa472f1344fc15a7ddacc20c1e7219",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_android-0.8.13+23",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ad8aa01ed25bf356461e1a1e94352fa8c0d21cf2c7be85e605ef1c2276bf4c9a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_android/LICENSE.txt",
+          "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+          "size_bytes": 12953,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_for_web",
+      "version": "3.1.1",
+      "pubspec_lock_sha256": "66257a3191ab360d23a55c8241c91a6e329d31e94efa7be9cf7a212e65850214",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_for_web-3.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "3a0078fec6c2e42e403fd9b081ad8a0f00ebd97f583978af130383481fdd6a3c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_for_web/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_ios",
+      "version": "0.8.13+8",
+      "pubspec_lock_sha256": "852a7762962f3bb3ad54ef1d342669e41557f466033a676baa8876b367cf4050",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_ios-0.8.13+8",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "42476b3814e5f4ffb46c39b11755d0570018befd85e8dcc8cb6e80b643c6f19c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_ios/LICENSE.txt",
+          "sha256": "8e22fae63e4e8ac897f0cb3018ed94ed730b3e5da5d42c6856a26ba524f0fd88",
+          "size_bytes": 12953,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_linux",
+      "version": "0.2.2",
+      "pubspec_lock_sha256": "1f81c5f2046b9ab724f85523e4af65be1d47b038160a8c8deed909762c308ed4",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_linux-0.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f3329298b24ffa77dc92b072d765445b2acd1052aba8bec7d1c6da2e5e303574",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_linux/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_macos",
+      "version": "0.2.2+1",
+      "pubspec_lock_sha256": "86f0f15a309de7e1a552c12df9ce5b59fe927e71385329355aec4776c6a8ec91",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_macos-0.2.2+1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "397be5ca627877a432dcc6c98d7ff4641797e715d5620a8ed690057092af5dca",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_macos/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_platform_interface",
+      "version": "2.11.1",
+      "pubspec_lock_sha256": "567e056716333a1647c64bb6bd873cff7622233a5c3f694be28a583d4715690c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_platform_interface-2.11.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f4be2c8d97b7a15cbe6b8789ac4bbddfbabe356592d359d7ce8e9bda5cea4880",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_platform_interface/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "image_picker_windows",
+      "version": "0.2.2",
+      "pubspec_lock_sha256": "d248c86554a72b5495a31c56f060cf73a41c7ff541689327b1a7dbccc33adfae",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/image_picker_windows-0.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fb86001be85cb4897bb0931621cfa294a2c8575f2061fcee571f91ce72384a97",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/image_picker_windows/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "intl",
+      "version": "0.20.3",
+      "pubspec_lock_sha256": "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/intl-0.20.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e4dd54c2d05d7d9c0cf7a38ba91f7687d92f30dabbd1232bcc2b0786e36800d4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/intl/LICENSE.txt",
+          "sha256": "7e124af6a556f045cb3a20cafbdaa31602ac2c82cbcb3c3b15faaaf514b06028",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "io",
+      "version": "1.1.0",
+      "pubspec_lock_sha256": "2635216ca6a737e60de577ffa1a48a0bec76ca8a62917cfc1bb88c14c570646f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/io-1.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "d1599e06a14e19ed30e520e461da4700de69350de3eac5b1db971ac7790ffdf5",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/io/LICENSE.txt",
+          "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "jni",
+      "version": "1.0.3",
+      "pubspec_lock_sha256": "f038e58b4dc2c9037f50e233175086337e0b305e356d28211bf55f21c504cbd3",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/jni-1.0.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6a3d1e82323e5dede5f8d62a4a450e5ce74a64564e65ccbdd62f4e07819d23dd",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/jni/LICENSE.txt",
+          "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "jni_flutter",
+      "version": "1.0.3",
+      "pubspec_lock_sha256": "b2310cdd4c18c65c081ab141a41efa94aa26c65431803703ece51996f174f351",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/jni_flutter-1.0.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8912f746e776b24834a1dbeb4eccec50252fd121b6787ac7694cd1349f6ae1e6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/jni_flutter/LICENSE.txt",
+          "sha256": "b1fcb475d67817411f335ac92872507011e574c4cb29cfdaaf7707b75641932c",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "jni_util",
+      "version": "1.0.0",
+      "pubspec_lock_sha256": "1ba86da04a5f2bf18fde2edb235587e70c5b0fc5bd4ba955f46b00942c3fc35f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/jni_util-1.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "9a8c912206ea5ba52fa9ccfd4d95312200db31ae780fbdb24e7ce4ff1bee73e4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/jni_util/LICENSE.txt",
+          "sha256": "b1fcb475d67817411f335ac92872507011e574c4cb29cfdaaf7707b75641932c",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "json_annotation",
+      "version": "4.12.0",
+      "pubspec_lock_sha256": "2a743920d81b7910627f68ee2c9ac1fc0bfee32b9fc3403587d7c6791ca12f80",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/json_annotation-4.12.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8074c8976be68bb88be4959a8732faabb62e5446848ae9065ce4012387bcf4eb",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/json_annotation/LICENSE.txt",
+          "sha256": "143839f62c9b7f88143ea9f688361c27050888acde7696b34e04414bd254fafc",
+          "size_bytes": 1524,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "leak_tracker",
+      "version": "11.0.2",
+      "pubspec_lock_sha256": "33e2e26bdd85a0112ec15400c8cbffea70d0f9c3407491f672a2fad47915e2de",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/leak_tracker-11.0.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "baa761e9bf38ebeff3ccf67d4ea542ede08e7286695df569f91be867134b03a5",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/leak_tracker/LICENSE.txt",
+          "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "leak_tracker_flutter_testing",
+      "version": "3.0.10",
+      "pubspec_lock_sha256": "1dbc140bb5a23c75ea9c4811222756104fbcd1a27173f0c34ca01e16bea473c1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/leak_tracker_flutter_testing-3.0.10",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "230b28feb29c520794eb49924bad2c19073080d4cdf94240d222a73250877abb",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/leak_tracker_flutter_testing/LICENSE.txt",
+          "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "leak_tracker_testing",
+      "version": "3.0.2",
+      "pubspec_lock_sha256": "8d5a2d49f4a66b49744b23b018848400d23e54caf9463f4eb20df3eb8acb2eb1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/leak_tracker_testing-3.0.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "bda15ec4370d21476ed0eca93f25e86f2dfe3887c19720335821348c390f0b21",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/leak_tracker_testing/LICENSE.txt",
+          "sha256": "08a004aa8956c3cf3b24f7f69c966247233953e18e6afaa61191ea47b7eb70f6",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "lints",
+      "version": "6.1.0",
+      "pubspec_lock_sha256": "12f842a479589fea194fe5c5a3095abc7be0c1f2ddfa9a0e76aed1dbd26a87df",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/lints-6.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "45a12e5d281279d245741c002b33ed10b0af776074d457f4e342d46ced8431e6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/lints/LICENSE.txt",
+          "sha256": "421fe78c3b5df297f8b4ab2c74f2450a274ee6d245a113091f6b9f90570af193",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "listen",
+      "version": "1.0.1",
+      "pubspec_lock_sha256": "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/listen-1.0.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f81a25f4be8ff0ca03effb7b62d280519ad08a49cafc63e8d0c5d2a0176158e3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/listen/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "local_auth",
+      "version": "2.3.0",
+      "pubspec_lock_sha256": "434d854cf478f17f12ab29a76a02b3067f86a63a6d6c4eb8fbfdcfe4879c1b7b",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/local_auth-2.3.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1a0cb61cf42cd1fbea1019edc74dfa0fd2676d66c72d486b808fe164b3bc4c5a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/local_auth/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "local_auth_android",
+      "version": "1.0.56",
+      "pubspec_lock_sha256": "a0bdfcc0607050a26ef5b31d6b4b254581c3d3ce3c1816ab4d4f4a9173e84467",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/local_auth_android-1.0.56",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "0ebca02d6cbfbbc63ce798de99e5b1d6e7bfa2ae1f75a37ec390a6435cd697ad",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/local_auth_android/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "local_auth_darwin",
+      "version": "1.6.1",
+      "pubspec_lock_sha256": "699873970067a40ef2f2c09b4c72eb1cfef64224ef041b3df9fdc5c4c1f91f49",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/local_auth_darwin-1.6.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2e4c9f688b70920619541f9a0e89d4fbdc0c12cada321a9404d6cefe8070c50c",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/local_auth_darwin/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "local_auth_platform_interface",
+      "version": "1.1.0",
+      "pubspec_lock_sha256": "f98b8e388588583d3f781f6806e4f4c9f9e189d898d27f0c249b93a1973dd122",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/local_auth_platform_interface-1.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e98741580b65a61bae79118b888605a74bb98c543269c7116556682101b22467",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/local_auth_platform_interface/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "local_auth_windows",
+      "version": "1.0.11",
+      "pubspec_lock_sha256": "bc4e66a29b0fdf751aafbec923b5bed7ad6ed3614875d8151afe2578520b2ab5",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/local_auth_windows-1.0.11",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c2632823280fec1e4d96051dfd3611e7295bc14b2f532a55e4b7bf412bef36c1",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/local_auth_windows/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "logging",
+      "version": "1.3.0",
+      "pubspec_lock_sha256": "c8245ada5f1717ed44271ed1c26b8ce85ca3228fd2ffdb75468ab01979309d61",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/logging-1.3.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c2880dbeafc99cd7b16c5b4da088c06d111498107476544d3cdb60f9735f05fa",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/logging/LICENSE.txt",
+          "sha256": "dfb09c74e29386cd3e2719f32d4995d59526179753931d31840757c77fbf2791",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "markdown",
+      "version": "7.3.1",
+      "pubspec_lock_sha256": "ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/markdown-7.3.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "70e9ee78c118b0b801d74b0187f80461655eda3543537f89d802277b51497077",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/markdown/LICENSE.txt",
+          "sha256": "0aa335b5e036b9efbb35ad7a35835cd32e4eb656c08bfe040550a9f6fa84fcc7",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "markdown_widget",
+      "version": "2.3.2+8",
+      "pubspec_lock_sha256": "b52c13d3ee4d0e60c812e15b0593f142a3b8a2003cde1babb271d001a1dbdc1c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/markdown_widget-2.3.2+8",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "52403f5968a0af5429b7ace8b1317f93994b3894d88a07508bc496f19c592fc6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/markdown_widget/LICENSE.txt",
+          "sha256": "9185aae3e70f5ed2d26b720cdfd4c33a5be68c4db0150d51f859989e4aeac1c3",
+          "size_bytes": 1068,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "matcher",
+      "version": "0.12.20",
+      "pubspec_lock_sha256": "31bd099b47c10cd1aeb55146a2d46ce0277630ecef3f7dae54ad7873f36696cd",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/matcher-0.12.20",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6a130b3eeae616a766feef41bf2906a46d7aae4e92656f118eb8c5340649cac4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/matcher/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "material_color_utilities",
+      "version": "0.13.0",
+      "pubspec_lock_sha256": "9c337007e82b1889149c82ed242ed1cb24a66044e30979c44912381e9be4c48b",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/material_color_utilities-0.13.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "4c32df8a37a2548d4ccc5ad892b9f3780236ad655685273d366ca34aee39fa1d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/material_color_utilities/LICENSE.txt",
+          "sha256": "d103f246ef4c18dab8af0c1dcf6a8af884e5cff554da7261a48ac43c17d98f2e",
+          "size_bytes": 11317,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "material_ui",
+      "version": "1.11.1",
+      "pubspec_lock_sha256": "a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/material_ui-1.11.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8f9b7bc880a71224ab0345081501dc744cf00cf2896bb59c0ade4e84f84e8e48",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/material_ui/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "meta",
+      "version": "1.19.0",
+      "pubspec_lock_sha256": "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/meta-1.19.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a003fe612d160e22c942289e654b50e6563f67c61847603485cf1eac6686e995",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/meta/LICENSE.txt",
+          "sha256": "b71519245009a3b8f126196a5408ec031e216e8e0d985085958c6543f82a8a2a",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "mime",
+      "version": "2.1.0",
+      "pubspec_lock_sha256": "bd47de35f07e27267e69c8c8b22edf9473bfee170a60d60fcc93730c5144b7f6",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/mime-2.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "476ebb13bb41cdb28e6ddf63e3cbfee9214083a50b9f5974dcfda19ca10c92bf",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/mime/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        },
+        {
+          "original_name": "LICENSE",
+          "source_member": "third_party/httpd/LICENSE",
+          "output_path": "licenses/android/packages/mime/02-LICENSE.txt",
+          "sha256": "47b8c2b6c3309282a99d4a3001575c790fead690cc14734628c4667d2bbffc43",
+          "size_bytes": 25479,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "native_toolchain_c",
+      "version": "0.19.5",
+      "pubspec_lock_sha256": "90eaad8059ebc2004a63810a4696ea9acdb02473e47ed3b6b3bafb100ac77e31",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/native_toolchain_c-0.19.5",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "305c4ba1094571500529871cb8603886e6bfdd0c63f17940c406a5d9e5b958dd",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/native_toolchain_c/LICENSE.txt",
+          "sha256": "aa81abb1ac43e40d2f5a606385edd37e974a5858d4109f7f439dd43d964487a7",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "nm",
+      "version": "0.5.0",
+      "pubspec_lock_sha256": "2c9aae4127bdc8993206464fcc063611e0e36e72018696cd9631023a31b24254",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/nm-0.5.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ab91986da9799440e670fd01a9c602f350df31bb2ff830196da0d401b60dc347",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/nm/LICENSE.txt",
+          "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+          "size_bytes": 16726,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "objective_c",
+      "version": "9.6.1",
+      "pubspec_lock_sha256": "2f9a00fff06cc27846da6e8bcda5e64c41a1ea656dcc4dc355ac717f8a272413",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/objective_c-9.6.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ac98c198d26982999142978c37533a75a6e3a7e4eb0c51ebaf33f180625ecdcc",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/objective_c/LICENSE.txt",
+          "sha256": "1cda25a8de6880c5338de0b4a06ee89e8537c213eb1379c16a4c035bfd198b5c",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "open_filex",
+      "version": "4.7.0",
+      "pubspec_lock_sha256": "9976da61b6a72302cf3b1efbce259200cd40232643a467aac7370addf94d6900",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/open_filex-4.7.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c7051ccdbea52a29d8e04a9186441927ce36eb69d6adea8b3bb85cbf0ecd5518",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/open_filex/LICENSE.txt",
+          "sha256": "15fead662602c03b70cedc27bb301ca0722648fbc222dd3d7d06d9dd3c3fc2ad",
+          "size_bytes": 1535,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "package_config",
+      "version": "3.0.0",
+      "pubspec_lock_sha256": "ffcf4cf3d6c0b74ac43708d9f56625506e8a68aa935abe9d267a7330f320eb5d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/package_config-3.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "11881d53a5a1c63e7e9078397bbfb16912ece9d6207f0b2919af432a875a0898",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/package_config/LICENSE.txt",
+          "sha256": "0371d1da6a57fb791db29d29b95333429205f51f3cb2eb3a0c12d91838a38744",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "package_info_plus",
+      "version": "10.2.2",
+      "pubspec_lock_sha256": "73ef2cd5c11a7548f9b7f6fc2a4f6113de2e64aa2a70de63feede95548822908",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/package_info_plus-10.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c3f37637e97bc646e885d1323a6d8518652902473e0219b4bccafdf18a5f45da",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/package_info_plus/LICENSE.txt",
+          "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+          "size_bytes": 1481,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "package_info_plus_platform_interface",
+      "version": "4.1.0",
+      "pubspec_lock_sha256": "db762cb2f4f25ee60fb6359773861b0f199e00b90d237bd85a76a1e806b46ef4",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/package_info_plus_platform_interface-4.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8891af43b1fa1c0f5fc352ccefddca55ca6f2d50ece323bfa0202b04993761ca",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/package_info_plus_platform_interface/LICENSE.txt",
+          "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+          "size_bytes": 1481,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path",
+      "version": "1.9.1",
+      "pubspec_lock_sha256": "75cca69d1490965be98c73ceaea117e8a04dd21217b37b292c9ddbec0d955bc5",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path-1.9.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "94bc2793c42741c611722b22b0bc0f1a000ae4914f5ab52810d91e18ce4b1f6d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider",
+      "version": "2.1.6",
+      "pubspec_lock_sha256": "a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider-2.1.6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "653f8baad631cd8819b024f08b016bfb16820b460812460655d195a9b5d56a7d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider_android",
+      "version": "2.3.1",
+      "pubspec_lock_sha256": "69cbd515a62b94d32a7944f086b2f82b4ac40a1d45bebfc00813a430ab2dabcd",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider_android-2.3.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "b80824aedcb8e0ea192403de0dc01c501b22dc2f627588dffb78093f5064dc89",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider_android/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider_foundation",
+      "version": "2.6.0",
+      "pubspec_lock_sha256": "2a376b7d6392d80cd3705782d2caa734ca4727776db0b6ec36ef3f1855197699",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider_foundation-2.6.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2453954d9201ce4a90a5d26705c4b089c3997a9b943e1c7dc7a95893c262c75d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider_foundation/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider_linux",
+      "version": "2.2.2",
+      "pubspec_lock_sha256": "58c2005f147315b11e9b4a7bc889cd5203e250cba8e3f012dae259b4972b5c16",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider_linux-2.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a08c2fedbf2d91706abd2896a7aff8336bce698cc5ef77486f257e12e6ff38dd",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider_linux/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider_platform_interface",
+      "version": "2.1.3",
+      "pubspec_lock_sha256": "484838772624c3a4b94f1e44a3e19897fee738f2d5c4ce448443b0417f7c9dda",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider_platform_interface-2.1.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "899b0dd432a48fd35b93c6b2e21729507c7cb24b615c9edeb769ec368b30ac49",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider_platform_interface/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "path_provider_windows",
+      "version": "2.3.0",
+      "pubspec_lock_sha256": "bd6f00dbd873bfb70d0761682da2b3a2c2fccc2b9e84c495821639601d81afe7",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/path_provider_windows-2.3.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "df8b451e532d00b0d4930523d60bede9ae04e0c2356291c38b7c7c30404a6296",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/path_provider_windows/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "petitparser",
+      "version": "7.1.0",
+      "pubspec_lock_sha256": "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/petitparser-7.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8daeb74836197b53395d332d2ba88a60c6e5f7553b8969c5aaaa325fae2b3387",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/petitparser/LICENSE.txt",
+          "sha256": "0be767174b97278f17da4923a74169e8645631f03ea3d8482ec3523c9b1a0dd3",
+          "size_bytes": 1101,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "platform",
+      "version": "3.2.0",
+      "pubspec_lock_sha256": "a36d119c13416516a7b5913fbe8af8531e11633d784c550b2125f76c758524ec",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/platform-3.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e120e64b439cab12ec40c115763daa633f05400c553dda40be909a7e0f0aef6b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/platform/LICENSE.txt",
+          "sha256": "143839f62c9b7f88143ea9f688361c27050888acde7696b34e04414bd254fafc",
+          "size_bytes": 1524,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "plugin_platform_interface",
+      "version": "2.1.8",
+      "pubspec_lock_sha256": "4820fbfdb9478b1ebae27888254d445073732dae3d6ea81f0b7e06d5dedc3f02",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/plugin_platform_interface-2.1.8",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f43e701a2009e7a535d2ef393f9375a0c131c0719243347a266827eea4c36c08",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/plugin_platform_interface/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "pool",
+      "version": "1.5.3",
+      "pubspec_lock_sha256": "4177f68c237ea2128d1bee66ac17b2ce05ba3dbaafcbdd54c5d40a39d0b6b11c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/pool-1.5.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "60ba063f0b07fdb4e0ac91d3663e3b88359d2f35ff32d38dfc4f18078d612737",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/pool/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "process",
+      "version": "5.0.6",
+      "pubspec_lock_sha256": "4242ba3508d37e01808bdf71ad1d5bb93a8d671bf2e7450e6b1b353fb0808891",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/process-5.0.6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "61eb780d4aa956236ec4710b77413460000a3a4a2c867c7a6301bc6cca044f27",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/process/LICENSE.txt",
+          "sha256": "5f018bbc25a55406d7a4e1d3229135439e315210b0050ca56dbb367a4934e85d",
+          "size_bytes": 1502,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "pub_semver",
+      "version": "2.2.1",
+      "pubspec_lock_sha256": "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f3385d4f65d5734fb24",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/pub_semver-2.2.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2563b0824a9e5d1196cd438b9e161f803a5fe64027b4d337b049b3e237fc9704",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/pub_semver/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "pubspec_parse",
+      "version": "1.6.0",
+      "pubspec_lock_sha256": "c38b81cbf34450b67e0265d73433569d12e34782e30ed769c9cc99c9d5f2e796",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/pubspec_parse-1.6.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7dc4b7e43564073297f46f958e0847222a80aa88341f7e9bdd8ac41f11fe3a0b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/pubspec_parse/LICENSE.txt",
+          "sha256": "479bb84361ed3d6b78f55871c9ae5d6c8f15f49c2089e59fc1d6644d8b0ed32b",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "recase",
+      "version": "4.1.0",
+      "pubspec_lock_sha256": "e4eb4ec2dcdee52dcf99cb4ceabaffc631d7424ee55e56f280bc039737f89213",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/recase-4.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "c7fd2a110523ca5f9b815cd293dd6de0c61ac382c93efa8d7720152dfc1e9fcf",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/recase/LICENSE.txt",
+          "sha256": "389acee6b73f27ef83bdd997f32acc7dc12970c68fbc505284b7bf39d6d80bde",
+          "size_bytes": 1266,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "receive_sharing_intent",
+      "version": "1.9.0",
+      "pubspec_lock_sha256": "72f229a38f2910029c11d840770c173b27072e348ef3376130b37514bc4556f6",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/receive_sharing_intent-1.9.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ef74e218e318606f41528ffe3f8990eeaa367ed17a59a721ff906f7aa06c1b5e",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/receive_sharing_intent/LICENSE.txt",
+          "sha256": "af6a9f2bc255d76ec881c6d282ca62b7dcde3e74ab1d204ab49d73564d5d7040",
+          "size_bytes": 11343,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "record",
+      "version": "7.1.1",
+      "pubspec_lock_sha256": "82539d1372e23cf51375fdfcba084f39912bcbf9a953b75d56596691f8f11c0f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record-7.1.1.tar.gz",
+        "archive_sha256": "82539d1372e23cf51375fdfcba084f39912bcbf9a953b75d56596691f8f11c0f",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record-7.1.1-0xhqwxcg/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_android",
+      "version": "2.2.0",
+      "pubspec_lock_sha256": "f5080279259c4ad769590f1c165762eaa4e414178adc2e2fab137103228e07ac",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_android-2.2.0.tar.gz",
+        "archive_sha256": "f5080279259c4ad769590f1c165762eaa4e414178adc2e2fab137103228e07ac",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_android-2.2.0-nay_t2vw/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_android/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_ios",
+      "version": "2.1.1",
+      "pubspec_lock_sha256": "21d189f49a598af4697dac4cc9e48389ac0a1fb3e916622b5504a58d9b96313e",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_ios-2.1.1.tar.gz",
+        "archive_sha256": "21d189f49a598af4697dac4cc9e48389ac0a1fb3e916622b5504a58d9b96313e",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_ios-2.1.1-847_9hup/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_ios/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_linux",
+      "version": "2.1.2",
+      "pubspec_lock_sha256": "766b3ebad3a318a42e06a5924f7eaf4d7e792f9b152d1d749f5b12c2a64bcef5",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_linux-2.1.2.tar.gz",
+        "archive_sha256": "766b3ebad3a318a42e06a5924f7eaf4d7e792f9b152d1d749f5b12c2a64bcef5",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_linux-2.1.2-ikunkepm/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_linux/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_macos",
+      "version": "2.1.1",
+      "pubspec_lock_sha256": "ced7495abf3d683e8a7dbe8fc96df8ea5722837a26f922b7cb7c5de11661bb46",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_macos-2.1.1.tar.gz",
+        "archive_sha256": "ced7495abf3d683e8a7dbe8fc96df8ea5722837a26f922b7cb7c5de11661bb46",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_macos-2.1.1-8s1gqivd/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_macos/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_platform_interface",
+      "version": "2.1.0",
+      "pubspec_lock_sha256": "d94b37cadb8fe203e64b0e9893271c0b71b34f2550ee7fb0c6105d650e00c1f5",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_platform_interface-2.1.0.tar.gz",
+        "archive_sha256": "d94b37cadb8fe203e64b0e9893271c0b71b34f2550ee7fb0c6105d650e00c1f5",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_platform_interface-2.1.0-9xtgge6s/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_platform_interface/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_use",
+      "version": "1.1.1",
+      "pubspec_lock_sha256": "1cb8564af8d43b464294411db9217f5ec04891c6f22ee2c32d73ae05e88a6bd2",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/record_use-1.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e90ea879de705b4f740356223ce1a3858b0e32e3327c48ff920266cee6879bfa",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_use/LICENSE.txt",
+          "sha256": "1cda25a8de6880c5338de0b4a06ee89e8537c213eb1379c16a4c035bfd198b5c",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "record_web",
+      "version": "2.1.3",
+      "pubspec_lock_sha256": "7f6950be87abacb05cf77eb6ca200b60f2c2a6af5d50236b5f4baf53f92e755e",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_web-2.1.3.tar.gz",
+        "archive_sha256": "7f6950be87abacb05cf77eb6ca200b60f2c2a6af5d50236b5f4baf53f92e755e",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_web-2.1.3-z82l8mm2/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_web/LICENSE.txt",
+          "sha256": "5a21ee0d2585baccfde18aeb045037701172460213db723e9d189ca1922aaf79",
+          "size_bytes": 1579,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "record_windows",
+      "version": "2.3.0",
+      "pubspec_lock_sha256": "8195489a47b5e8246985d6213ff65aae1b14e32a0ca45dc5f680e8d503296e1b",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub.dev-archive",
+        "archive_url": "https://pub.dev/api/archives/record_windows-2.3.0.tar.gz",
+        "archive_sha256": "8195489a47b5e8246985d6213ff65aae1b14e32a0ca45dc5f680e8d503296e1b",
+        "archive_matches_pubspec_lock_sha256": true,
+        "source_archive_relative_path": "record_windows-2.3.0-p3p2v7_b/package.tar.gz",
+        "official_archive_sha256_verified": true,
+        "integrity_status": "official pub.dev archive SHA256 matches pubspec.lock"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/record_windows/LICENSE.txt",
+          "sha256": "b0cbe4a6717dc8286d44792bd905fdc49f179b80af8d1543e4194e61766803a3",
+          "size_bytes": 1553,
+          "source_member_kind": "archive-member"
+        }
+      ]
+    },
+    {
+      "name": "riverpod",
+      "version": "3.4.3",
+      "pubspec_lock_sha256": "484dfc873ea4c4f4240e5635444fa066f87b07862b7279ebd004a2b71fba4b7a",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/riverpod-3.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "6ebf1e74d4a56643ceae95250041fbe246873424d8dcc02039023c817b063d36",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/riverpod/LICENSE.txt",
+          "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+          "size_bytes": 1070,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "scroll_to_index",
+      "version": "3.0.1",
+      "pubspec_lock_sha256": "b707546e7500d9f070d63e5acf74fd437ec7eeeb68d3412ef7b0afada0b4f176",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/scroll_to_index-3.0.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5e120034b7d09a1eb8a47df5f3168fe7f78305c67a2c3bcce0d8d413e0c3fda4",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/scroll_to_index/LICENSE.txt",
+          "sha256": "3dd59a29e79070db6a3eb1884e01dc84d97e6fb1b2d13f48ecd2da91a2e9835b",
+          "size_bytes": 1062,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "share_plus",
+      "version": "13.3.1",
+      "pubspec_lock_sha256": "db40767f130189d53f3ae8a6393c217ff4a492da1baff718a9873679c0c00224",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/share_plus-13.3.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a32443edc091a9a1c17a74f7c566a3f34e80b7e8143b225f3474b4205e3e7fea",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/share_plus/LICENSE.txt",
+          "sha256": "eb9741a672906ebd01fd9b3bef38f6c82eff250e91149cf404539ee7981079fd",
+          "size_bytes": 1489,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "share_plus_platform_interface",
+      "version": "7.2.0",
+      "pubspec_lock_sha256": "365ef7379fc22507256adda3385152942ffce08935452bc972c2e52a0bebae41",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/share_plus_platform_interface-7.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e242012251ac4f16af03fbe5a2c53cd4505192ffe64b328a693755bba02ee2ea",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/share_plus_platform_interface/LICENSE.txt",
+          "sha256": "3b38d48befd0af70b892e13d10c9e34679416c24a9277f962629951c64d71f4c",
+          "size_bytes": 1481,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences",
+      "version": "2.5.5",
+      "pubspec_lock_sha256": "c3025c5534b01739267eb7d76959bbc25a6d10f6988e1c2a3036940133dd10bf",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences-2.5.5",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "526cccbd0abd50c6c8b8ae06172c8563bb3db96a1ae2840a74a7062d0dc884c2",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_android",
+      "version": "2.4.28",
+      "pubspec_lock_sha256": "1e12aafe408aa50da80edfd679a2a6bf63ba7ab37c7fa98286da459a757b3399",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_android-2.4.28",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "dc1e3a3c64434412c0ddb32cca52ee94945feca76b2631ad185bf1c29da012b8",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_android/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_foundation",
+      "version": "2.5.7",
+      "pubspec_lock_sha256": "2ec3934efa51e46117f23031cc141b8fc878e8525b94ec1ea4f7f586cf1b47ea",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_foundation-2.5.7",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ae45b62e97ed90fff75e3e38a893bb267b0c82707734c4cdbf667966d826bc47",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_foundation/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_linux",
+      "version": "2.4.1",
+      "pubspec_lock_sha256": "580abfd40f415611503cae30adf626e6656dfb2f0cee8f465ece7b6defb40f2f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_linux-2.4.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "40b9f7c760097e8e6b284755641fff514af265cbe50eca5d335f68fd79b74c50",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_linux/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_platform_interface",
+      "version": "2.4.2",
+      "pubspec_lock_sha256": "649dc798a33931919ea356c4305c2d1f81619ea6e92244070b520187b5140ef9",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_platform_interface-2.4.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1931a717969640de5c6f3c52b6b25cd8df03739a0b5e7aa5b8f46da41097e59d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_platform_interface/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_web",
+      "version": "2.4.3",
+      "pubspec_lock_sha256": "c49bd060261c9a3f0ff445892695d6212ff603ef3115edbb448509d407600019",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_web-2.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2cafb88cb05a4debe328c441e82ed11d550237054b694f68842773943f38530e",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_web/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shared_preferences_windows",
+      "version": "2.4.1",
+      "pubspec_lock_sha256": "94ef0f72b2d71bc3e700e025db3710911bd51a71cefb65cc609dd0d9a982e3c1",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shared_preferences_windows-2.4.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "bfac6c030216a487e6212b2a74cc58c8e29ef628640989015d9b9abf8a92162b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shared_preferences_windows/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shelf",
+      "version": "1.4.2",
+      "pubspec_lock_sha256": "e7dd780a7ffb623c57850b33f43309312fc863fb6aa3d276a754bb299839ef12",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shelf-1.4.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "4343d71ca671b07f079d006a6eb2393f936d2369b4659b3bd52d6f3ecb1e51df",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shelf/LICENSE.txt",
+          "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "shelf_web_socket",
+      "version": "3.0.0",
+      "pubspec_lock_sha256": "3632775c8e90d6c9712f883e633716432a27758216dfb61bd86a8321c0580925",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/shelf_web_socket-3.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fe719937bbcd01978c475cf3c33c8fc3239d3e9880e96b4720f6f9b8c6d844a3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/shelf_web_socket/LICENSE.txt",
+          "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "source_gen",
+      "version": "4.3.0",
+      "pubspec_lock_sha256": "11b6047da8e4eb6c643ccac3d0fda3f9c9e11651695f7da24a85ade8aff15a44",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/source_gen-4.3.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fe2edcf42155e664d6ccd174b435c5905675f077349a09b3deb2fcad54306b6b",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/source_gen/LICENSE.txt",
+          "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "source_span",
+      "version": "1.10.2",
+      "pubspec_lock_sha256": "56a02f1f4cd1a2d96303c0144c93bd6d909eea6bee6bf5a0e0b685edbd4c47ab",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/source_span-1.10.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ef70b95ff6588bbe25c695f6fdd7f3eed6525b70955bf429fd08e676a6fc6d02",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/source_span/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "sqlcipher_flutter_libs",
+      "version": "0.7.0+eol",
+      "pubspec_lock_sha256": "38d62d659d2fb8739bf25a42c9a350d1fdd6c29a5a61f13a946778ec75d27929",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/sqlcipher_flutter_libs-0.7.0+eol",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "640031d4878ffef01ecc9da9e54703d78e4c362d7954319d2ca1699ad62e2aad",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/sqlcipher_flutter_libs/LICENSE.txt",
+          "sha256": "1052710c769806debc27128a04dd1819fffb0585828acb7816a3a1f485b6998a",
+          "size_bytes": 12929,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "sqlite3",
+      "version": "3.6.0",
+      "pubspec_lock_sha256": "fa3fd961e83b2dca8890a7b1014ab1226831d2b5908067c0ab7f385ffb655caf",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/sqlite3-3.6.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1faa73a5627b5f7f5bc7f4d0a3288d96517df22969b3402704d376e8e3eea49d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/sqlite3/LICENSE.txt",
+          "sha256": "67e5d73a3a0c6e41f33d688a672b1161bf7f16e04da9ae48a7a14f1ba7436a4d",
+          "size_bytes": 1068,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "sqlite3_flutter_libs",
+      "version": "0.6.0+eol",
+      "pubspec_lock_sha256": "3ed7553eee7bb368f8950f58ba29f634e06e813c029aff6a0d60862b96de8454",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/sqlite3_flutter_libs-0.6.0+eol",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ded1f664f067976235783da1cf4b7093ed4c604d197f9ecc157feb6c70789318",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/sqlite3_flutter_libs/LICENSE.txt",
+          "sha256": "67e5d73a3a0c6e41f33d688a672b1161bf7f16e04da9ae48a7a14f1ba7436a4d",
+          "size_bytes": 1068,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "sqlparser",
+      "version": "0.45.0",
+      "pubspec_lock_sha256": "772bb2f6f5bce0631a60f26b57d6e8882e1105c22345b05c163ee6ee5d7ba32d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/sqlparser-0.45.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "57f84389f3b914bc7be9446ccbc631cc0bb6e08c11684af4e1989f7cbb19d355",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/sqlparser/LICENSE.txt",
+          "sha256": "bec8c7a58f3e043a40123d332260048aeff40ebdcaf33bf8d497a3fea84b8f84",
+          "size_bytes": 1069,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "stack_trace",
+      "version": "1.12.2",
+      "pubspec_lock_sha256": "277654b3034d17ac6f9f1cb5595db011b1d5d41e8806866db28e0abaa101c490",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/stack_trace-1.12.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "344b6425b2bfce54cadd1b45fa9d92f486c87a77c268954c9310b7ea12c7ea77",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/stack_trace/LICENSE.txt",
+          "sha256": "ff0b91d4f3c32b25cb6ec84985e8da89b0ba2a2b2f7eef353cda5e5423a20390",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "state_notifier",
+      "version": "1.0.0",
+      "pubspec_lock_sha256": "b8677376aa54f2d7c58280d5a007f9e8774f1968d1fb1c096adcb4792fba29bb",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/state_notifier-1.0.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "1e9f4d517e55de26a3b2a50884d3ef12972b1b536d819ecb8481ef4f61dde820",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/state_notifier/LICENSE.txt",
+          "sha256": "757d9c09a9a2a701144328c0fd596234ea287ff62952b39cd22f9ad4caed1171",
+          "size_bytes": 1070,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "stream_channel",
+      "version": "2.1.4",
+      "pubspec_lock_sha256": "969e04c80b8bcdf826f8f16579c7b14d780458bd97f56d107d3950fdbeef059d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/stream_channel-2.1.4",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "bb9e840e71b1b060c6e32c4c33b73c845f1b9f9dfddd7a2f01c1d8ebb5ac5cae",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/stream_channel/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "stream_transform",
+      "version": "2.1.2",
+      "pubspec_lock_sha256": "a00e5f18bffc764f923e7dec1038527f7fe7a1791361a7117f0358193f13d53a",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/stream_transform-2.1.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "4bc1fa21b733e08cfea1a1814eb0aa73b4b228f8b3429b721207fad0e7afb6cd",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/stream_transform/LICENSE.txt",
+          "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "string_scanner",
+      "version": "1.4.1",
+      "pubspec_lock_sha256": "921cd31725b72fe181906c6a94d987c78e3b98c2e205b397ea399d4054872b43",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/string_scanner-1.4.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e2e5e7815773dd7525a75cb446f05bfa6525457c3310ff9a676119b432296106",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/string_scanner/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "sync_http",
+      "version": "0.3.1",
+      "pubspec_lock_sha256": "7f0cd72eca000d2e026bcd6f990b81d0ca06022ef4e32fb257b30d3d1014a961",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/sync_http-0.3.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "184cd789cfad9f0933fa31667700f87cb45999cf5c2ef4aad23ad6e2f34c3c4a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/sync_http/LICENSE.txt",
+          "sha256": "b9b748d4dd6f725387bf69e96df4e4ebff167ae83547954242a731504d037644",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "term_glyph",
+      "version": "1.2.2",
+      "pubspec_lock_sha256": "7f554798625ea768a7518313e58f83891c7f5024f88e46e7182a4558850a4b8e",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/term_glyph-1.2.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8cc3f20df49edba351049c9a4080ac6f629da8c073fc7c63c5acc2de1230317a",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/term_glyph/LICENSE.txt",
+          "sha256": "ea97a7558a7bd7cee4e2355f7529e3cbebb0dcbb546ddb9a90f10c9eb6b08da5",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "test_api",
+      "version": "0.7.14",
+      "pubspec_lock_sha256": "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/test_api-0.7.14",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e716168286c1a670a23f9e70b6282c37658b3c73885b31bfc922b9189ae7831d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/test_api/LICENSE.txt",
+          "sha256": "ff1b9f0df9036c04be424b1e3ce12789bea880ad5ffc3a48e069ae2d40a087a4",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "typed_data",
+      "version": "1.4.0",
+      "pubspec_lock_sha256": "f9049c039ebfeb4cf7a7104a675823cd72dba8297f264b6637062516699fa006",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/typed_data-1.4.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a9f411c96b3904fdb471b2c34b5c88569b899bc5b6bcb74fd08d1abfcdc1c79f",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/typed_data/LICENSE.txt",
+          "sha256": "ff15faa32a2e638107b7789592b14426162a75ba620044ee2340a20ec6ce5e73",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher",
+      "version": "6.3.2",
+      "pubspec_lock_sha256": "f6a7e5c4835bb4e3026a04793a4199ca2d14c739ec378fdfe23fc8075d0439f8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher-6.3.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "8f6a7b0b6be7da18f3ddf7aa78083999ef6a1a8bea1d0ca25795f9e23e00ccbf",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_android",
+      "version": "6.3.33",
+      "pubspec_lock_sha256": "611e87fb320b70d1dd721dc46af89c98aceccea9b31fde49e084591414e0c610",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_android-6.3.33",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "af329fc2e395455e6a37f81e972b0a821d7eeb36762f18450d7bdd4649e6adf3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_android/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_ios",
+      "version": "6.4.2",
+      "pubspec_lock_sha256": "8faa1aab294f1ab4040b43660c887b0418d5fa4f0cffef76a484e6aa1092eb4a",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_ios-6.4.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "62f0267d5a52a0243ca829b1735a4fe7758c6cbb2ac7e40f958c6fd975f6c6db",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_ios/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_linux",
+      "version": "3.2.3",
+      "pubspec_lock_sha256": "10f86fef4c2c43563fa6c211ff9cf757adf4d3ab762c56bd430664a947d70cd0",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_linux-3.2.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "62b850b546a75e0c883a46474a521694c8f69740107f8c770e74390f1fb7814e",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_linux/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_macos",
+      "version": "3.2.6",
+      "pubspec_lock_sha256": "5e835a3b869c2d70325349c81c5a45c28e20791265b67b2669da6b08c5cd5201",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_macos-3.2.6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "ca7e1078bfc7d56bdfe7e9ceb3ca0d553fef5880360d841b8f6a7498165d68f3",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_macos/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_platform_interface",
+      "version": "2.3.2",
+      "pubspec_lock_sha256": "552f8a1e663569be95a8190206a38187b531910283c3e982193e4f2733f01029",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_platform_interface-2.3.2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "75acac1c733016373eb5d1ac709c3834e450d352d99131bf7ad4230b7030c9a6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_platform_interface/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_web",
+      "version": "2.4.3",
+      "pubspec_lock_sha256": "85c81589622fbc87c1c683aaea164d3604a7777495a79d91e39ffcdec39ddb34",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_web-2.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "2ea3837b05bcc98c02e1738d7afe0f7cd75fda98b8e525b6ba8375812aa23afe",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_web/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "url_launcher_windows",
+      "version": "3.1.6",
+      "pubspec_lock_sha256": "6c5ad3f22cd4c38e089b81963b3cd7bb83b111b2df5dce008bb066162f42e429",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/url_launcher_windows-3.1.6",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5c122cea28da2719d73f101a688672e3a3d15b259c4aba025ea0d0d66836405d",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/url_launcher_windows/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "uuid",
+      "version": "4.6.0",
+      "pubspec_lock_sha256": "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/uuid-4.6.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "f22a82dceacc2f885ed9879652c815bbd7ee03ba1666615005b5d1508aa6d4ec",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/uuid/LICENSE.txt",
+          "sha256": "ad3e5523e51004e94ba9ce728805b1b4242dbccdb65e62b523800e35a8a7cfdc",
+          "size_bytes": 1064,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "vector_math",
+      "version": "2.4.3",
+      "pubspec_lock_sha256": "92b9910f66ed1057fd4da7b040ae7c74cafacf885bdc81be496928d5049b032d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/vector_math-2.4.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "5cf789d71513a24a68490b275e4ff96a79ecdcd88e9910efdc8e1cdbc1c55254",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/vector_math/LICENSE.txt",
+          "sha256": "420f7739f169097f0aad1242045169cd643c8f1d94e62866fad265ae4c369b7d",
+          "size_bytes": 1497,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "visibility_detector",
+      "version": "0.4.0+2",
+      "pubspec_lock_sha256": "dd5cc11e13494f432d15939c3aa8ae76844c42b723398643ce9addb88a5ed420",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/visibility_detector-0.4.0+2",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "e634f1d6d2f2bbbb1ec2ab1994b2bd582b9758c220a2f209b2de0c95e0fe1c96",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/visibility_detector/LICENSE.txt",
+          "sha256": "d347790d98693ff63129eafe676bac5cb5247c972f1a36f631bfa0e4dbb17293",
+          "size_bytes": 1527,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "vm_service",
+      "version": "15.3.0",
+      "pubspec_lock_sha256": "5f37239c4851efcef929cea7824e76df7f2f0970aef85d66bbc430afa40e72f0",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/vm_service-15.3.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "0a6088e90a6eb2a83b48590e9fabd0c859f1e07f79eabf8e95280985b375e5c1",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/vm_service/LICENSE.txt",
+          "sha256": "ad6a71997da90924b2cfb1fb47ec46537f70faf469efe016168794ae45ed6888",
+          "size_bytes": 1503,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "watcher",
+      "version": "1.2.1",
+      "pubspec_lock_sha256": "1398c9f081a753f9226febe8900fce8f7d0a67163334e1c94a2438339d79d635",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/watcher-1.2.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "b696d132a6ef7b099e8a63b4b8f8dadf2757be7fbffd04982f832b4d86e0d769",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/watcher/LICENSE.txt",
+          "sha256": "3c32b53167c7dae9190c38dab5dd9fe1789c53623ebc7d1babcb29914c5b3f16",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "web",
+      "version": "1.1.1",
+      "pubspec_lock_sha256": "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/web-1.1.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "229e6d6763aa2095d73390e7f94af0aad306e7a8d31e97c7b75a47bc896ccfc5",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/web/LICENSE.txt",
+          "sha256": "aa913ff50d7542eb8cc35b9f48a80928ac6819ba9057f85d424655e3e8dc271c",
+          "size_bytes": 1502,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "web_socket",
+      "version": "1.0.1",
+      "pubspec_lock_sha256": "34d64019aa8e36bf9842ac014bb5d2f5586ca73df5e4d9bf5c936975cae6982c",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/web_socket-1.0.1",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "cb772a2362eee485b4658be7d85f9edd87f0110cf2243041c7e5cd221a479814",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/web_socket/LICENSE.txt",
+          "sha256": "cbe822ef3446af4366b2b82c48b0979d0b12865edfe74c22b9aa617fc362d6e0",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "web_socket_channel",
+      "version": "3.0.3",
+      "pubspec_lock_sha256": "d645757fb0f4773d602444000a8131ff5d48c9e47adfe9772652dd1a4f2d45c8",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/web_socket_channel-3.0.3",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "115000a10051194436a0597dacc62170887aa4b43157828a14a767c024d0e6b6",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/web_socket_channel/LICENSE.txt",
+          "sha256": "a4b5d7d31626e90b77e8696f1c47643aa31f52e17c1907c1ab60b068110e6e10",
+          "size_bytes": 1504,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "webdriver",
+      "version": "3.2.0",
+      "pubspec_lock_sha256": "28b82ec894fed45dd71c23ba62d1af973ed97dd59a4f5790a4d38b0b13e5657e",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/webdriver-3.2.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "a0e38809c23d1ba0f7d4768586f0744f52c1197e78c54cedfdb8acafc73b5073",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/webdriver/LICENSE.txt",
+          "sha256": "74cb46b123c9fa918ea8e0a0f5be736a1cd661edf145ccc723dc7ce30324ebab",
+          "size_bytes": 11340,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "win32",
+      "version": "6.4.0",
+      "pubspec_lock_sha256": "a0b93865d5644f11cf6a8c3f6db909f1ec168958b5805f6cc684adea957cd63d",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/win32-6.4.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "71a9e5997201797d70257ad9cde8cddcb3be5d2c7a8636a38ec88fdfacdfb555",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/win32/LICENSE.txt",
+          "sha256": "87ef8bccdd619f2345ba5b9026cf1d6cccb305e36ab83849a8a3af9293abde7e",
+          "size_bytes": 1499,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "xdg_directories",
+      "version": "1.1.0",
+      "pubspec_lock_sha256": "7a3f37b05d989967cdddcbb571f1ea834867ae2faa29725fd085180e0883aa15",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/xdg_directories-1.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "496acd920fa2de8cf62b9b57b35b9b97c59d197d1c02aaf865507ab0fc963c67",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/xdg_directories/LICENSE.txt",
+          "sha256": "89519eca6f7b9529b35bdddd623a58c3af06a88c458dbd6531ddb4675acf75a9",
+          "size_bytes": 1519,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "xml",
+      "version": "7.1.0",
+      "pubspec_lock_sha256": "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/xml-7.1.0",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "fd6cc2d5af4ee98e5221d74a7f0cf4266215bf93aae19ac3a3ae86762a9daf3e",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/xml/LICENSE.txt",
+          "sha256": "0be767174b97278f17da4923a74169e8645631f03ea3d8482ec3523c9b1a0dd3",
+          "size_bytes": 1101,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "yaml",
+      "version": "3.1.4",
+      "pubspec_lock_sha256": "f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/yaml-3.1.4",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "49ceea90c889720a87eb828a20aa1d44ec8170c416be08afb082f25bd160a7fb",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/yaml/LICENSE.txt",
+          "sha256": "d47b93335401b052d79a2f5a3710e4cf7b5aed782faedf84d40fbdd6eb934ec7",
+          "size_bytes": 1106,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    },
+    {
+      "name": "yaml_edit",
+      "version": "2.2.4",
+      "pubspec_lock_sha256": "07c9e63ba42519745182b88ca12264a7ba2484d8239958778dfe4d44fe760488",
+      "locked_hosted_url": "https://pub.flutter-io.cn",
+      "source": {
+        "kind": "pub-cache",
+        "cache_relative_package_path": "hosted/pub.dev/yaml_edit-2.2.4",
+        "cache_pubspec_member": "pubspec.yaml",
+        "cache_pubspec_sha256": "7ed75767f0513eb76c390935b15a3b7a0ca5ba191e54d428296c966ef02d55f2",
+        "cache_pubspec_name_version_match_lock": true,
+        "official_archive_sha256_verified": false,
+        "integrity_status": "cache-name-version-match-only; archive SHA256 not compared"
+      },
+      "licenses": [
+        {
+          "original_name": "LICENSE",
+          "source_member": "LICENSE",
+          "output_path": "licenses/android/packages/yaml_edit/LICENSE.txt",
+          "sha256": "021c41b9b081664f6ee181aaf4e03602c51591204dabe9ac8c8d736f0965b851",
+          "size_bytes": 1502,
+          "source_member_kind": "cache-package-relative-member"
+        }
+      ]
+    }
+  ],
+  "sdk_licenses": [
+    {
+      "name": "Flutter SDK",
+      "sdk_version": "3.50.1",
+      "sdk_version_evidence": "bin/cache/flutter.version.json",
+      "stale_version_file": {
+        "member": ".dart_tool/version",
+        "value": "3.47.5",
+        "used_as_sdk_version": false
+      },
+      "sdk_git_commit": "ae9b586f34a8443573f82ef57c3bf914a908cbf7",
+      "source_member": "LICENSE",
+      "output_path": "licenses/android/flutter-sdk-LICENSE.txt",
+      "sha256": "a3a9fd82f800a47377f7d3f60c60a5c91cae0495be8f329031e1448ce0f5dab9",
+      "size_bytes": 1544,
+      "source_kind": "installed-flutter-sdk-file",
+      "official_sdk_archive_sha256_verified": false,
+      "repository_url": "https://github.com/flutter/flutter"
+    },
+    {
+      "name": "Material Icons",
+      "sdk_version": "3.50.1",
+      "sdk_version_evidence": "bin/cache/flutter.version.json",
+      "stale_version_file": {
+        "member": ".dart_tool/version",
+        "value": "3.47.5",
+        "used_as_sdk_version": false
+      },
+      "sdk_git_commit": "ae9b586f34a8443573f82ef57c3bf914a908cbf7",
+      "source_member": "bin/cache/artifacts/material_fonts/materialicons_license.txt",
+      "output_path": "licenses/android/materialicons_license.txt",
+      "sha256": "be698262aecd042c0de6f886cc0af622f8def446462026992cc530275d8a9e74",
+      "size_bytes": 18531,
+      "source_kind": "installed-flutter-sdk-file",
+      "official_sdk_archive_sha256_verified": false,
+      "repository_url": "https://github.com/flutter/flutter"
+    }
+  ],
+  "sdk_evidence": {
+    "source_member": "bin/cache/flutter.version.json",
+    "sha256": "72057f46c83ba403fab07be7e94fd8d32b57a07f779cfe80af5d35ce539c6a7a",
+    "framework_version": "3.50.1",
+    "framework_revision": "ae9b586f34a8443573f82ef57c3bf914a908cbf7",
+    "dart_sdk_version": "3.14.0",
+    "provenance_limit": "Version is read from the installed SDK cache metadata; no official SDK archive hash comparison was performed. The .dart_tool/version file reports stale 3.47.5 and is not used."
+  },
+  "apk_asset_inspection": {
+    "artifact_name": "app-debug.apk",
+    "sha256": "a686db00cd53f1948a61f1559d7475bdb446ba8e237516ecc96e329322529865",
+    "inspection_method": "Read-only ZIP member inspection, SHA256 and gzip decompression using Python -I; no installation or execution.",
+    "members": [
+      {
+        "member": "lib/arm64-v8a/libsqlite3.so",
+        "size_bytes": 1732360,
+        "sha256": "081df67ee9ab852daea6a0679427e90fc89a0245d06f93dafe2309875c609c5c"
+      },
+      {
+        "member": "lib/armeabi-v7a/libsqlite3.so",
+        "size_bytes": 1713736,
+        "sha256": "5f331b44ef2549f1e3fa2153ad22d60d85c5a43766e4690a29cc49a0652db772"
+      },
+      {
+        "member": "lib/x86_64/libsqlite3.so",
+        "size_bytes": 1709544,
+        "sha256": "c773c3a25e4c11a450cc700ac95d665c3a1ae75ad426a204fc9b7a7a69b0e191"
+      },
+      {
+        "member": "assets/flutter_assets/NOTICES.Z",
+        "size_bytes": 118003,
+        "sha256": "b7cc94c4d35020f4880809ce24a0ea87c79f3b5f065ae899a64c1d825fcd35b0",
+        "gzip_uncompressed_size_bytes": 1523802,
+        "gzip_uncompressed_sha256": "c7d39aaa76745f15a8159350698fbc5a1dd16bf1d758690efa521077c1e0cdc7",
+        "case_insensitive_text_markers": {
+          "sqlite": true,
+          "sqlcipher": true,
+          "record": true,
+          "Material Icons": false,
+          "Material Design Icons": false
+        }
+      },
+      {
+        "member": "assets/flutter_assets/fonts/MaterialIcons-Regular.otf",
+        "size_bytes": 1645184,
+        "sha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453",
+        "matches_installed_sdk_font_bytes": true
+      }
+    ],
+    "limits": [
+      "NOTICES marker checks are not a complete license audit or a complete APK SBOM.",
+      "Presence of libsqlite3.so for three ABIs does not establish all native dependency license obligations or binary provenance.",
+      "Material Icons license text was collected separately; its name was not found as a literal marker in the decoded NOTICES.",
+      "No Android device smoke test was performed in this task."
+    ]
+  },
+  "validation": {
+    "hosted_packages_with_license_text": 172,
+    "package_license_text_files": 173,
+    "sdk_license_text_files": 2,
+    "all_copied_texts_match_source_bytes_and_sha256": true,
+    "pub_cache_name_version_verified_count": 164,
+    "official_pub_dev_archive_lock_sha256_match_count": 8
+  }
+}
