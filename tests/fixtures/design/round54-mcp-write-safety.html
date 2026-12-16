@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round54 · MCP 写入安全与技能包（设计稿）</title>
+<!-- 规则 13：直接挂生产 CSS，与线上同一份样式单源。「开发者工具」页的骨架、令牌区、MCP 工具区的标题、
+     地址行、令牌下拉、页签、配置框、按钮全部自 index.html 489–538、users.js loadTokens / createToken、
+     mcp-remote.js renderMcpTokens / renderMcpConfig 原样沿用；管理台示意自 admin.js userRow 与 style.css .toast。
+     本页只加两类稿件样式：① 演示壳（.draft-*）② 实现时将合入 style.css 的新增样式（.tok-scope / .mcp-ro / .mcp-skill）。 -->
+<link rel="stylesheet" href="../frontend/theme.css">
+<link rel="stylesheet" href="../frontend/style.css">
+<link rel="stylesheet" href="../frontend/dark.css">
+<link rel="stylesheet" href="../frontend/admin.css">
+<style>
+/* ===== 实现时合入 style.css（本稿新增的产品样式） ===== */
+/* 令牌权限标记：可读写是默认值（灰描边、低调），只读用「注意」色（配色口径同 .settings-note-warn） */
+.tok-scope { display: inline-flex; align-items: center; margin: 0 2px; padding: 0 7px; border-radius: var(--r-full);
+  font-size: var(--fs-meta); font-weight: var(--fw-semi); color: var(--text-3); border: 1px solid var(--line-2); background: transparent; }
+.tok-scope.ro { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent); }
+/* MCP 区选中只读令牌时的提示：叠在 .modal-info 上，口径同下方那条盾牌提醒（图标 + 文字，不裸用图标） */
+.mcp-ro { margin-top: 8px; display: flex; gap: 7px; align-items: flex-start; }
+.mcp-ro .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+/* 使用说明技能包：与「本地接入」同为虚线分隔的子块（图标 + 标题 + 一句说明；preflight 把 svg 设成 block，
+   所以标题行用 flex 摆，不让图标独占一行） */
+.mcp-skill { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.mcp-skill-head { display: flex; gap: 7px; align-items: flex-start; }
+.mcp-skill-head .ic { width: 14px; height: 14px; margin-top: 2px; }
+.mcp-skill-title { font-size: var(--fs-1); font-weight: var(--fw-semi); color: var(--text-1); }
+.mcp-skill .mcp-actions { margin-top: 8px; }
+
+/* ===== 演示壳（不入产品） ===== */
+body { padding: 0 0 48px; }
+.draft-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 12px 24px; background: var(--bg-surface); border-bottom: 1px solid var(--line); box-shadow: var(--edge-hi); }
+.draft-bar h1 { font-size: var(--fs-3); font-weight: var(--fw-bold); margin: 0; }
+.draft-bar .grp { display: flex; align-items: center; gap: 6px; font-size: var(--fs-2); color: var(--text-2); }
+.draft-bar .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-full); overflow: hidden; }
+.draft-bar .seg button { padding: 4px 12px; font-size: var(--fs-2); color: var(--text-2); background: transparent; cursor: pointer; }
+.draft-bar .seg button + button { border-left: 1px solid var(--line-2); }
+.draft-bar .seg button.on { background: var(--accent); color: #fff; }
+.draft-stage { padding: 24px; background: var(--bg-page); border-bottom: 1px solid var(--line); }
+.draft-dialog { max-width: 860px; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--edge-hi); }
+.draft-dim { opacity: .55; }
+.draft-dim:hover { opacity: 1; }
+.draft-dialog .toast { display: none; }
+.draft-note { max-width: 860px; margin: 28px auto 0; padding: 0 24px; }
+.draft-note h2 { font-size: var(--fs-3); margin: 22px 0 8px; }
+.draft-note p, .draft-note li { font-size: var(--fs-2); color: var(--text-2); line-height: 1.7; }
+.draft-note code { font-family: var(--mono-apple); font-size: .92em; background: var(--bg-sub); padding: 1px 5px; border-radius: 4px; }
+.draft-note table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); margin-top: 8px; }
+.draft-note th, .draft-note td { border: 1px solid var(--line-2); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.65; }
+.draft-note th { background: var(--bg-sub); font-weight: var(--fw-semi); }
+.draft-admin { width: 100%; max-width: 860px; margin: 0 auto; }
+.draft-toast { position: static; transform: none; opacity: 1; display: inline-block; pointer-events: auto; margin-top: 14px; }
+.draft-flow { display: flex; gap: 10px; align-items: flex-start; }
+.draft-flow .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4M8 4h8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 18h6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13h6M9 17h6"/></symbol>
+</svg>
+
+<div class="draft-bar">
+  <h1>Round54 · MCP 写入安全与技能包</h1>
+  <div class="grp">外观
+    <span class="seg" id="segTheme"><button class="on" data-t="light">浅色</button><button data-t="dark">深色</button></span>
+  </div>
+  <div class="grp">MCP 区选中的令牌
+    <span class="seg" id="segSel"><button class="on" data-s="rw">可读写</button><button data-s="ro">只读</button><button data-s="none">还没有令牌</button></span>
+  </div>
+  <div class="grp">刚新建的结果
+    <span class="seg" id="segNew"><button class="on" data-n="">不显示</button><button data-n="rw">新建令牌之后</button><button data-n="ro">新建只读令牌之后</button></span>
+  </div>
+</div>
+
+<div class="draft-stage">
+<div class="settings-content draft-dialog">
+<div class="ac-pane settings-pane" id="acDev">
+  <div class="settings-page-title"><h3>开发者工具</h3><p>管理开放 API、MCP 和 Webhook 连接。</p></div>
+
+  <div class="um-section">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-key"/></svg> 开放 API 令牌</h4>
+    <div id="tokenList">
+      <div class="token-row"><span class="nm"><b>Claude 桌面版</b><span class="tok-scope">可读写</span> · 3 天前 · 未使用</span><button class="ghost-btn danger sm">删除</button></div>
+      <div class="token-row"><span class="nm"><b>手机快捷指令</b><span class="tok-scope">可读写</span> · 2 周前 · 最近使用 1 小时前</span><button class="ghost-btn danger sm">删除</button></div>
+      <div class="token-row"><span class="nm"><b>只给 AI 看笔记</b><span class="tok-scope ro">只读</span> · 5 分钟前 · 未使用</span><button class="ghost-btn danger sm">删除</button></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
+      <button class="ghost-btn" id="btnTokenAdd"><svg class="ic"><use href="#i-plus"/></svg>新建令牌</button>
+      <button class="ghost-btn" id="btnTokenAddRo" title="只能查询和读取，不能修改笔记——适合只想让 AI 看笔记的场景"><svg class="ic"><use href="#i-plus"/></svg>新建只读令牌</button>
+      <button class="ghost-btn" id="btnBmGen" title="生成书签栏剪藏代码：在任意网页点一下，把标题、选中文字和链接带进简记的快速捕获框（不含令牌）"><svg class="ic"><use href="#i-share"/></svg>生成剪藏书签</button>
+    </div>
+    <div id="newTokenBox" class="newtoken" hidden></div>
+    <div class="modal-info" style="margin-top:8px">令牌即身份（<code>X-Access-Token</code> 请求头，MCP 远程接入用 <code>Authorization: Bearer</code>），开放 API 与 MCP 两个出口共用；库里只存哈希，明文仅创建时展示一次。
+      「只读」令牌只能查询和读取，所有会修改笔记的请求都会被拒绝。</div>
+  </div>
+
+  <div class="um-section">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count">16 个</span></h4>
+    <div class="modal-info">让 Claude、Cursor、Cherry Studio 等 AI 客户端直接检索、读写你的笔记（搜索、按笔记本浏览、只改一段、追加、回到上一版、按大纲分节精读）。
+      <b>远程接入</b>只需一个地址加一个令牌，手机和网页版客户端都能连。</div>
+
+    <div class="mcp-addr">
+      <span>服务器地址</span>
+      <span class="mcp-url" id="mcpUrl" title="点击复制服务器地址"><code>https://nas.example.com/mcp</code><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span>
+      <button class="ghost-btn sm" id="btnUrlCopy" title="复制服务器地址"><svg class="ic"><use href="#i-copy"/></svg>复制</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+      <span class="sel-wrap" style="flex:1 1 220px;min-width:0"><select class="modal-input sel sel-sm" id="mcpTokenSel" title="选择用于 MCP 的令牌"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+      <button class="ghost-btn" id="btnMcpToken" style="white-space:nowrap;flex:none"><svg class="ic"><use href="#i-plus"/></svg>生成 MCP 令牌</button>
+      <button class="ghost-btn" id="btnMcpTokenRo" style="white-space:nowrap;flex:none" title="新建一个只能查询和读取的令牌：AI 不会修改笔记"><svg class="ic"><use href="#i-plus"/></svg>生成只读 MCP 令牌</button>
+    </div>
+
+    <div class="modal-info mcp-ro" id="mcpRoTip" hidden><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span id="mcpRoText"></span></div>
+
+    <div class="mcp-tabs" id="mcpTabs" role="tablist">
+      <button class="mcp-tab on" data-c="json">通用配置</button>
+      <button class="mcp-tab" data-c="claude">Claude Code</button>
+    </div>
+    <pre class="mcp-json" id="mcpConfigBox"></pre>
+    <div class="mcp-actions" id="mcpActions">
+      <button class="ghost-btn" id="btnMcpCopy"><svg class="ic"><use href="#i-share"/></svg>复制客户端配置</button>
+      <span class="mcp-hint" id="mcpHint"></span>
+    </div>
+
+    <div class="modal-info mcp-warn settings-note-warn" id="mcpWarn" hidden></div>
+
+    <div class="modal-info" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start"><svg class="ic" style="width:14px;height:14px;flex:none;margin-top:2px"><use href="#i-shield"/></svg>
+      <span>令牌等同你的账号密码，只交给可信的客户端；离开局域网使用前请先为简记开启 HTTPS。<br><span id="mcpFlow"></span></span></div>
+
+    <div class="mcp-skill">
+      <div class="mcp-skill-head"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>
+        <span><span class="mcp-skill-title">使用说明技能包</span> <span class="mcp-hint" id="mcpSkillDesc"></span></span></div>
+      <div class="mcp-actions">
+        <button class="ghost-btn" id="btnSkillCopy" title="把技能说明全文复制到剪贴板，可直接粘贴给 AI 客户端"><svg class="ic"><use href="#i-copy"/></svg>复制技能说明</button>
+        <button class="ghost-btn" id="btnSkillZip" title="下载 jianji.zip（里面是 jianji/SKILL.md）"><svg class="ic"><use href="#i-share"/></svg>下载技能包</button>
+      </div>
+      <div class="mcp-hint" id="mcpSkillHint" style="margin-top:6px"></div>
+    </div>
+
+    <details class="mcp-local">
+      <summary>本地接入（在运行简记的那台电脑上，以本地程序方式连接）</summary>
+      <div class="modal-info" style="font-size:11px">仅当 AI 客户端和简记服务端在同一台电脑时可用：由客户端启动一个本地小程序，凭下方令牌读写笔记。工具与远程接入完全相同。</div>
+    </details>
+  </div>
+
+  <div class="um-section draft-dim">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> Webhook 通知</h4>
+    <div class="modal-info" style="margin-top:8px">本区不变（示意）。</div>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="draft-stage">
+<div class="draft-admin">
+  <div class="settings-page-title"><h3>管理台 · 停用 / 启用成员后的提示</h3><p>右上角切换看两种结果；行内「停用」按钮的悬停提示同步写明后果。</p></div>
+  <div class="draft-bar" style="position:static;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:none;margin-bottom:14px">
+    <div class="grp">操作
+      <span class="seg" id="segAdmin"><button class="on" data-a="disable">停用成员</button><button data-a="enable">启用成员</button></span>
+    </div>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="ac-grid">
+    <thead><tr><th>成员</th><th>角色</th><th>状态</th><th>笔记</th><th>操作</th></tr></thead>
+    <tbody id="adminRows"></tbody>
+  </table>
+  </div>
+  <div class="toast show draft-toast" id="adminToast"></div>
+</div>
+</div>
+
+<div class="draft-note">
+  <h2>设计说明</h2>
+  <table>
+    <tr><th style="width:190px">位置</th><th>界面表现</th></tr>
+    <tr><td>令牌列表的权限标记</td><td>每个令牌名称后带一枚标记：<b>可读写</b>（默认，灰色描边，不抢眼）/ <b>只读</b>（注意色）。升级前建的令牌都是「可读写」。</td></tr>
+    <tr><td>新建只读令牌</td><td>令牌区多一个「新建只读令牌」按钮，与「新建令牌」并排；两个按钮各走各的，不改通用的命名弹窗。创建成功的绿框里写明「只读令牌已创建（只能查询和读取…）」。</td></tr>
+    <tr><td>MCP 区选了只读令牌</td><td>下拉下方出现一条提示「这个令牌只能查询，AI 不会修改笔记」，并指路「生成 MCP 令牌」。选可读写令牌时不显示。</td></tr>
+    <tr><td>MCP 区的生成按钮</td><td>「生成 MCP 令牌」旁加「生成只读 MCP 令牌」。下拉里的令牌也带权限：「名称（只读 · 已使用）」。</td></tr>
+    <tr><td>数据去向说明</td><td>盾牌提醒里多一行：连接后 AI 客户端会把检索到的笔记内容发给它背后的模型服务商；并提示可用「不参与 AI」挡住个别笔记。</td></tr>
+    <tr><td>使用说明技能包</td><td>MCP 区底部一个子块：一句说明 +「复制技能说明」「下载技能包」两个按钮 + 一行「装到哪」。与「本地接入」同为虚线分隔，不抢配置区的主视线。</td></tr>
+    <tr><td>工具数徽标</td><td>13 → 16（新增：只改一段、列历史版本、回到上一版）；简介里的能力列表同步。</td></tr>
+    <tr><td>管理台停用 / 启用</td><td>提示改为「已停用（其全部会话已下线，公开分享已暂停访问）」「已启用（公开分享恢复访问）」；行内按钮的悬停提示同步写明后果。</td></tr>
+  </table>
+  <h2>交互口径（规则 16 / 18）</h2>
+  <ul>
+    <li><b>高频路径一步到位</b>：建只读令牌是一个按钮，不用先开弹窗再勾选项；复制 / 下载技能包各一个按钮。</li>
+    <li><b>鼠标全流程可达、不裸用图标</b>：每个图标都配文字；两个「只读」按钮都带悬停说明（点之前就知道只读意味着什么）。</li>
+    <li><b>有反馈不靠猜</b>：复制技能包说明后沿用 toast（「技能说明已复制」）；选中只读令牌时提示就在下拉正下方——和触发它的下拉在同一视野（规则 23）。</li>
+    <li><b>误触低成本</b>：只读是更严格的一档，建错了删掉重建即可；停用成员本来就可一键启用恢复，分享随之恢复。</li>
+  </ul>
+  <h2>实现落点</h2>
+  <ul>
+    <li><code>index.html</code>：令牌区加「新建只读令牌」按钮与说明；MCP 区加「生成只读 MCP 令牌」、只读提示条 <code>#mcpRoTip</code>、数据去向一行、技能包子块（<code>#btnSkillCopy</code> / <code>#btnSkillZip</code>）。</li>
+    <li>新模块 <code>mcp-safety.js</code>（不往 696 行的 users.js 里堆）：令牌权限标记的呈现、只读提示、技能包复制 / 下载、创建成功文案。</li>
+    <li><code>mcp-remote.js</code>：工具数 16、下拉选项带权限；<code>users.js</code>：<code>createToken</code> 接受权限参数。</li>
+    <li><code>admin.js</code>：停用 / 启用的提示与按钮悬停文案。<code>style.css</code>：合入本页顶部的 <code>.tok-scope</code> / <code>.mcp-ro</code> / <code>.mcp-skill</code>。</li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var html = document.documentElement;
+  function seg(id, fn) {
+    var box = document.getElementById(id);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      fn(b);
+    });
+  }
+  seg('segTheme', function (b) { html.setAttribute('data-theme', b.getAttribute('data-t')); });
+
+  /* 文案单一数据源：实现时原样进 mcp-safety.js / mcp-remote.js / users.js / admin.js（守卫测试逐字比对） */
+  var COPY = {
+    roTip: '这个令牌只能查询，AI 不会修改笔记。想让 AI 也能改笔记，请点「生成 MCP 令牌」新建一个可读写的。',
+    flow: '连接后，AI 客户端会把检索到的笔记内容发给它背后的模型服务商；不想让 AI 看到的笔记，可设为「不参与 AI」。',
+    skillDesc: '一份给 AI 客户端看的说明：在简记里怎么找、怎么读、怎么改、改错了怎么撤。',
+    skillHint: '装到哪：Claude Code 放进 ~/.claude/skills/jianji/；Cursor / Codex 放进 ~/.agents/skills/jianji/；Claude 网页版 / 桌面版在「设置 → 功能」里上传下载到的 zip。',
+    createdRo: '只读令牌已创建（只能查询和读取；仅此一次显示，请立即复制）：',
+  };
+  var ADMIN_TOAST = {
+    disable: '已停用（其全部会话已下线，公开分享已暂停访问）',
+    enable: '已启用（公开分享恢复访问）',
+  };
+  var ADMIN_TITLE = {
+    disable: '停用：下线其全部会话，公开分享暂停访问',
+    enable: '启用：可重新登录，公开分享恢复访问',
+  };
+
+  var URL_ = 'https://nas.example.com/mcp';
+  var TOKENS = [
+    { id: 'a', name: 'Claude 桌面版', ro: false, used: false },
+    { id: 'b', name: '手机快捷指令', ro: false, used: true },
+    { id: 'c', name: '只给 AI 看笔记', ro: true, used: false },
+  ];
+  var FRESH = 'jk8_Qm9sZC1Ub2tlbi1Ob3QtUmVhbA';
+  var state = 'rw', client = 'json';
+  function tokenText() {
+    if (state !== 'none') return FRESH;
+    return '<把该令牌的明文粘到这里——明文仅创建时展示过一次>';
+  }
+  var CONTENT = {
+    json: function (t) {
+      return JSON.stringify({ mcpServers: { jianji: { type: 'http', url: URL_, headers: { Authorization: 'Bearer ' + t } } } }, null, 2);
+    },
+    claude: function (t) {
+      return 'claude mcp add --transport http jianji ' + URL_ + ' --header "Authorization: Bearer ' + t + '"';
+    }
+  };
+  var HINT = {
+    json: 'Claude 桌面版：设置 → 连接器 → 添加自定义连接器；Cursor / Cherry Studio：MCP 设置里「导入」这段配置。',
+    claude: '在终端执行；一条命令完成添加，之后可在 Claude Code 里用 /mcp 查看连接状态。'
+  };
+  function paint() {
+    var box = document.getElementById('mcpConfigBox');
+    var actions = document.getElementById('mcpActions');
+    var warn = document.getElementById('mcpWarn');
+    var sel = document.getElementById('mcpTokenSel');
+    var ro = document.getElementById('mcpRoTip');
+    sel.innerHTML = '';
+    if (state === 'none') {
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '（还没有令牌，点「生成 MCP 令牌」创建）'; sel.appendChild(o0);
+      box.hidden = true; actions.hidden = true; ro.hidden = true;
+      warn.hidden = false;
+      warn.textContent = '还没有令牌：先点「生成 MCP 令牌」新建一个专用令牌，再复制配置。';
+      return;
+    }
+    TOKENS.forEach(function (t) {
+      var o = document.createElement('option');
+      o.value = t.id;
+      o.textContent = t.name + '（' + (t.ro ? '只读' : '可读写') + (t.used ? ' · 已使用' : ' · 新') + '）';
+      sel.appendChild(o);
+    });
+    sel.value = state === 'ro' ? 'c' : 'a';
+    box.hidden = false; actions.hidden = false;
+    box.textContent = CONTENT[client](FRESH);
+    document.getElementById('mcpHint').textContent = HINT[client];
+    warn.hidden = true;
+    ro.hidden = state !== 'ro';
+    document.getElementById('mcpRoText').textContent = COPY.roTip;
+  }
+  seg('segSel', function (b) { state = b.getAttribute('data-s'); paint(); });
+  document.getElementById('mcpTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.mcp-tab'); if (!b) return;
+    document.querySelectorAll('.mcp-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+    client = b.getAttribute('data-c'); paint();
+  });
+  seg('segNew', function (b) {
+    var kind = b.getAttribute('data-n');
+    var el = document.getElementById('newTokenBox');
+    el.hidden = !kind;
+    el.textContent = kind ? '✓ ' + (kind === 'ro' ? COPY.createdRo : '令牌已创建（仅此一次显示，请立即复制）：') + FRESH : '';
+  });
+  document.getElementById('mcpFlow').textContent = COPY.flow;
+  document.getElementById('mcpSkillDesc').textContent = COPY.skillDesc;
+  document.getElementById('mcpSkillHint').textContent = COPY.skillHint;
+  paint();
+
+  /* 管理台示意：admin.js userRow 的行内按钮 + toast */
+  function adminRow(disabled) {
+    var acts = '<button class="ri" title="详情">👁</button><button class="ri" title="改登录名">✎</button><button class="ri" title="改显示名">🏷</button>' +
+      '<button class="ri" title="重置密码">🔑</button><button class="ri" title="停用 AI">✨</button><button class="ri" title="升为管理员">⇧</button>' +
+      (disabled ? '<button class="ri" title="' + ADMIN_TITLE.enable + '">▶</button>'
+                : '<button class="ri" title="' + ADMIN_TITLE.disable + '">⏸</button>') +
+      '<button class="ri dgr" title="删除">🗑</button>';
+    return '<tr' + (disabled ? ' class="dim"' : '') + '><td><b>成员乙</b> <span class="dim">@yi</span></td>' +
+      '<td><span class="badge mem">成员</span></td>' +
+      '<td><span class="badge ' + (disabled ? 'dis">已停用' : 'act">正常') + '</span></td>' +
+      '<td class="num">128</td><td><div class="rowacts">' + acts + '</div></td></tr>';
+  }
+  function adminPaint(act) {
+    var disabled = act === 'disable';
+    document.getElementById('adminRows').innerHTML = adminRow(disabled);
+    document.getElementById('adminToast').textContent = ADMIN_TOAST[act];
+  }
+  seg('segAdmin', function (b) { adminPaint(b.getAttribute('data-a')); });
+  adminPaint('disable');
+})();
+</script>
+</body>
+</html>

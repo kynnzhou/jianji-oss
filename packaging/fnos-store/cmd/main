@@ -1,0 +1,12 @@
+#!/bin/bash
+# Docker 项目由 fnOS 启停。应用用户不需要访问 Docker 套接字。
+case "${1:-}" in
+    start|stop) exit 0 ;;
+    status)
+        port=${TRIM_SERVICE_PORT:-}
+        [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]] || exit 3
+        health=$(curl -q -fsS --noproxy '*' --max-time 3 "http://127.0.0.1:${port}/api/health") || exit 3
+        [[ $health =~ \"ok\"[[:space:]]*:[[:space:]]*true && $health == *'"appVersion"'* ]] || exit 3
+        exit 0 ;;
+    *) exit 1 ;;
+esac

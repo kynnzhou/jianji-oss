@@ -1,0 +1,23 @@
+#!/bin/bash
+set -u
+
+container_name="jianji"
+
+case "${1:-}" in
+    start|stop)
+        # Docker 项目由 fnOS 应用中心负责启停。
+        exit 0
+        ;;
+    status)
+        state="$(docker inspect --format '{{.State.Status}}' "${container_name}" 2>/dev/null || true)"
+        health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "${container_name}" 2>/dev/null || true)"
+        if [ "${state}" = "running" ] && { [ -z "${health}" ] || [ "${health}" = "healthy" ] || [ "${health}" = "starting" ]; }; then
+            exit 0
+        fi
+        exit 3
+        ;;
+    *)
+        printf '%s\n' "不支持的服务操作：${1:-空}" > "${TRIM_TEMP_LOGFILE:-/tmp/jianji-error.log}"
+        exit 1
+        ;;
+esac

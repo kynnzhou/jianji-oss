@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简记 · 管理控制台</title>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body class="admin-body">
+  <div class="ac-top">
+    <span class="ac-mark">简</span>
+    <b>简记 · 管理控制台</b>
+    <span class="ac-sp"></span>
+    <span id="whoami" class="ac-who"></span>
+    <a class="ghost-btn" href="/index.html">返回应用</a>
+  </div>
+  <div class="ac-shell">
+    <nav class="ac-nav">
+      <div class="ac-nav-grp">管理</div>
+      <button class="ac-nav-it on" data-view="users">👥 用户</button>
+      <button class="ac-nav-it" data-view="invites">✉️ 邀请</button>
+      <button class="ac-nav-it" data-view="audit">📜 审计日志</button>
+    </nav>
+    <main class="ac-main">
+      <section id="viewUsers">
+        <div class="ac-toolbar">
+          <input class="ac-inp grow" id="uSearch" placeholder="搜索用户名…">
+          <span class="sel-wrap"><select class="ac-inp" id="uRole"><option value="">角色：全部</option><option value="admin">管理员</option><option value="user">成员</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+          <span class="sel-wrap"><select class="ac-inp" id="uStatus"><option value="">状态：全部</option><option value="active">正常</option><option value="disabled">已停用</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+          <button class="ghost-btn" id="btnNewUser">＋ 新建用户</button>
+          <button class="ghost-btn primary" id="btnNewInvite">✉️ 生成邀请链接</button>
+        </div>
+        <table class="ac-grid">
+          <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>笔记</th><th>最后活跃</th><th>加入</th><th></th></tr></thead>
+          <tbody id="uRows"></tbody>
+        </table>
+        <div class="ac-pager" id="uPager"></div>
+      </section>
+
+      <section id="viewInvites" hidden>
+        <div class="ac-toolbar">
+          <span class="ac-hint">受邀人打开链接即进入注册页；一次性、可撤销、到期自动失效。</span>
+          <span class="ac-sp"></span>
+          <button class="ghost-btn primary" id="btnNewInvite2">✉️ 生成邀请链接</button>
+        </div>
+        <table class="ac-grid">
+          <thead><tr><th>备注</th><th>链接</th><th>有效期</th><th>状态</th><th>使用者</th><th></th></tr></thead>
+          <tbody id="iRows"></tbody>
+        </table>
+      </section>
+
+      <section id="viewAudit" hidden>
+        <div class="ac-toolbar">
+          <span class="sel-wrap"><select class="ac-inp" id="aAction"><option value="">动作：全部</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+          <span class="sel-wrap"><select class="ac-inp" id="aTarget"><option value="">目标：全部</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+          <span class="ac-sp"></span>
+          <button class="ghost-btn" id="btnAuditMore" hidden>加载更多 ↓</button>
+        </div>
+        <div class="ac-audit" id="aRows"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 无权限 / 未登录 -->
+  <div class="ac-gate" id="gateNoAuth" hidden>
+    <div class="ac-gate-card">
+      <h2>需要管理员登录</h2>
+      <p>管理控制台仅对管理员开放。<a href="/index.html">前往登录 →</a></p>
+    </div>
+  </div>
+
+  <!-- 通用弹窗（详情抽屉 / 删除确认 / 输入框）由 admin.js 注入此容器 -->
+  <div id="acDialogs"></div>
+  <div class="ac-toast" id="acToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <svg display="none"><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+  <!-- shared.js（R7 审计 D3-002）：esc 等跨页原语单源，defer 保证先于 admin.js 执行 -->
+  <script src="shared.js?v=2" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>

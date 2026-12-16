@@ -1,0 +1,23 @@
+#!/bin/bash
+set -eu
+umask 077
+fail() {
+    printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE:-/dev/stderr}"
+    exit 1
+}
+
+[[ ${TRIM_UID:-} =~ ^[1-9][0-9]*$ && ${TRIM_GID:-} =~ ^[1-9][0-9]*$ ]] || fail '简记应用用户未就绪。'
+[[ $EUID == "$TRIM_UID" && $(id -g) == "$TRIM_GID" ]] || fail '请使用简记应用用户运行。'
+for dir in "${TRIM_PKGVAR:-}" "${TRIM_PKGETC:-}"; do
+    [[ $dir == /* && $dir != / && -d $dir && -w $dir ]] || fail '简记应用目录不可写，请检查存储空间和权限。'
+done
+var=${TRIM_PKGVAR%/}/jianji
+etc=${TRIM_PKGETC%/}
+for dir in "$var" "$var/data" "$etc/backup"; do
+    [[ ! -L $dir ]] && mkdir -p "$dir" && chmod 0700 "$dir" || fail '无法初始化简记数据和备份目录。'
+done
+[[ ! -L $etc/config.yaml ]] || fail '配置文件不能是符号链接。'
+if [[ ! -e $etc/config.yaml ]]; then
+    printf '%s\n' 'host: 0.0.0.0' 'port: 8008' > "$etc/config.yaml"
+fi
+chmod 0600 "$etc/config.yaml" || fail '简记配置文件权限异常。'

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-variant="A">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round50 · 个人 AI 服务地址限制开关（设计稿）</title>
+<!-- 规则 13：直接挂生产 CSS，与线上同一份样式单源；设置中心标记与图标自 index.html 原样抽取。
+     本页只加两类稿件样式：① 演示壳（.draft-*）② 实现时将合入 style.css 的新增样式（.settings-note-warn）。 -->
+<link rel="stylesheet" href="../frontend/theme.css">
+<link rel="stylesheet" href="../frontend/style.css">
+<link rel="stylesheet" href="../frontend/dark.css">
+<style>
+/* ===== 实现时合入 style.css（本稿唯一的新增样式）：打开后的提醒用「注意」色，沿用 .import-warnings 的配色口径 ===== */
+.settings-note-warn {
+  color: var(--text-1);
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, var(--bg-surface));
+}
+.settings-note-warn b { color: var(--warn); }
+
+/* ===== 演示壳（不入产品）===== */
+body { padding: 0 0 48px; }
+.draft-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 12px 24px; background: var(--bg-surface); border-bottom: 1px solid var(--line); box-shadow: var(--edge-hi); }
+.draft-bar h1 { font-size: var(--fs-3); font-weight: var(--fw-bold); margin: 0; }
+.draft-bar .grp { display: flex; align-items: center; gap: 6px; font-size: var(--fs-2); color: var(--text-2); }
+.draft-bar .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-full); overflow: hidden; }
+.draft-bar .seg button { padding: 4px 12px; font-size: var(--fs-2); color: var(--text-2); background: transparent; cursor: pointer; }
+.draft-bar .seg button + button { border-left: 1px solid var(--line-2); }
+.draft-bar .seg button.on { background: var(--accent); color: #fff; }
+.draft-stage { padding: 24px; background: repeating-linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--line) 40%, transparent) 12px 13px); }
+.draft-stage .settings-center { margin: 0 auto; }
+.draft-note { max-width: 1032px; margin: 28px auto 0; padding: 0 24px; }
+.draft-note h2 { font-size: var(--fs-3); margin: 22px 0 8px; }
+.draft-note p, .draft-note li { font-size: var(--fs-2); color: var(--text-2); line-height: 1.7; }
+.draft-note table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); margin-top: 8px; }
+.draft-note th, .draft-note td { border: 1px solid var(--line-2); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.65; }
+.draft-note th { background: var(--bg-sub); font-weight: var(--fw-semi); }
+.draft-note code { font-family: var(--mono-apple); font-size: .92em; background: var(--bg-sub); padding: 1px 5px; border-radius: 4px; }
+[data-variant="A"] [data-variant-only="B"], [data-variant="A"] [data-variant-only="C"],
+[data-variant="B"] [data-variant-only="A"], [data-variant="B"] [data-variant-only="C"],
+[data-variant="C"] [data-variant-only="A"], [data-variant="C"] [data-variant-only="B"] { display: none !important; }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4M8 4h8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 18h6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<div class="draft-bar">
+  <h1>Round50 · 个人 AI 服务地址限制开关</h1>
+  <div class="grp">方案
+    <span class="seg" id="segVariant"><button data-v="A" class="on">A 独立卡片</button><button data-v="B">B 并入对话服务</button><button data-v="C">C 放进个人卡</button></span>
+  </div>
+  <div class="grp">主题
+    <span class="seg" id="segTheme"><button data-t="light" class="on">浅色</button><button data-t="dark">深色</button></span>
+  </div>
+  <div class="grp"><label class="switch" style="padding:0"><input type="checkbox" id="draftAdmin" checked><span class="slider"></span><span class="switch-text">以管理员身份查看（取消勾选 = 普通成员看到的页面）</span></label></div>
+  <div class="grp" style="color:var(--text-3)">稿内可以拨动开关、点「保存 AI 设置」看反馈</div>
+</div>
+
+<div class="draft-stage">
+  <section class="settings-center" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-head">
+        <div>
+          <h2 id="settingsTitle"><svg class="ic"><use href="#i-gear"/></svg>简记设置</h2>
+          <p>管理账号、智能服务、数据和外部连接</p>
+        </div>
+        <button class="icon-btn" id="btnUserClose" title="关闭设置" aria-label="关闭设置"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="settings-layout">
+        <nav class="settings-nav" aria-label="设置分类">
+          <button class="settings-nav-item ac-tab" data-ac="security"><svg class="ic"><use href="#i-lock"/></svg><span>账号与安全</span></button>
+          <button class="settings-nav-item ac-tab on" data-ac="ai"><svg class="ic"><use href="#i-bot"/></svg><span>AI 与智能服务</span></button>
+          <button class="settings-nav-item ac-tab" data-ac="data"><svg class="ic"><use href="#i-cloud"/></svg><span>数据与存储</span></button>
+          <button class="settings-nav-item ac-tab" data-ac="dev"><svg class="ic"><use href="#i-key"/></svg><span>开发者工具</span></button>
+          <button class="settings-nav-item ac-tab" data-ac="about"><svg class="ic"><use href="#i-sync"/></svg><span>关于与更新</span></button>
+        </nav>
+        <main class="settings-content">
+          <div class="ac-pane settings-pane" id="acAi">
+            <div class="settings-page-title"><h3>AI 与智能服务</h3><p>配置问答、语音速记、图片识别和语义检索。</p></div>
+            <div class="modal-info" id="aiCfgStatus">正在读取 AI 服务状态…</div>
+            <section class="settings-card">
+              <div class="settings-card-head"><div><h4>个人使用偏好</h4><p>这些设置只影响当前账号。</p></div></div>
+              <div class="settings-grid">
+                <label class="settings-field"><span>对话模型</span><span class="sel-wrap"><select class="modal-input sel" id="setModel" title="列表来自 AI 服务配置；默认模型 = 服务端配置的默认"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+                <label class="settings-field"><span>建议标签处理</span><span class="sel-wrap"><select class="modal-input sel" id="aiTagMode"><option value="suggest">仅建议（不改笔记标签）</option><option value="apply">自动应用到笔记标签</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+                <label class="switch settings-field-wide"><input type="checkbox" id="aiAutoSummary"><span class="slider"></span><span class="switch-text">新建或大幅修改笔记后自动生成摘要</span></label>
+              </div>
+              <div class="modal-info" id="aiUsageLine">用量读取中…</div>
+            </section>
+            <section class="settings-card">
+              <div class="settings-card-head"><div><h4>个人 AI 服务</h4><p>用自己的 API Key 与模型，只作用于本账号的问答与动手整理；语音速记、图片 OCR、语义检索仍用共享服务。</p></div></div>
+              <div class="settings-grid">
+                <label class="settings-field settings-field-wide"><span>服务来源</span><span class="sel-wrap"><select class="modal-input sel" id="aiPersonalMode" title="个人 Key 存服务器、浏览器不落盘；每日上限照常生效"><option value="global">跟随管理员（共享服务）</option><option value="custom">使用个人服务</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+              </div>
+              <div class="settings-grid" id="aiPersonalFields" hidden>
+                <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiPersonalBaseUrl" placeholder="https://open.bigmodel.cn/api/paas/v4 或局域网内的 Ollama 地址（如 http://192.168.1.50:11434）" autocomplete="off" spellcheck="false"></label>
+                <label class="settings-field"><span>协议</span><span class="sel-wrap"><select class="modal-input sel" id="aiPersonalProtocol" title="OpenAI 兼容=绝大多数服务商与本地模型；Anthropic=Claude 协议（GLM Coding Plan 订阅 Key、Claude 官方 API）"><option value="openai">OpenAI 兼容（默认）</option><option value="anthropic">Anthropic（Claude 协议）</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+                <label class="settings-field"><span>模型</span><input class="modal-input" id="aiPersonalModel" placeholder="如 glm-5.3-flash / deepseek-chat" autocomplete="off" spellcheck="false"></label>
+                <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiPersonalKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
+              </div>
+              <div class="modal-info" id="aiPersonalMeta">个人 AI 服务状态读取中…</div>
+              <div data-variant-only="C" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px"><span class="settings-admin-badge">管理员</span><span style="font-size:var(--fs-1);color:var(--text-3);font-weight:var(--fw-semi)">对全体成员生效</span></div>
+                <label class="switch"><input type="checkbox" id="aiPersonalAllowPrivate"><span class="slider"></span><span class="switch-text">允许填服务器本机地址（如 127.0.0.1）</span></label>
+                <div class="modal-info" id="aiPersonalAllowMeta"></div>
+              </div>
+            </section>
+            <div id="aiAdminSection" hidden>
+              <section class="settings-card">
+                <div class="settings-card-head"><div><h4>对话服务</h4><p>用于对话问答、摘要、标签建议和自动周报。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <div class="settings-grid">
+                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiBaseUrl" placeholder="https://api.deepseek.com" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>协议</span><span class="sel-wrap"><select class="modal-input sel" id="aiProtocol" title="OpenAI 兼容=绝大多数服务商与本地模型；Anthropic=Claude 协议（GLM Coding Plan 订阅 Key、Claude 官方 API）"><option value="openai">OpenAI 兼容（默认）</option><option value="anthropic">Anthropic（Claude 协议）</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+                  <label class="settings-field"><span>默认模型</span><input class="modal-input" id="aiModel" placeholder="默认模型（如 glm-5.3-flash / deepseek-chat）" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>深度推理模型</span><input class="modal-input" id="aiReasonerModel" placeholder="deepseek-reasoner" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiApiKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
+                  <label class="settings-field"><span>每用户每日上限</span><input class="modal-input" type="number" id="aiDailyLimit" min="0" max="100000" placeholder="100（全局默认；管理台可按用户覆盖，0 = 不限）" autocomplete="off"></label>
+                  <label class="settings-field"><span>最大输出</span><input class="modal-input" type="number" id="aiMaxTokens" min="256" max="8192" placeholder="8192（思考型模型建议调大）" autocomplete="off"></label>
+                  <label class="switch settings-field-wide" data-variant-only="B"><input type="checkbox" id="aiPersonalAllowPrivate"><span class="slider"></span><span class="switch-text">允许个人服务填服务器本机地址（如 127.0.0.1）</span></label>
+                  <div class="modal-info settings-field-wide" id="aiPersonalAllowMeta" data-variant-only="B" style="margin-top:0"></div>
+                </div>
+              </section>
+              <section class="settings-card" data-variant-only="A">
+                <div class="settings-card-head"><div><h4>个人 AI 服务限制</h4><p>约束成员在「个人 AI 服务」里可以填写的接口地址，改完点下方「保存 AI 设置」生效。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <label class="switch"><input type="checkbox" id="aiPersonalAllowPrivate"><span class="slider"></span><span class="switch-text">允许填服务器本机地址（如 127.0.0.1）</span></label>
+                <div class="modal-info" id="aiPersonalAllowMeta"></div>
+              </section>
+              <section class="settings-card">
+                <div class="settings-card-head"><div><h4>语音速记</h4><p>接入 OpenAI Whisper 兼容的语音转录服务。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <div class="settings-grid">
+                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiAudioBaseUrl" placeholder="https://语音服务域名 或 https://语音服务域名/v1" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiAudioModel" placeholder="FunAudioLLM/SenseVoiceSmall" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiAudioKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
+                </div>
+              </section>
+              <section class="settings-card">
+                <div class="settings-card-head"><div><h4>图片 OCR</h4><p>上传图片后自动提取文字，使图片内容可以被搜索。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <div class="settings-grid">
+                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiVisionBaseUrl" placeholder="https://api.siliconflow.cn/v1" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiVisionModel" placeholder="Qwen/Qwen2.5-VL-32B-Instruct" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiVisionKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
+                </div>
+              </section>
+              <section class="settings-card">
+                <div class="settings-card-head"><div><h4>语义检索</h4><p>使用 Embedding 理解相近含义；未配置时继续使用全文检索。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <div class="settings-grid">
+                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiEmbBaseUrl" placeholder="https://api.siliconflow.cn/v1" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiEmbModel" placeholder="BAAI/bge-m3" autocomplete="off" spellcheck="false"></label>
+                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiEmbKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
+                </div>
+                <div class="settings-inline-status"><div class="modal-info" id="embStatus"></div><button class="ghost-btn" id="btnEmbRebuild" hidden><svg class="ic"><use href="#i-sync"/></svg>重建向量索引</button></div>
+              </section>
+              <section class="settings-card">
+                <div class="settings-card-head"><div><h4>自动周报</h4><p>每周聚合上周笔记，生成一篇“周报”笔记。</p></div><span class="settings-admin-badge">管理员</span></div>
+                <label class="switch"><input type="checkbox" id="aiWeeklyEnable"><span class="slider"></span><span class="switch-text">每周自动生成周报</span></label>
+                <div class="ai-weekly-row"><span class="sel-wrap"><select class="modal-input sel" id="aiWeeklyDay" title="每周几生成"><option value="0">周一</option><option value="1">周二</option><option value="2">周三</option><option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><input class="modal-input" type="number" id="aiWeeklyHour" min="0" max="23" title="几点生成（24 小时制）" placeholder="8"><span class="ai-weekly-at">点生成</span></div>
+              </section>
+            </div>
+            <div class="settings-note">检索与调用均在服务器完成，浏览器不会保存 API Key。</div>
+            <div class="settings-actions"><button class="ghost-btn" id="btnCloseSettings"><svg class="ic"><use href="#i-x"/></svg>取消</button><button class="ghost-btn primary" id="btnSaveSettings"><svg class="ic"><use href="#i-check"/></svg>保存 AI 设置</button></div>
+          </div>
+        </main>
+  </section>
+</div>
+
+<div class="draft-note">
+  <h2>这个开关管什么</h2>
+  <p>个人 AI 服务面向全体成员开放。出于安全，成员填写的接口地址默认<b>不能指向简记服务器本机</b>（127.0.0.1、localhost 这类）——否则任何成员都能让服务器替他去访问本机上的其他服务。但「模型服务和简记装在同一台机器、成员各用各的 Key」是自托管的常见用法，所以需要一个由管理员掌握的开关。此前它只能在配置文件里改，本稿把它搬进设置中心。</p>
+
+  <h2>三个放置方案</h2>
+  <table>
+    <tr><th style="width:22%">方案</th><th>好处</th><th>问题</th></tr>
+    <tr><td><b>A 独立卡片</b>（推荐）<br>放在「对话服务」卡之后</td>
+        <td>与现有「自动周报」卡同一种形态（标题 + 管理员徽章 + 开关 + 说明），一眼看出这是一个面向全体成员的管理设置；卡片说明把「改完点保存生效」写在眼前。</td>
+        <td>管理员区多一张卡（四行）。</td></tr>
+    <tr><td>B 并入「对话服务」卡</td>
+        <td>不增加卡片数量。</td>
+        <td>那张卡是「共享服务怎么连」（地址、协议、模型、Key），混进一个管「个人服务」的开关，职责不清；卡里已有 7 个字段，再加两行更显拥挤。</td></tr>
+    <tr><td>C 放进「个人 AI 服务」卡</td>
+        <td>离被它约束的输入框最近。</td>
+        <td>违背设置中心「个人偏好与管理员配置分开」的既有原则——一张个人卡里藏着一个对全体成员生效的开关；管理员自己切到「跟随管理员」时这行仍在，容易误以为只对自己生效。</td></tr>
+  </table>
+
+  <h2>交互细节</h2>
+  <ul>
+    <li><b>默认关闭</b>。打开后说明换成「注意」色提醒：任何成员都可以让服务器访问本机上的服务。</li>
+    <li>与其他管理员设置一致：拨动开关后点底部<b>「保存 AI 设置」</b>才生效，保存后立即生效、不用重启服务；点「取消」则放弃改动。</li>
+    <li><b>普通成员看不到这张卡</b>（在顶部取消「以管理员身份查看」即可预览）。成员那边的「个人 AI 服务」卡没有任何变化。</li>
+    <li>开关关闭时，成员填了本机地址会在保存时被拒。提示沿用现有的这句，只把末句从「请管理员改配置文件」换成「请管理员在这里打开开关」：<br>「个人 AI 服务不能填服务器本机地址（127.0.0.1 / localhost 等）。要用服务器本机上的模型服务，请改填它的局域网地址（如 http://192.168.x.x:11434/v1），或请管理员打开「允许填服务器本机地址」」</li>
+    <li>局域网内的模型服务（如 http://192.168.1.50:11434）不受这个开关影响，一直可用。</li>
+    <li>改动会记进审计日志（谁、什么时候、开还是关）。</li>
+  </ul>
+
+  <h2>实现要点（确认设计后动手）</h2>
+  <ul>
+    <li>后端：<code>GET /api/ai/config</code> 给管理员多回一个 <code>personalAllowPrivate</code>；<code>PUT /api/ai/config</code> 接受同名字段（非管理员提交一律 403，与其他管理员字段同闸），写入并落盘到配置文件顶层键 <code>ai_personal_allow_private</code>，记审计。</li>
+    <li>前端：<code>index.html</code> 在管理员区加这张卡；<code>chat.js</code> 读取时回填开关、保存时随表单提交、拨动时切换说明文字。Service Worker 缓存版本 +1。</li>
+    <li>测试：后端补「管理员可开关并落盘 / 成员提交被拒 / 开关后本机地址可保存」；前端补一条真实浏览器断言（成员看不到该卡、开关与说明联动）。</li>
+    <li>新增样式只有 <code>.settings-note-warn</code> 一条（打开后的提醒配色），其余全部复用现有组件。</li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var html = document.documentElement;
+  var state = { on: false };
+
+  // 三个方案各有一份开关与说明（同名便于对照）；只渲染当前方案可见的那一份
+  function cur(sel) {
+    var root = document.querySelector('[data-variant-only="' + html.getAttribute('data-variant') + '"]');
+    var scope = root.closest('.settings-card') || root; // 三个方案的开关与说明都落在同一张卡内
+    return root.matches(sel) ? root : scope.querySelector(sel);
+  }
+  function paint() {
+    var sw = cur('[id="aiPersonalAllowPrivate"]');
+    var note = cur('[id="aiPersonalAllowMeta"]');
+    sw.checked = state.on;
+    note.classList.toggle('settings-note-warn', state.on);
+    note.innerHTML = state.on
+      ? '<b>已允许</b>：任何成员都可以让简记服务器去访问本机上的服务。只在对成员都信任时打开。'
+      : '已关闭（默认）：成员不能把个人 AI 服务填成服务器本机地址。模型服务和简记装在同一台机器上时再打开。';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[id="aiPersonalAllowPrivate"]'), function (el) {
+    el.addEventListener('change', function (e) { state.on = e.target.checked; paint(); });
+  });
+
+  // 还原真实页面加载后的样子（线上这些文案由 chat.js 填入）
+  document.getElementById('aiCfgStatus').className = 'ai-cfg-ok';
+  document.getElementById('aiPersonalMeta').textContent = '当前跟随管理员共享服务';
+  document.getElementById('aiUsageLine').textContent = '今日已用 0 / 100 次 AI 调用 · 本月 0 次';
+  document.getElementById('aiPersonalFields').hidden = false;
+  document.getElementById('setModel').innerHTML = '<option>默认模型</option>';
+  document.getElementById('btnEmbRebuild').hidden = true;
+  document.getElementById('aiAdminSection').hidden = false; // 线上由 chat.js 为管理员打开
+  // 管理员卡的示例值与占位文案取自线上实际回填后的样子
+  document.getElementById('aiBaseUrl').value = 'https://api.deepseek.com';
+  document.getElementById('aiReasonerModel').value = 'deepseek-reasoner';
+  document.getElementById('aiDailyLimit').value = '100';
+  document.getElementById('aiMaxTokens').value = '8192';
+  document.getElementById('aiApiKey').placeholder = '未配置，请填入 AI 服务的 API Key（必填）';
+  ['aiAudioKey', 'aiVisionKey', 'aiEmbKey'].forEach(function (id) {
+    document.getElementById(id).placeholder = '未配置，请填入 Key';
+  });
+  paint();
+
+  function reveal() {
+    var box = document.querySelector('[data-variant-only="' + html.getAttribute('data-variant') + '"]');
+    var sc = document.querySelector('.settings-content');
+    var card = box.closest('.settings-card');
+    // 让所在卡片完整可见，并在上方留出前面卡片的上下文
+    sc.scrollTop = Math.max(0, card.offsetTop + card.offsetHeight - sc.clientHeight + 150);
+  }
+  function seg(id, attr, fn) {
+    var box = document.getElementById(id);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      Array.prototype.forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+      fn(b.getAttribute(attr));
+    });
+  }
+  seg('segVariant', 'data-v', function (v) { html.setAttribute('data-variant', v); paint(); reveal(); });
+  seg('segTheme', 'data-t', function (t) { html.setAttribute('data-theme', t); });
+  document.getElementById('draftAdmin').addEventListener('change', function (e) {
+    document.getElementById('aiAdminSection').hidden = !e.target.checked;
+  });
+  document.getElementById('btnSaveSettings').addEventListener('click', function () {
+    var btn = this, old = btn.innerHTML;
+    btn.textContent = state.on ? '✓ 已保存：已允许本机地址' : '✓ 已保存：已禁止本机地址';
+    setTimeout(function () { btn.innerHTML = old; }, 1600);
+  });
+  reveal();
+})();
+</script>
+</body>
+</html>

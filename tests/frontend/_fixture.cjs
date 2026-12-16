@@ -1,0 +1,92 @@
+'use strict';
+
+/* Round51 三个真实浏览器测试（note-history / note-ai-exclusion / ai-instructions）共用的夹具。
+ * 做法与 ai-default-model.test.cjs 同源：真实 index.html + 真实 CSS；页面启动流程（boot.js 等）不跑。
+ * 差别：真实模块不再抄成内联，而是把 index.html 里选中的 <script src> 改写成绝对 file:// 路径、
+ * 按 index.html 原有的顺序加载——加载顺序本身也是被测对象（history-diff 必须先于 history 等）。
+ * 三个测试都要这一套样板，收在一处（AGENTS 11）。 */
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium } = require('@playwright/test');
+
+const root = path.resolve(__dirname, '..', '..');
+/* 读源码一律把 CRLF 归一成 LF：本机工作区多是 LF，Windows 全新检出是 CRLF——按 \n 写的正则与锚点
+ * 不能因为检出方式不同而一红一绿（2026-11-29 把提交导出来核对时，history-diff 的接线断言就是这样红的）。 */
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
+const fe = (f) => read(path.join('frontend', f));
+const src = (f) => read(f);
+
+/* 取某个源码文件里一个顶层函数的源码（head 起、nextMarker 止） */
+function fnSource(file, head, nextMarker) {
+  const code = read(file);
+  const a = code.indexOf(head);
+  assert.ok(a > 0, `${file} 里必须找得到 ${head}`);
+  const b = code.indexOf(nextMarker, a);
+  assert.ok(b > a, `${file} 里 ${head} 之后必须找得到 ${nextMarker}`);
+  return code.slice(a, b);
+}
+
+/* 所有测试共用的桩。apiFetch 与真实实现一样恒为异步（返回 Promise），每次调用都记进 __calls；
+ * 响应交给页面的 __respond（各测试自定），没给就回 { ok: true }。
+ * toast / toastAction 不打桩：真实实现在 events-status.js，由测试一并加载（它只缺 store.js 里
+ * 声明的两个计时器变量，这里补上）。 */
+const COMMON = `
+var __calls = [];
+let toastTimer = null, listTimer = null, searchHLMarks = [];
+function $(sel) { return document.querySelector(sel); }
+function apiFetch(p, opts) {
+  var rec = { path: p, method: (opts && opts.method) || 'GET', body: opts ? opts.body : undefined };
+  __calls.push(rec);
+  return Promise.resolve().then(function () { return window.__respond ? window.__respond(rec) : { ok: true }; });
+}
+`;
+
+/* 组装夹具页面。
+ *   load：要真实加载的页面脚本（必须都在 index.html 的脚本列表里，按 index.html 的顺序加载）
+ *   init：页面启动前先执行的一段源码（测试自己的桩与状态）
+ *   extra：真实脚本之后追加内联的源码（从大文件里按函数截出来的真实函数，如 chat.js 的 saveChatSettings）
+ *   bare：true = 不注入 COMMON 桩。要整份加载 core.js / render.js 时必须用（它们自己声明 $、searchHLMarks，
+ *         和桩里的同名声明冲突，整份脚本会以「Identifier has already been declared」拒绝执行）。 */
+function buildPage({ load, init, extra, bare = false }) {
+  const indexHtml = fe('index.html');
+  const abs = (p) => 'file:///' + path.join(root, 'frontend', p).replace(/\\/g, '/');
+  const missing = load.filter((name) => !indexHtml.includes(`<script src="${name}"></script>`));
+  assert.deepEqual(missing, [], `这些脚本必须在 index.html 里入列加载：${missing.join('、')}`);
+  const html = indexHtml
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => m.replace(href, abs(href)))
+    .replace(/<script src="([^"]+)"><\/script>/g, (m, name) => (load.includes(name) ? m.replace(name, abs(name)) : ''));
+  const k = html.indexOf('</head>');
+  assert.ok(k > 0, 'index.html 必须有 </head>');
+  const head = (bare ? '' : `<script>${COMMON}</script>\n`) + `<script>\n${init}\n</script>\n`;
+  return html.slice(0, k) + head + html.slice(k).replace('</body>', () => `<script>\n${extra || ''}\n</script>\n</body>`);
+}
+
+/* 在无头 Edge 里打开夹具页面；run 拿到 page。结束时页面不得有未捕获的脚本错误。 */
+async function withPage(html, tag, run) {
+  const tmp = path.join(os.tmpdir(), `jianji-${tag}-${process.pid}-${Date.now()}.html`);
+  fs.writeFileSync(tmp, html);
+  const browser = await chromium.launch({ channel: 'msedge', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('file:///' + tmp.replace(/\\/g, '/'));
+    await run(page);
+    assert.deepEqual(errors, [], '页面不得有脚本错误');
+  } finally {
+    await browser.close();
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+/* 等页面里的断言函数返回真（轮询），msg 用于失败时说明在等什么 */
+async function until(page, fn, arg, msg) {
+  await page.waitForFunction(fn, arg, { timeout: 5000 }).catch((e) => {
+    throw new Error(`${msg}（5 秒内未出现）：${e.message.split('\n')[0]}`);
+  });
+}
+
+module.exports = { fe, src, fnSource, buildPage, withPage, until };

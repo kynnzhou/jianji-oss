@@ -1,0 +1,62 @@
+# 绑定已归应用用户的 var 本身，避免容器先于回调启动时 Docker 以 root 创建 jianji 子目录。
+x-runtime: &runtime
+  user: "${TRIM_UID}:${TRIM_GID}"
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes:
+    - "${TRIM_PKGVAR}:/var/lib"
+    - "${TRIM_PKGETC}:/etc/jianji"
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  jianji:
+    <<: *runtime
+    image: ghcr.io/kynnzhou/jianji:@VERSION@
+    container_name: jianji
+    mem_limit: 768m
+    cpus: 1.0
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    ports:
+      - "${TRIM_SERVICE_PORT}:8008"
+    environment:
+      TZ: Asia/Shanghai
+      JIANJI_DEPLOY: fnos
+      JIANJI_UPDATE_CHANNEL: store
+      JIANJI_RUNTIME_DIR: /var/lib/jianji
+      JIANJI_DATA_DIR: /var/lib/jianji/data
+      JIANJI_IMPORT_TMP_DIR: /var/lib/jianji/data/tmp/import
+      JIANJI_CONFIG_PATH: /etc/jianji/config.yaml
+      NOTES_APP_DB: /var/lib/jianji/data.db
+      JIANJI_HOST: 0.0.0.0
+      JIANJI_PORT: "8008"
+    command: ["sh", "-ec", "umask 077; mkdir -p /var/lib/jianji/data; exec python main.py"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8008/api/health',timeout=3); assert r.status == 200 and json.load(r).get('ok')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  backup:
+    <<: *runtime
+    image: ghcr.io/kynnzhou/jianji:@VERSION@
+    container_name: jianji-backup
+    mem_limit: 128m
+    cpus: 0.2
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    depends_on:
+      jianji: {condition: service_healthy}
+    environment:
+      TZ: Asia/Shanghai
+    entrypoint: ["sh", "-ec", "umask 077; exec python /opt/jianji/backend/backup_loop.py"]
+    # 覆盖镜像自带的 Web 探针。备份循环启动 60 秒后首次执行，每天 03:17 再执行。
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib,time; assert any(p.stat().st_size and time.time()-p.stat().st_mtime < 26*3600 for p in pathlib.Path('/etc/jianji/backup').glob('data-*.db'))"]
+      interval: 1m
+      timeout: 5s
+      start_period: 3m
+      retries: 3

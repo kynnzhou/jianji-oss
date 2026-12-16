@@ -1,0 +1,15 @@
+appname=jianji
+version=@VERSION@
+display_name=简记
+desc=简记是一款运行在飞牛 NAS 上的多用户笔记应用。把旅行计划、读书摘录和家庭资料按笔记本和标签整理，在三栏界面中边查边写。支持 Markdown、图片与附件，可搜索标题、正文和标签，也能按时间轴或日历回顾记录。笔记与附件保存在 NAS 上。管理员可按需配置 AI 服务，使用问答、摘要与标签建议。
+changelog=简记首次登陆飞牛应用中心。可通过浏览器记录笔记、添加附件、按标签筛选和搜索内容，并从回收站恢复误删的笔记。
+source=thirdparty
+platform=all
+maintainer=JianJi
+distributor=JianJi
+os_min_version=1.2.1200
+desktop_uidir=ui
+desktop_applaunchname=jianji.main
+service_port=${wizard_port}
+checkport=true
+ctl_stop=true

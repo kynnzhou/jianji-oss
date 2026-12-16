@@ -1,0 +1,7 @@
+#!/bin/bash
+# 配置修改前 TRIM_SERVICE_PORT 仍可能是旧值，校验本次输入即可。
+port=${wizard_port:-}
+if ! [[ $port =~ ^[1-9][0-9]{0,4}$ && $port -le 65535 ]]; then
+    printf '%s\n' '请填写 1 至 65535 之间的服务端口。' > "${TRIM_TEMP_LOGFILE:-/dev/stderr}"
+    exit 1
+fi

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round53 · 远程 MCP 接入（设计稿）</title>
+<!-- 规则 13：直接挂生产 CSS，与线上同一份样式单源。「开发者工具」页的骨架、MCP 工具区的标题、
+     令牌下拉、说明条、配置框、按钮全部自 index.html 490–509 与 users.js renderMcpTokens / renderMcpConfig 原样沿用。
+     本页只加两类稿件样式：① 演示壳（.draft-*）② 实现时将合入 style.css 的新增样式（.mcp-*）。 -->
+<link rel="stylesheet" href="../frontend/theme.css">
+<link rel="stylesheet" href="../frontend/style.css">
+<link rel="stylesheet" href="../frontend/dark.css">
+<style>
+/* ===== 实现时合入 style.css（本稿新增的产品样式） ===== */
+/* 工具数徽标：口径同 .settings-admin-badge */
+.mcp-count { margin-left: 6px; padding: 1px 7px; border-radius: var(--r-full); font-size: var(--fs-meta); font-weight: var(--fw-semi);
+  color: var(--accent); background: var(--accent-soft); vertical-align: 2px; }
+/* 服务器地址行：点地址本身或右侧按钮都能复制（鼠标全流程可达，不裸用图标） */
+.mcp-addr { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--fs-1); }
+.mcp-addr > span:first-child { color: var(--text-2); flex: none; }
+.mcp-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 10px; cursor: copy;
+  border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-sub); color: var(--text-1);
+  font-family: var(--mono-apple); font-size: var(--fs-1); }
+.mcp-url code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcp-url .ic { width: 14px; height: 14px; flex: none; color: var(--text-3); }
+.mcp-url:hover { border-color: var(--accent); }
+/* 客户端页签：通用配置 / Claude Code */
+.mcp-tabs { display: inline-flex; margin-top: 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
+.mcp-tab { padding: 4px 12px; border: none; background: transparent; font-size: var(--fs-meta); color: var(--text-2); cursor: pointer; }
+.mcp-tab + .mcp-tab { border-left: 1px solid var(--line-2); }
+.mcp-tab:hover { background: var(--hover); }
+.mcp-tab.on { background: var(--accent-soft); color: var(--accent); font-weight: var(--fw-semi); }
+/* 配置框下的一行：复制按钮 + 「粘贴到哪」 */
+.mcp-actions { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.mcp-hint { font-size: var(--fs-meta); color: var(--text-3); line-height: var(--lh-normal); }
+/* 历史令牌 / 未开 HTTPS 的提醒：叠在 .modal-info 上，配色口径同 .settings-note-warn */
+.mcp-warn { margin-top: 8px; }
+/* 本地接入：默认折叠（低频），摘要行即说明 */
+.mcp-local { margin-top: 12px; border-top: 1px dashed var(--line-2); padding-top: 8px; }
+.mcp-local > summary { font-size: var(--fs-1); color: var(--text-2); cursor: pointer; }
+.mcp-local > summary:hover { color: var(--text-1); }
+.mcp-local[open] > summary { margin-bottom: 8px; }
+
+/* ===== 演示壳（不入产品） ===== */
+body { padding: 0 0 48px; }
+.draft-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 12px 24px; background: var(--bg-surface); border-bottom: 1px solid var(--line); box-shadow: var(--edge-hi); }
+.draft-bar h1 { font-size: var(--fs-3); font-weight: var(--fw-bold); margin: 0; }
+.draft-bar .grp { display: flex; align-items: center; gap: 6px; font-size: var(--fs-2); color: var(--text-2); }
+.draft-bar .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-full); overflow: hidden; }
+.draft-bar .seg button { padding: 4px 12px; font-size: var(--fs-2); color: var(--text-2); background: transparent; cursor: pointer; }
+.draft-bar .seg button + button { border-left: 1px solid var(--line-2); }
+.draft-bar .seg button.on { background: var(--accent); color: #fff; }
+.draft-stage { padding: 24px; background: var(--bg-page); border-bottom: 1px solid var(--line); }
+.draft-dialog { max-width: 860px; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--edge-hi); }
+.draft-dim { opacity: .55; }
+.draft-dim:hover { opacity: 1; }
+.draft-dialog .toast { display: none; }
+.draft-note { max-width: 860px; margin: 28px auto 0; padding: 0 24px; }
+.draft-note h2 { font-size: var(--fs-3); margin: 22px 0 8px; }
+.draft-note p, .draft-note li { font-size: var(--fs-2); color: var(--text-2); line-height: 1.7; }
+.draft-note code { font-family: var(--mono-apple); font-size: .92em; background: var(--bg-sub); padding: 1px 5px; border-radius: 4px; }
+.draft-note table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); margin-top: 8px; }
+.draft-note th, .draft-note td { border: 1px solid var(--line-2); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.65; }
+.draft-note th { background: var(--bg-sub); font-weight: var(--fw-semi); }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4M8 4h8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 18h6"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<div class="draft-bar">
+  <h1>Round53 · 远程 MCP 接入</h1>
+  <div class="grp">外观
+    <span class="seg" id="segTheme"><button class="on" data-t="light">浅色</button><button data-t="dark">深色</button></span>
+  </div>
+  <div class="grp">令牌状态
+    <span class="seg" id="segState"><button class="on" data-s="fresh">刚创建的令牌</button><button data-s="old">历史令牌</button><button data-s="none">还没有令牌</button></span>
+  </div>
+</div>
+
+<div class="draft-stage">
+<div class="settings-content draft-dialog">
+<div class="ac-pane settings-pane" id="acDev">
+  <div class="settings-page-title"><h3>开发者工具</h3><p>管理开放 API、MCP 和 Webhook 连接。</p></div>
+
+  <div class="um-section draft-dim">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-key"/></svg> 开放 API 令牌</h4>
+    <div class="modal-info" style="margin-top:8px">本区不变（示意）。下方一行说明里的「开放 API 与 MCP 两个出口共用」保持原样。</div>
+  </div>
+
+  <div class="um-section">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count">13 个</span></h4>
+    <div class="modal-info">让 Claude、Cursor、Cherry Studio 等 AI 客户端直接检索、读写你的笔记（搜索、按笔记本浏览、增删改、标签、追加、按大纲分节精读）。
+      <b>远程接入</b>只需一个地址加一个令牌，手机和网页版客户端都能连。</div>
+
+    <div class="mcp-addr">
+      <span>服务器地址</span>
+      <span class="mcp-url" id="mcpUrl" title="点击复制服务器地址"><code>https://nas.example.com/mcp</code><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span>
+      <button class="ghost-btn sm" id="btnUrlCopy" title="复制服务器地址"><svg class="ic"><use href="#i-copy"/></svg>复制</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
+      <span class="sel-wrap" style="flex:1;min-width:0"><select class="modal-input sel sel-sm" id="mcpTokenSel" title="选择用于 MCP 的令牌"><option>Claude 桌面版（新）</option><option>手机快捷指令（已使用）</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+      <button class="ghost-btn" id="btnMcpToken" style="white-space:nowrap;flex:none"><svg class="ic"><use href="#i-plus"/></svg>生成 MCP 令牌</button>
+    </div>
+
+    <div class="mcp-tabs" id="mcpTabs" role="tablist">
+      <button class="mcp-tab on" data-c="json">通用配置</button>
+      <button class="mcp-tab" data-c="claude">Claude Code</button>
+    </div>
+    <pre class="mcp-json" id="mcpConfigBox"></pre>
+    <div class="mcp-actions" id="mcpActions">
+      <button class="ghost-btn" id="btnMcpCopy"><svg class="ic"><use href="#i-share"/></svg>复制客户端配置</button>
+      <span class="mcp-hint" id="mcpHint"></span>
+    </div>
+
+    <div class="modal-info mcp-warn settings-note-warn" id="mcpWarn" hidden></div>
+
+    <div class="modal-info" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start"><svg class="ic" style="width:14px;height:14px;flex:none;margin-top:2px"><use href="#i-shield"/></svg>
+      <span>令牌等同你的账号密码，只交给可信的客户端；离开局域网使用前请先为简记开启 HTTPS。</span></div>
+
+    <details class="mcp-local">
+      <summary>本地接入（在运行简记的那台电脑上，以本地程序方式连接）</summary>
+      <div class="modal-info" style="font-size:11px">仅当 AI 客户端和简记服务端在同一台电脑时可用：由客户端启动一个本地小程序，凭下方令牌读写笔记。工具与远程接入完全相同。</div>
+      <pre class="mcp-json" style="margin-top:8px">{
+  "mcpServers": {
+    "jianji": {
+      "command": "backend/.venv/Scripts/python.exe",
+      "args": ["backend/mcp_server.py"],
+      "env": {
+        "JIANJI_API": "https://nas.example.com",
+        "JIANJI_TOKEN": "jk8_Qm9sZC1Ub2tlbi1Ob3QtUmVhbA"
+      }
+    }
+  }
+}</pre>
+      <button class="ghost-btn" style="margin-top:6px"><svg class="ic"><use href="#i-share"/></svg>复制本地接入配置</button>
+    </details>
+  </div>
+
+  <div class="um-section draft-dim">
+    <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> Webhook 通知</h4>
+    <div class="modal-info" style="margin-top:8px">本区不变（示意）。</div>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="draft-note">
+  <h2>设计说明</h2>
+  <table>
+    <tr><th style="width:150px">令牌状态</th><th>界面表现</th></tr>
+    <tr><td>刚创建的令牌</td><td>配置里直接嵌入令牌明文，点「复制客户端配置」即可粘贴使用。</td></tr>
+    <tr><td>历史令牌</td><td>明文无法回取（库里只存哈希），配置里是占位符；下方给出提醒，引导点「生成 MCP 令牌」。</td></tr>
+    <tr><td>还没有令牌</td><td>配置框隐藏，只留一句引导。</td></tr>
+  </table>
+  <h2>交互口径（规则 16 / 18）</h2>
+  <ul>
+    <li><b>高频路径一步到位</b>：地址、令牌、配置、复制按钮同一屏；远程接入默认展开，低频的本地接入折叠。</li>
+    <li><b>鼠标全流程可达</b>：地址本身可点复制，旁边也有带文字的「复制」按钮；页签可点。</li>
+    <li><b>有反馈不靠猜</b>：复制后沿用现有 toast（「客户端配置已复制」）；历史令牌的占位符由提醒解释原因。</li>
+    <li><b>不裸用图标</b>：所有图标都配文字或带 title 提示。</li>
+  </ul>
+  <h2>两种客户端配置</h2>
+  <ul>
+    <li><b>通用配置</b>：带 <code>type: "http"</code> 的 JSON，Cherry Studio、Cursor、Claude 桌面版「添加自定义连接器」等按地址加请求头填写，或直接导入。</li>
+    <li><b>Claude Code</b>：一条命令行。</li>
+    <li>ChatGPT 连接器只支持 OAuth 授权或不设鉴权，填不了固定令牌——<b>不在本轮范围</b>，OAuth 接入另起一轮。</li>
+  </ul>
+  <h2>实现落点</h2>
+  <ul>
+    <li><code>index.html</code>：MCP 工具区改为上面的结构（令牌下拉 <code>#mcpTokenSel</code>、生成按钮、配置框 <code>#mcpConfigBox</code>、复制按钮保留原 id）。</li>
+    <li><code>users.js</code>：<code>renderMcpConfig</code> 改为按「令牌状态 × 客户端页签」生成内容；新增地址复制与页签切换的事件。</li>
+    <li><code>style.css</code>：合入本页顶部标注的 <code>.mcp-*</code> 样式。</li>
+  </ul>
+</div>
+
+<script>
+(function () {
+  var html = document.documentElement;
+  function seg(id, fn) {
+    var box = document.getElementById(id);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      fn(b);
+    });
+  }
+  seg('segTheme', function (b) { html.setAttribute('data-theme', b.getAttribute('data-t')); });
+
+  var URL_ = 'https://nas.example.com/mcp';
+  var FRESH = 'jk8_Qm9sZC1Ub2tlbi1Ob3QtUmVhbA';
+  var state = 'fresh', client = 'json';
+  function tokenText() {
+    if (state === 'fresh') return FRESH;
+    return '<把该令牌的明文粘到这里——明文仅创建时展示过一次>';
+  }
+  var CONTENT = {
+    json: function (t) {
+      return JSON.stringify({ mcpServers: { jianji: { type: 'http', url: URL_, headers: { Authorization: 'Bearer ' + t } } } }, null, 2);
+    },
+    claude: function (t) {
+      return 'claude mcp add --transport http jianji ' + URL_ + ' --header "Authorization: Bearer ' + t + '"';
+    }
+  };
+  var HINT = {
+    json: 'Claude 桌面版：设置 → 连接器 → 添加自定义连接器；Cursor / Cherry Studio：MCP 设置里「导入」这段配置。',
+    claude: '在终端执行；一条命令完成添加，之后可在 Claude Code 里用 /mcp 查看连接状态。'
+  };
+  function paint() {
+    var box = document.getElementById('mcpConfigBox');
+    var actions = document.getElementById('mcpActions');
+    var warn = document.getElementById('mcpWarn');
+    var sel = document.getElementById('mcpTokenSel');
+    if (state === 'none') {
+      box.hidden = true; actions.hidden = true; warn.hidden = false;
+      warn.textContent = '还没有令牌：先点「生成 MCP 令牌」新建一个专用令牌，再复制配置。';
+      sel.innerHTML = ''; var o = document.createElement('option'); o.value = ''; o.textContent = '（还没有令牌，点「生成 MCP 令牌」创建）'; sel.appendChild(o);
+      return;
+    }
+    if (state === 'old') {
+      sel.innerHTML = ''; var o1 = document.createElement('option'); o1.value = 'a'; o1.textContent = '手机快捷指令（已使用）'; sel.appendChild(o1);
+    } else {
+      sel.innerHTML = '<option>Claude 桌面版（新）</option><option>手机快捷指令（已使用）</option>';
+    }
+    box.hidden = false; actions.hidden = false;
+    box.textContent = CONTENT[client](tokenText());
+    document.getElementById('mcpHint').textContent = HINT[client];
+    document.getElementById('btnMcpCopy').firstChild && (document.getElementById('btnMcpCopy').title =
+      state === 'fresh' ? '复制客户端配置（含令牌明文，注意保密）' : '复制配置框架（历史令牌明文不可回取，建议重新生成专用令牌）');
+    warn.hidden = state === 'fresh';
+    warn.textContent = '这是历史令牌，明文无法再取回，配置里只能放占位符。想要能直接粘贴的配置，请点「生成 MCP 令牌」新建一个。';
+  }
+  seg('segState', function (b) { state = b.getAttribute('data-s'); paint(); });
+  document.getElementById('mcpTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.mcp-tab'); if (!b) return;
+    document.querySelectorAll('.mcp-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+    client = b.getAttribute('data-c'); paint();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

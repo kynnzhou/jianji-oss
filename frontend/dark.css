@@ -1,0 +1,321 @@
+/* =========================================================================
+ * 简记 · dark.css（阶段1 2026-09-20）
+ * 深色模式：暗色令牌 + 硬编码颜色的组件覆盖。本文件在 style.css 之后加载，
+ * 规则不带 @layer（未分层样式优先于 theme.css 里的分层令牌），覆盖即时生效。
+ * 触发方式：默认跟随系统（prefers-color-scheme），用户行「外观」可强制
+ * data-theme="dark" / "light"（存 localStorage 'jianji.theme'，index.html 头部预渲染应用）。
+ * 图谱全屏浮层与分享页(share.html)本就是/保持浅色，不做反色。
+ * ========================================================================= */
+
+/* ---------- 暗色令牌（Apple HIG 暗色档，与 design/phase1-design.html A 节一致） ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* 第十轮 B：暗色三兄弟与文字同步暖化（hue 80，与浅色同源） */
+    /* 第十三轮·甲1：阶梯整体下压一档，腾出 elevated 浮层专属档（Linear 式「阶梯代替阴影」） */
+    --bg-page: oklch(18% 0.004 80); --bg-surface: oklch(21.5% 0.004 80); --bg-elevated: oklch(24.5% 0.006 80); --bg-sub: oklch(27.5% 0.005 80);
+    --text-1: oklch(97% 0.003 85); --text-2: oklch(68% 0.010 80); --text-3: oklch(66% 0.010 80); /* 2B：62→66，bg-sub 上 4.54:1 过 AA；不取 70% 以免反超 text-2(68%) 位阶倒挂 */
+    --line: oklch(92% 0.01 85 / 8%); --line-2: oklch(92% 0.01 85 / 16%); /* 甲1：发丝线随阶梯减淡 9→8% */
+    --line-faint: oklch(92% 0.01 85 / 7%);
+    --accent: #0a84ff; --accent-hover: #409cff; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+    --code-tint: #ff7eb0; /* 行内代码深色提亮（Round35 B1：原沿用浅色 #d6336c 对比不足） */
+    --danger: #ff453a; --warn: #ffd60a; --ok: #30d158;
+    /* 第十一轮 P1：浮层三级在暗色同步加深一档（替代已删除的 --shadow-pop 暗色档） */
+    --lift-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.40);
+    --lift-2: 0 2px 8px rgba(0, 0, 0, 0.40), 0 12px 28px rgba(0, 0, 0, 0.55);
+    --lift-3: 0 4px 16px rgba(0, 0, 0, 0.45), 0 24px 64px rgba(0, 0, 0, 0.65);
+    /* 甲4：alpha 差异收进令牌（原 12 行选择器级覆写已删）；甲1/甲3：浮层高光、弹窗阴影降档、场域内阴影 */
+    --accent-sel: color-mix(in srgb, var(--accent) 35%, transparent);
+    --accent-mark: color-mix(in srgb, var(--accent) 36%, transparent);
+    --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+    --accent-hl: color-mix(in srgb, var(--accent) 75%, transparent);
+    --hm-l1: color-mix(in srgb, var(--accent) 18%, transparent);
+    --hm-l2: color-mix(in srgb, var(--accent) 38%, transparent);
+    --hm-l3: color-mix(in srgb, var(--accent) 62%, transparent);
+    --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --float-pop: var(--lift-2);
+    --inset-field: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+}
+:root[data-theme="dark"] {
+  /* 第十轮 B：暗色三兄弟与文字同步暖化（hue 80，与浅色同源） */
+  --bg-page: oklch(18% 0.004 80); --bg-surface: oklch(21.5% 0.004 80); --bg-elevated: oklch(24.5% 0.006 80); --bg-sub: oklch(27.5% 0.005 80);
+  --text-1: oklch(97% 0.003 85); --text-2: oklch(68% 0.010 80); --text-3: oklch(66% 0.010 80); /* 2B：62→66，bg-sub 上 4.54:1 过 AA；不取 70% 以免反超 text-2(68%) 位阶倒挂 */
+  --line: oklch(92% 0.01 85 / 8%); --line-2: oklch(92% 0.01 85 / 16%); /* 甲1：发丝线随阶梯减淡 9→8% */
+  --line-faint: oklch(92% 0.01 85 / 7%);
+  --accent: #0a84ff; --accent-hover: #409cff; --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --code-tint: #ff7eb0; /* 行内代码深色提亮（Round35 B1） */
+  --danger: #ff453a; --warn: #ffd60a; --ok: #30d158;
+  /* 第十一轮 P1：浮层三级在暗色同步加深一档（替代已删除的 --shadow-pop 暗色档） */
+  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.40);
+  --lift-2: 0 2px 8px rgba(0, 0, 0, 0.40), 0 12px 28px rgba(0, 0, 0, 0.55);
+  --lift-3: 0 4px 16px rgba(0, 0, 0, 0.45), 0 24px 64px rgba(0, 0, 0, 0.65);
+  --accent-sel: color-mix(in srgb, var(--accent) 35%, transparent);
+  --accent-mark: color-mix(in srgb, var(--accent) 36%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-hl: color-mix(in srgb, var(--accent) 75%, transparent);
+  --hm-l1: color-mix(in srgb, var(--accent) 18%, transparent);
+  --hm-l2: color-mix(in srgb, var(--accent) 38%, transparent);
+  --hm-l3: color-mix(in srgb, var(--accent) 62%, transparent);
+  --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --float-pop: var(--lift-2);
+  --inset-field: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 暗色态组件覆盖：两种触发（系统偏好 / data-theme 强制）各写一份，选择器保持一致 */
+
+/* ---------- 基础 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+  :root:not([data-theme="light"]) ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+}
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* ---------- 白底面 → surface（第七轮 D1 已删除）----------
+ * 原覆盖清单：.modal / .rev-item / .review-item / .chat-msg.assistant .msg-bubble /
+ * .auth-card / .ai-assist-bar .sug / .modal-input / .search-wrap input:focus /
+ * .chat-input-wrap:focus-within —— 这些组件的亮底已在 style.css 原地换成
+ * var(--bg-surface)（浅色解析值不变），暗色自然正确，无需双写。
+ * 保留例外：.mode-switch button.active / .chat-clear / .conv-btn（暗色下刻意用
+ * --bg-sub，属语义差异而非重复覆盖，见下方小件按钮段）。 */
+
+/* 小件按钮/标签（mode-switch、chat-clear、conv-btn）。mode-switch 实际类名是
+   .active（events.js 切换用 classList.toggle('active')），.on 从未存在于该组件 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mode-switch button.active { background: var(--bg-sub); box-shadow: none; }
+  :root:not([data-theme="light"]) .chat-clear,
+  :root:not([data-theme="light"]) .conv-btn { background: var(--bg-sub); }
+}
+:root[data-theme="dark"] .mode-switch button.active { background: var(--bg-sub); box-shadow: none; }
+:root[data-theme="dark"] .chat-clear,
+:root[data-theme="dark"] .conv-btn { background: var(--bg-sub); }
+
+/* ---------- 黑色 hover/active → 白色半透明 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-btn:hover,
+  :root:not([data-theme="light"]) .pane-notebooks .icon-btn:hover,
+  :root:not([data-theme="light"]) .pane-notes .icon-btn:hover,
+  :root:not([data-theme="light"]) .pane-editor .icon-btn:hover,
+  :root:not([data-theme="light"]) .pane-chat .icon-btn:hover,
+  :root:not([data-theme="light"]) .ghost-btn:hover,
+  :root:not([data-theme="light"]) .notebook-item:hover,
+  :root:not([data-theme="light"]) .all-notes-btn:hover,
+  :root:not([data-theme="light"]) .trash-btn:hover,
+  :root:not([data-theme="light"]) .graph-btn:hover,
+  :root:not([data-theme="light"]) .tag-item:hover,
+  :root:not([data-theme="light"]) .user-row:hover,
+  :root:not([data-theme="light"]) .note-item:hover { background: rgba(255, 255, 255, 0.06); }
+  :root:not([data-theme="light"]) .notebook-item.active,
+  :root:not([data-theme="light"]) .all-notes-btn.active,
+  :root:not([data-theme="light"]) .tag-item.active,
+  :root:not([data-theme="light"]) .tag-item.editing { background: rgba(255, 255, 255, 0.10); }
+  :root:not([data-theme="light"]) .nb-del:hover,
+  :root:not([data-theme="light"]) .nb-edit:hover,
+  :root:not([data-theme="light"]) .tag-edit:hover,
+  :root:not([data-theme="light"]) .chip-x:hover { background: rgba(255, 255, 255, 0.12); }
+}
+:root[data-theme="dark"] .icon-btn:hover,
+:root[data-theme="dark"] .pane-notebooks .icon-btn:hover,
+:root[data-theme="dark"] .pane-notes .icon-btn:hover,
+:root[data-theme="dark"] .pane-editor .icon-btn:hover,
+:root[data-theme="dark"] .pane-chat .icon-btn:hover,
+:root[data-theme="dark"] .ghost-btn:hover,
+:root[data-theme="dark"] .notebook-item:hover,
+:root[data-theme="dark"] .all-notes-btn:hover,
+:root[data-theme="dark"] .trash-btn:hover,
+:root[data-theme="dark"] .graph-btn:hover,
+:root[data-theme="dark"] .tag-item:hover,
+:root[data-theme="dark"] .user-row:hover,
+:root[data-theme="dark"] .note-item:hover { background: rgba(255, 255, 255, 0.06); }
+:root[data-theme="dark"] .notebook-item.active,
+:root[data-theme="dark"] .all-notes-btn.active,
+:root[data-theme="dark"] .tag-item.active,
+:root[data-theme="dark"] .tag-item.editing { background: rgba(255, 255, 255, 0.10); }
+:root[data-theme="dark"] .nb-del:hover,
+:root[data-theme="dark"] .nb-edit:hover,
+:root[data-theme="dark"] .tag-edit:hover,
+:root[data-theme="dark"] .chip-x:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- 其他硬编码色 ---------- */
+@media (prefers-color-scheme: dark) {
+  /* 毛玻璃白面板 → 深色玻璃（侧栏/编辑器头/移动端底导航） */
+  :root:not([data-theme="light"]) .pane-notebooks { background: rgba(28, 28, 30, 0.78); }
+  :root:not([data-theme="light"]) .editor-header { background: rgba(28, 28, 30, 0.85); }
+  :root:not([data-theme="light"]) .mobile-nav { background: rgba(28, 28, 30, 0.88); }
+  /* 品牌位：第十一轮 P4 起 mark 自包含（蓝底写死），不再有「暗色下白底白字」问题，
+     原 .brand-logo/.auth-logo 换 accent 底色的覆盖已删 */
+  /* 第十三轮·甲4：搜索命中 mark/正文命中底线已令牌化（--accent-mark 36% / --accent-hl 75%），覆写删除 */
+  :root:not([data-theme="light"]) mark.body-hit.cur { background: rgba(255, 214, 10, 0.30); }
+  /* 热力图空格子 */
+  :root:not([data-theme="light"]) .hm-cell { background: #26262a; }
+  /* 开关滑轨 */
+  :root:not([data-theme="light"]) .slider { background: #3a3a3e; }
+  /* 登录页（甲2 暗色档）：accent 光晕 6%（浅 9% 在深底过亮）+ 同底渐变；噪点层共用 style.css ::before */
+  :root:not([data-theme="light"]) .login-stage,
+  :root:not([data-theme="light"]) .auth-mask {
+    background:
+      radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 40%, transparent 70%),
+      linear-gradient(180deg, #131316 0%, #1a1a1e 100%);
+  }
+  /* 行内 code 的粉色在深底过艳 */
+  :root:not([data-theme="light"]) .preview-inner code,
+  :root:not([data-theme="light"]) .chat-msg .markdown-body code { color: #ff7b93; }
+}
+:root[data-theme="dark"] .pane-notebooks { background: rgba(28, 28, 30, 0.78); }
+:root[data-theme="dark"] .editor-header { background: rgba(28, 28, 30, 0.85); }
+:root[data-theme="dark"] .mobile-nav { background: rgba(28, 28, 30, 0.88); }
+:root[data-theme="dark"] mark.body-hit.cur { background: rgba(255, 214, 10, 0.30); }
+:root[data-theme="dark"] .hm-cell { background: #26262a; }
+:root[data-theme="dark"] .slider { background: #3a3a3e; }
+:root[data-theme="dark"] .login-stage,
+:root[data-theme="dark"] .auth-mask {
+  background:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 40%, transparent 70%),
+    linear-gradient(180deg, #131316 0%, #1a1a1e 100%);
+}
+:root[data-theme="dark"] .preview-inner code,
+:root[data-theme="dark"] .chat-msg .markdown-body code { color: #ff7b93; }
+
+/* ---------- 语法高亮令牌色 · 暗色 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hljs-comment, :root:not([data-theme="light"]) .hljs-quote { color: #5c6370; }
+  :root:not([data-theme="light"]) .hljs-keyword, :root:not([data-theme="light"]) .hljs-selector-tag,
+  :root:not([data-theme="light"]) .hljs-built_in, :root:not([data-theme="light"]) .hljs-meta { color: #c678dd; }
+  :root:not([data-theme="light"]) .hljs-string, :root:not([data-theme="light"]) .hljs-regexp { color: #98c379; }
+  :root:not([data-theme="light"]) .hljs-title, :root:not([data-theme="light"]) .hljs-title.function_,
+  :root:not([data-theme="light"]) .hljs-section, :root:not([data-theme="light"]) .hljs-name { color: #61afef; }
+  :root:not([data-theme="light"]) .hljs-number, :root:not([data-theme="light"]) .hljs-literal,
+  :root:not([data-theme="light"]) .hljs-symbol { color: #d19a66; }
+  :root:not([data-theme="light"]) .hljs-attr, :root:not([data-theme="light"]) .hljs-attribute,
+  :root:not([data-theme="light"]) .hljs-variable, :root:not([data-theme="light"]) .hljs-type { color: #e5c07b; }
+  :root:not([data-theme="light"]) .hljs-addition { color: #98c379; }
+  :root:not([data-theme="light"]) .hljs-deletion { color: #e06c75; }
+}
+:root[data-theme="dark"] .hljs-comment, :root[data-theme="dark"] .hljs-quote { color: #5c6370; }
+:root[data-theme="dark"] .hljs-keyword, :root[data-theme="dark"] .hljs-selector-tag,
+:root[data-theme="dark"] .hljs-built_in, :root[data-theme="dark"] .hljs-meta { color: #c678dd; }
+:root[data-theme="dark"] .hljs-string, :root[data-theme="dark"] .hljs-regexp { color: #98c379; }
+:root[data-theme="dark"] .hljs-title, :root[data-theme="dark"] .hljs-title.function_,
+:root[data-theme="dark"] .hljs-section, :root[data-theme="dark"] .hljs-name { color: #61afef; }
+:root[data-theme="dark"] .hljs-number, :root[data-theme="dark"] .hljs-literal,
+:root[data-theme="dark"] .hljs-symbol { color: #d19a66; }
+:root[data-theme="dark"] .hljs-attr, :root[data-theme="dark"] .hljs-attribute,
+:root[data-theme="dark"] .hljs-variable, :root[data-theme="dark"] .hljs-type { color: #e5c07b; }
+:root[data-theme="dark"] .hljs-addition { color: #98c379; }
+:root[data-theme="dark"] .hljs-deletion { color: #e06c75; }
+
+/* ---------- 效率批（2026-09-20）：暗色适配 ---------- */
+/* .tag-ac / .cmdk-panel 的暗色阴影已收进 --lift-1/--lift-3 暗色档（第十一轮 P1），此处不再单独覆写 */
+:root[data-theme="dark"] .sf-main:hover { background: rgba(255, 255, 255, 0.07); }
+
+/* ---------- 暗色回归修复（2026-09-20 深夜，用户截图反馈：反链/相关笔记条白底刺眼） ----------
+ * 全表扫描 style.css 硬编码亮色与 dark.css 覆盖清单的差集后一次收口。
+ * 第七轮 D1（2026-09-21）后：.backlink-item/.source-chip 已在 style.css 原地令牌化
+ * （--bg-surface，浅色解析值 #fff 不变），覆盖删除；
+ * .backlink-bar/.backlink-panel 因令牌无 #fafafa 等价档、保留字面值 → 覆盖保留。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .backlink-bar,
+  :root:not([data-theme="light"]) .backlink-panel { background: var(--bg-sub); }
+  :root:not([data-theme="light"]) .chat-msg.error .msg-bubble {
+    background: rgba(255, 69, 58, 0.12); color: #ff8a80; border-color: rgba(255, 69, 58, 0.35);
+  }
+}
+:root[data-theme="dark"] .backlink-bar,
+:root[data-theme="dark"] .backlink-panel { background: var(--bg-sub); }
+:root[data-theme="dark"] .chat-msg.error .msg-bubble {
+  background: rgba(255, 69, 58, 0.12); color: #ff8a80; border-color: rgba(255, 69, 58, 0.35);
+}
+
+/* ---------- 暗色回归修复第二轮（2026-09-20 深夜，用户截图反馈：Toast 白底白字） ----------
+ * 「拿 --text-1 当背景」的反转陷阱组件收口（同模式此前已修 .brand-logo）：
+ * 浅色下 text-1≈黑 → 黑底白字成立；暗色下 text-1≈白 → 白底白字失效。
+ * 全表扫描 background:var(--text-1) 共 3 处：.brand-logo（已修）、.toast（本次）、
+ * .auth-logo（本次，dark.css 原覆盖的 .login-logo 是 HTML 里不存在的死类名）。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .toast {
+    background: var(--bg-sub); color: var(--text-1); border: 1px solid var(--line-2);
+  }
+}
+:root[data-theme="dark"] .toast {
+  background: var(--bg-sub); color: var(--text-1); border: 1px solid var(--line-2);
+}
+
+
+/* ---------- 第四轮：深色收尾（热力图 4 级 / 头像 / 管理员徽标） ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .avatar { background: linear-gradient(135deg, #48484a, #3a3a3c); }
+  :root:not([data-theme="light"]) .user-item-admin { color: #ffd60a; }
+}
+:root[data-theme="dark"] .avatar { background: linear-gradient(135deg, #48484a, #3a3a3c); }
+:root[data-theme="dark"] .user-item-admin { color: #ffd60a; }
+
+/* ---------- 第七轮 D2（2026-09-21）：暗色观感微调 2 处 ----------
+ * 现状问题：按浅色底调的 alpha 直接进暗色后偏闷（删除悬停红底、成功绿底几乎看不见）。
+ * 仅暗色档加覆盖，浅色样式零改动。⚠️ 与设计稿 design/round7-mobile-dark.html D2 一致。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .note-del:hover,
+  :root:not([data-theme="light"]) .ghost-btn.danger:hover { background: rgba(255, 69, 58, 0.14); }
+  :root:not([data-theme="light"]) .newtoken {
+    background: rgba(48, 209, 88, 0.12); border-color: rgba(48, 209, 88, 0.35);
+  }
+}
+:root[data-theme="dark"] .note-del:hover,
+:root[data-theme="dark"] .ghost-btn.danger:hover { background: rgba(255, 69, 58, 0.14); }
+:root[data-theme="dark"] .newtoken {
+  background: rgba(48, 209, 88, 0.12); border-color: rgba(48, 209, 88, 0.35);
+}
+
+/* ---------- 第八轮（2026-09-21）：标签淡底染色 · 暗色档 ----------
+ * 浅色定义在 style.css .note-tag[style*="--th"] / .chip[style*="--th"]；
+ * 暗色独立值：底 hsl(th,40%,18%) / 字 hsl(th,70%,78%) / 边 hsl(th,35%,30%)。
+ * 对比度实测（遍历 360 色相）：最低 6.79:1 ≥ WCAG AA。
+ * .tag-ac 圆点用 hsl(th,65%,55%)（与侧栏 .tag-dot 同值），深浅色通用无需覆盖。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .note-tag[style*="--th"] {
+    background: hsl(var(--th), 40%, 18%); color: hsl(var(--th), 70%, 78%); border-color: hsl(var(--th), 35%, 30%);
+  }
+  :root:not([data-theme="light"]) .chip[style*="--th"] {
+    background: hsl(var(--th), 40%, 18%); color: hsl(var(--th), 70%, 78%); border-color: hsl(var(--th), 35%, 30%);
+  }
+}
+:root[data-theme="dark"] .note-tag[style*="--th"] {
+  background: hsl(var(--th), 40%, 18%); color: hsl(var(--th), 70%, 78%); border-color: hsl(var(--th), 35%, 30%);
+}
+:root[data-theme="dark"] .chip[style*="--th"] {
+  background: hsl(var(--th), 40%, 18%); color: hsl(var(--th), 70%, 78%); border-color: hsl(var(--th), 35%, 30%);
+}
+
+/* ---------- 第九轮（2026-09-21）：标签 OKLCH · 暗色档 ----------
+ * 同 style.css 的 @supports 渐进增强：支持的浏览器用 OKLCH 暗色参数
+ * （底 oklch(0.26 0.06 th) / 字 oklch(0.82 0.10 th) / 边 oklch(0.35 0.05 th)），
+ * 实测暗色全色相最低对比度 8.72:1；不支持则保持上面 HSL 暗色值。 */
+@supports (color: oklch(0.5 0.1 200)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .note-tag[style*="--th"] {
+      background: oklch(0.26 0.06 var(--th)); color: oklch(0.82 0.10 var(--th)); border-color: oklch(0.35 0.05 var(--th));
+    }
+    :root:not([data-theme="light"]) .chip[style*="--th"] {
+      background: oklch(0.26 0.06 var(--th)); color: oklch(0.82 0.10 var(--th)); border-color: oklch(0.35 0.05 var(--th));
+    }
+  }
+  :root[data-theme="dark"] .note-tag[style*="--th"] {
+    background: oklch(0.26 0.06 var(--th)); color: oklch(0.82 0.10 var(--th)); border-color: oklch(0.35 0.05 var(--th));
+  }
+  :root[data-theme="dark"] .chip[style*="--th"] {
+    background: oklch(0.26 0.06 var(--th)); color: oklch(0.82 0.10 var(--th)); border-color: oklch(0.35 0.05 var(--th));
+  }
+}
+
+
+/* ---------- 移动端抽屉钉底毛玻璃（浅色是白玻璃，暗色跟随 bg-elevated；
+ * 原缺失导致深色下用户名/存储提示落在亮底上（深色对比审计 2026-12-15）） ---------- */
+@media (max-width: 768px) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .pane-notebooks .pane-foot {
+      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+    }
+  }
+  :root[data-theme="dark"] .pane-notebooks .pane-foot {
+    background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  }
+}

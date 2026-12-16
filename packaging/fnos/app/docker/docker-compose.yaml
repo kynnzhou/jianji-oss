@@ -1,0 +1,80 @@
+services:
+  jianji:
+    build:
+      context: ${TRIM_APPDEST}/docker/image
+      dockerfile: Dockerfile
+    image: jianji:${TRIM_APPVER}
+    container_name: jianji
+    restart: unless-stopped
+    # 资源限制（审计 R4）：与根 compose.yaml 保持一致；PDF 解析内存尖峰不拖垮 NAS 共存服务
+    mem_limit: 768m
+    cpus: 1.0
+    ports:
+      # 宿主端口可自定义（方案 A 实机修订）：fnOS 调 compose 时 .env 插值不生效（test 实测
+      # 18000 而非向导值），故模板写死 18000 作 sed 锚点，install/config/upgrade callback
+      # 直接把本行的 "18000:8008" 改写为 "<用户端口>:8008"
+      - "18000:8008"
+    user: "${TRIM_UID}:${TRIM_GID}"
+    environment:
+      TZ: Asia/Shanghai
+      JIANJI_RUNTIME_DIR: /var/lib/jianji
+      JIANJI_DATA_DIR: /var/lib/jianji/data
+      JIANJI_IMPORT_TMP_DIR: /var/lib/jianji/data/tmp/import
+      JIANJI_CONFIG_PATH: /etc/jianji/config.yaml
+      NOTES_APP_DB: /var/lib/jianji/data.db
+      JIANJI_HOST: 0.0.0.0
+      JIANJI_PORT: "8008"
+      # 部署形态：飞牛应用也跑在容器里，不声明会被当成「普通 Docker」，更新面板就会给错升级方式
+      JIANJI_DEPLOY: fnos
+    volumes:
+      - "${TRIM_PKGVAR}/jianji:/var/lib/jianji"
+      - "${TRIM_PKGETC}:/etc/jianji"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8008/api/health',timeout=3); assert r.status == 200 and json.load(r).get('ok')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # 备份 sidecar（R7 审计 D6-006 收口）：每日 03:17 SQLite 在线备份。
+  # 备份落 etc 区（${TRIM_PKGETC}/backup）——2026-10-02 事故实证：卸载/重装清 var 卷，
+  # 数据库与 var 内备份同灭；etc 区（@appconf）卸载中幸存。同镜像零新增依赖。
+  backup:
+    image: jianji:${TRIM_APPVER}
+    container_name: jianji-backup
+    restart: unless-stopped
+    depends_on:
+      - jianji
+    user: "${TRIM_UID}:${TRIM_GID}"
+    environment:
+      TZ: Asia/Shanghai
+    entrypoint: ["python", "/opt/jianji/backend/backup_loop.py"]
+    volumes:
+      - "${TRIM_PKGVAR}/jianji:/var/lib/jianji"
+      - "${TRIM_PKGETC}:/etc/jianji"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    mem_limit: 128m
+    cpus: 0.2
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"

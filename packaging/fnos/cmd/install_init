@@ -1,0 +1,6 @@
+#!/bin/bash
+# 平台时序：install_init → 解压文件（平台创建 etc/var 目录并授权应用用户）→ install_callback。
+# 本阶段平台目录尚不存在，任何创建/写操作都会 Permission denied
+# （2026-09-29 /var/log/apps/jianji.log 实机坐实，1.0.7-1.0.10 安装全败的根因）。
+# 初始化全部后置到 install_callback。
+exit 0

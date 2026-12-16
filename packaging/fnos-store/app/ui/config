@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "jianji.main": {
+      "title": "简记",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "${wizard_port}",
+      "url": "/",
+      "allUsers": true,
+      "control": { "accessPerm": "readonly" }
+    }
+  }
+}

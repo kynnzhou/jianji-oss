@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round40 品牌标 C1「一笔 K✓」adaptive icon（API 26+）：
+     背底纯色 + 前景白 K✓（居中缩放在 66/108 安全区内）+ monochrome（Android 13 主题图标）。
+     遗留密度 PNG 由 tools/gen-pwa-icons.cjs 同源几何产出，改符号先改脚本再同步这里。 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+    <monochrome android:drawable="@drawable/ic_launcher_foreground"/>
+</adaptive-icon>

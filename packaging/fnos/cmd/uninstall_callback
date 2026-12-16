@@ -1,0 +1,30 @@
+#!/bin/bash
+set -eu
+
+fail() {
+    printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE:-/tmp/jianji-callback-error.log}" 2>/dev/null || true
+    printf '%s\n' "$1" >> /tmp/jianji-callback-error.log 2>/dev/null || true
+    exit 1
+}
+
+case "${wizard_data_action:-keep}" in
+    keep)
+        exit 0
+        ;;
+    delete)
+        pkgvar="${TRIM_PKGVAR:-}"
+        pkgetc="${TRIM_PKGETC:-}"
+        case "${pkgvar}" in /*) ;; *) fail "简记数据目录无效，已取消删除。" ;; esac
+        case "${pkgetc}" in /*) ;; *) fail "简记配置目录无效，已取消删除。" ;; esac
+        case "${pkgvar}" in /|*//*|*/../*|*/..|*/./*|*/.) fail "简记数据目录不安全，已取消删除。" ;; esac
+        case "${pkgetc}" in /|*//*|*/../*|*/..|*/./*|*/.) fail "简记配置目录不安全，已取消删除。" ;; esac
+        rm -rf -- "${pkgvar%/}/jianji"
+        rm -f -- "${pkgetc%/}/config.yaml"
+        ;;
+    *)
+        # 平台未传字段或字段异常时，安全兜底为保留数据。
+        exit 0
+        ;;
+esac
+
+exit 0

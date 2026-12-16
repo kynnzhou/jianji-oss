@@ -1,0 +1,51 @@
+# Python and Node dependencies
+.venv/
+.venv-build/
+__pycache__/
+*.py[cod]
+node_modules/
+
+# Flutter generated files
+mobile/.dart_tool/
+mobile/build/
+/mobile/android/local.properties
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# Local runtime data and configuration
+/data/
+backend/data/
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/*.db-journal
+backend/*.yaml
+backend/*.yml
+*.env
+.env
+
+# Logs and temporary diagnostics
+*.log
+.tmp-*
+backend/.tmp-*
+.git-commit-msg.tmp
+
+# Build and delivery output
+/build/
+/dist/
+backend/build/
+backend/dist/
+.build/
+/installer/
+/release/
+docker-config/
+docker-data/
+*.fpk
+
+# Signing key: the public key remains tracked
+/update-signing.key
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+nul

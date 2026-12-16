@@ -1,0 +1,153 @@
+#!/bin/bash
+# 装后配置（方案 A）：用户在应用「设置」里提交新端口 → 平台调 config_init → 更新
+# 向导数据 → 本脚本落盘并重建容器。端口映射变了 docker restart 不会生效，
+# 必须 --force-recreate；项目名用 config/resource 声明的 docker-project name=jianji。
+set -eu
+
+fail() {
+    printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE:-/tmp/jianji-callback-error.log}" 2>/dev/null || true
+    printf '%s\n' "$1" >> /tmp/jianji-callback-error.log 2>/dev/null || true
+    exit 1
+}
+
+# 定位真实路径（与 install/upgrade callback 同源三路兜底，门禁断言防漂移）：
+# ① 容器 Mounts 反查 etc/var 真实路径（运行中/已停止均可用——主力）
+# ② 容器 compose label 反查 working_dir 上级
+# ③ 固定路径 /var/apps/jianji
+etc_host="$(docker inspect jianji --format '{{range .Mounts}}{{if eq .Destination "/etc/jianji"}}{{.Source}}{{end}}{{end}}' 2>/dev/null || true)"
+if [ -z "${etc_host}" ] || [ ! -d "${etc_host}" ]; then
+    etc_host="${TRIM_PKGETC:-/vol1/@appconf/jianji}"
+fi
+APP_DEST="${TRIM_APPDEST:-}"
+if [ -z "${APP_DEST}" ] || [ ! -d "${APP_DEST}/docker" ]; then
+    wd="$(docker inspect jianji --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' 2>/dev/null || true)"
+    if [ -n "${wd}" ] && [ -d "$(dirname "${wd}")/docker" ]; then
+        APP_DEST="$(dirname "${wd}")"
+    fi
+fi
+if [ -z "${APP_DEST}" ] || [ ! -d "${APP_DEST}/docker" ]; then
+    [ -d "/var/apps/jianji/docker" ] && APP_DEST="/var/apps/jianji"
+fi
+[ -n "${APP_DEST}" ] && [ -d "${APP_DEST}/docker" ] || fail "无法定位应用安装目录。"
+[ -d "${etc_host}" ] || fail "无法定位简记配置目录（etc）。"
+
+# 落痕：etc 区（幸存）+ /vol1 根镜像（与 install_callback 同源）
+jj_trace() {
+    printf '%s\n' "$@" >> "${etc_host}/jj-port-trace.log" 2>/dev/null || true
+    printf '%s\n' "$@" >> /vol1/jianji-port-trace.log 2>/dev/null || true
+}
+
+# ---- Round34：向导端口取值四路候选 + 环境全量诊断（与 install_callback 同源）----
+# 1.0.25 实机确诊 fnOS 未按「wizard_<字段名>」注入向导值；四路全空硬失败，不再可能静默回退。
+env_log="${etc_host}/jj-env.log"
+{ printf '\n===== %s %s =====\n' "$(date '+%F %T')" "${0##*/}"; env | sort; } >> "${env_log}" 2>/dev/null || true
+chmod 0600 "${env_log}" 2>/dev/null || true
+
+# Round34 终版（jj-env.log 实锤）：fnOS 以裸字段名 app_port 注入向导值
+# （非 wizard_app_port）；先存快照再进入候选，避免本地清空遮蔽环境值。
+_wiz_env_port="${app_port:-}"
+app_port=''
+for cand in "${wizard_app_port:-}" "${_wiz_env_port}" "${WIZARD_APP_PORT:-}" "${APP_PORT:-}"; do
+    case "${cand}" in
+        ''|*[!0-9]*) continue ;;
+    esac
+    app_port="${cand}"
+    break
+done
+case "${app_port}" in
+    ''|*[!0-9]*) fail "未收到向导端口值（fnOS 未注入向导数据）。诊断日志：${env_log}" ;;
+esac
+if [ "${app_port}" -lt 1 ] || [ "${app_port}" -gt 65535 ]; then
+    fail "端口超出范围 1-65535（收到：${app_port}）。"
+fi
+
+# Round34 第三轮：解析落痕（与 install/upgrade 同源）——四路候选各收到什么、最终用哪个端口
+jj_trace "$(date '+%F %T') ${0##*/} port=${app_port:-none} candidates=[wizard_app_port=${wizard_app_port:-}|env_app_port=${_wiz_env_port:-}|WIZARD_APP_PORT=${WIZARD_APP_PORT:-}|APP_PORT=${APP_PORT:-}]"
+
+# 1) 持久状态 + 双树同步（与 install_callback 同源：工作树 APPDEST + 平台树 PKGMETA；
+#    1.0.25 env dump 实锤 manifest 只在平台树，单树 sed 全落空）。compose 锚点用
+#    host-port 里的旧端口（无持久状态时回落包内默认 18000）。
+old_port="$(cat "${etc_host}/host-port" 2>/dev/null || printf '18000')"
+case "${old_port}" in
+    ''|*[!0-9]*) old_port='18000' ;;
+esac
+printf '%s\n' "${app_port}" > "${etc_host}/host-port"
+chmod 0600 "${etc_host}/host-port"
+
+_port_trees=""
+for d in "${TRIM_PKGMETA:-}" "${APP_DEST}"; do
+    [ -n "${d}" ] && [ -d "${d}" ] || continue
+    case " ${_port_trees}" in *" ${d}"*) continue ;; esac
+    _port_trees="${_port_trees} ${d}"
+done
+[ -n "${_port_trees}" ] || fail "无法定位应用目录树（APPDEST/PKGMETA 均不存在）。"
+
+# Round34 第六轮：compose 改写必须验证生效（锚定 YAML 端口行，复查新端口，不过即失败）
+_compose_ok=''
+for d in ${_port_trees}; do
+    f="${d}/docker/docker-compose.yaml"
+    [ -f "${f}" ] || continue
+    sed -i -E "s/^([[:space:]]*-[[:space:]]*)[\"']?${old_port}:8008[\"']?/\1\"${app_port}:8008\"/" "${f}" 2>/dev/null || true
+    if grep -Eq "^[[:space:]]*-[[:space:]]*[\"']?${app_port}:8008[\"']?" "${f}" 2>/dev/null; then
+        _compose_ok='yes'
+    else
+        jj_trace "compose改写未生效 tree=${d}（${old_port}:8008 → ${app_port}:8008 无匹配或不可写）"
+    fi
+done
+[ -n "${_compose_ok}" ] || fail "compose 端口改写未生效（${old_port}:8008 → ${app_port}:8008 无匹配或不可写）。诊断：/vol1/jianji-port-trace.log"
+
+for d in ${_port_trees}; do
+    [ -f "${d}/ui/config" ] && sed -i "s/\"port\": \"[0-9]*\"/\"port\": \"${app_port}\"/" "${d}/ui/config" 2>/dev/null || true
+    [ -f "${d}/manifest" ] && sed -i "s/^service_port=.*/service_port=${app_port}/" "${d}/manifest" 2>/dev/null || true
+done
+# 第七轮起回调以 root 跑：sed -i 重建文件属主变 root——改回应用用户
+for d in ${_port_trees}; do
+    chown "${TRIM_UID:-958}:${TRIM_GID:-952}" "${d}/docker/docker-compose.yaml" "${d}/ui/config" "${d}/manifest" 2>/dev/null || true
+done
+
+# 逐树落痕：sed 后实测内容（端口行锚定 grep，不再被注释行干扰）
+for d in ${_port_trees}; do
+    {
+        printf 'tree=%s\n' "${d}"
+        printf '  compose端口行: '; grep -E "^[[:space:]]*-[[:space:]]*[\"']?[0-9]+:8008" "${d}/docker/docker-compose.yaml" 2>/dev/null | head -n 1 || true
+        printf '  ui端口        : '; grep -h '"port"' "${d}/ui/config" 2>/dev/null | head -n 1 || true
+        printf '  manifest      : '; grep -h '^service_port' "${d}/manifest" 2>/dev/null || printf '无文件\n'
+    } >> "${etc_host}/jj-port-trace.log" 2>/dev/null || true
+done
+
+# 2) 重建容器：项目名取 config/resource 声明（docker-project.name=jianji），不再反查容器
+#    标签（第四轮实机：回调里反查不可靠）。第七轮起回调以 root 跑，docker 可用性仍先探测。
+img="$(docker inspect jianji --format '{{.Config.Image}}' 2>/dev/null || true)"
+u="$(docker inspect jianji --format '{{.Config.User}}' 2>/dev/null || true)"
+var_host="$(docker inspect jianji --format '{{range .Mounts}}{{if eq .Destination "/var/lib/jianji"}}{{.Source}}{{end}}{{end}}' 2>/dev/null || true)"
+_compose_file=''
+for d in ${_port_trees}; do
+    if [ -f "${d}/docker/docker-compose.yaml" ]; then _compose_file="${d}/docker/docker-compose.yaml"; break; fi
+done
+if ! docker info >/dev/null 2>&1; then
+    fail "端口已写入 ${app_port}，但回调无 docker 权限无法重建容器；请到应用中心停止→启动简记一次。"
+elif [ -z "${_compose_file}" ]; then
+    fail "端口已写入 ${app_port}，但未找到 compose 文件；请到应用中心停止→启动简记一次。"
+elif ! env TRIM_APPDEST="${APP_DEST}" TRIM_APPVER="${TRIM_APPVER:-${img#*:}}" \
+         TRIM_PKGVAR="${TRIM_PKGVAR:-$(dirname "${var_host}")}" TRIM_PKGETC="${etc_host}" \
+         TRIM_UID="${TRIM_UID:-${u%:*}}" TRIM_GID="${TRIM_GID:-${u#*:}}" \
+    docker compose -p jianji -f "${_compose_file}" up -d --force-recreate jianji >> "${TRIM_TEMP_LOGFILE:-/tmp/jianji-callback.log}" 2>&1; then
+    fail "端口已写入 ${app_port}，但容器重建失败（详见日志）；请到应用中心停止→启动简记一次。"
+fi
+
+# 3) 桌面入口同步（与 install_callback 同源：平台渲染在容器创建前，必须直改 appcenter 库）
+if [ "${app_port}" != "18000" ]; then
+    _dburl="http://\${host}:${app_port}/"
+    printf "update app_service set url='%s', default_url='%s', updated_at=now() where service_name='jianji.main';\n" "${_dburl}" "${_dburl}" > /tmp/jj-url.sql
+    if sudo -u postgres -H -- psql -d appcenter -f /tmp/jj-url.sql >/tmp/jj-url.out 2>&1 \
+       && sudo -u postgres -H -- psql -d appcenter -t -A -c "select url from app_service where service_name='jianji.main'" 2>/dev/null | grep -q ":${app_port}/"; then
+        jj_trace "db-sync=ok app_service.url -> :${app_port}"
+    else
+        jj_trace "db-sync=failed（$(head -c 160 /tmp/jj-url.out 2>/dev/null)）——桌面入口或需手动编辑"
+    fi
+    # Round34 第九轮（1.0.30 实机）：桌面入口第二数据源——fnOS 主库 trim_sac.entry
+    #（与 appcenter 库独立一份，只纠一处时图标仍指向旧端口）。
+    sudo -u postgres -H -- psql -d trim_sac -c "update entry set url = replace(url, '\"port\":\"18000\"', '\"port\":\"8000\"') where app_name='jianji' and service_name='jianji.main' and url like '%18000%'" >/dev/null 2>&1 || true
+    rm -f /tmp/jj-url.sql /tmp/jj-url.out
+fi
+exit 0

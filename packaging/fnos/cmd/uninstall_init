@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+
+case "${wizard_data_action:-keep}" in
+    keep|delete) exit 0 ;;
+    *)
+        printf '%s\n' "请选择保留或删除简记数据。" > "${TRIM_TEMP_LOGFILE}"
+        exit 0
+        ;;
+esac

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+
+if [ ! -s "${TRIM_PKGETC}/config.yaml" ] || [ ! -d "${TRIM_PKGVAR}/jianji" ]; then
+    printf '%s\n' "简记原有配置或数据目录缺失，已取消升级。" > "${TRIM_TEMP_LOGFILE}"
+    exit 1
+fi
+
+exit 0

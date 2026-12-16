@@ -1,0 +1,24 @@
+[
+  {
+    "stepTitle": "如何处理简记数据？",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "卸载会停止并删除简记容器。请决定是否保留笔记、附件、配置和备份。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_data_action",
+        "label": "数据处理",
+        "initValue": "keep",
+        "options": [
+          { "label": "保留数据（推荐，重新安装后可继续使用）", "value": "keep" },
+          { "label": "永久删除全部数据（不可恢复）", "value": "delete" }
+        ],
+        "rules": [
+          { "required": true, "message": "请选择如何处理数据" }
+        ]
+      }
+    ]
+  }
+]

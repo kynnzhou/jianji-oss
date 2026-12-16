@@ -1,0 +1,44 @@
+﻿name: jianji
+
+services:
+  jianji:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jianji:1.0.42
+    container_name: jianji
+    user: "10001:10001"
+    restart: unless-stopped
+    # 资源限制（审计 R4）：PDF 解析（pymupdf）内存尖峰不拖垮 NAS 上共存的服务
+    mem_limit: 768m
+    cpus: 1.0
+    ports:
+      - "18000:8008"
+    environment:
+      TZ: Asia/Shanghai
+      JIANJI_RUNTIME_DIR: /var/lib/jianji
+      JIANJI_DATA_DIR: /var/lib/jianji/data
+      JIANJI_IMPORT_TMP_DIR: /var/lib/jianji/data/tmp/import
+      JIANJI_CONFIG_PATH: /etc/jianji/config.yaml
+      NOTES_APP_DB: /var/lib/jianji/data.db
+      JIANJI_HOST: 0.0.0.0
+      JIANJI_PORT: "8008"
+    volumes:
+      - jianji-data:/var/lib/jianji
+      - jianji-config:/etc/jianji
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  jianji-data:
+  jianji-config:

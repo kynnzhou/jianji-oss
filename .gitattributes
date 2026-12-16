@@ -1,0 +1,7 @@
+# bash 脚本（NAS 侧执行）必须保持 LF：CRLF 会让 bash 报错或路径带 \r。
+# 仓库 core.autocrlf=true，无此条则新克隆会把 .sh 检出成 CRLF（R7 审计整改时堵漏）。
+*.sh text eol=lf
+# 给 AI 客户端的技能说明同样固定 LF：它以三种形态对外提供——磁盘文件原样、zip 包、MCP 资源与技能扩展。
+# 后两种由程序读出（换行统一成 LF）；磁盘文件若被检出成 CRLF，就和它们不逐字节一致。
+# 发版流水线在 Windows 上跑测试、检出即 CRLF，技能包的那条一致性测试会红（2026-12-12 全新检出模拟抓到）。
+frontend/skills/jianji/SKILL.md text eol=lf

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 本页 URL 带 ?t=<分享令牌>：禁止外发 Referer，防令牌经外链泄露（审计 Medium） -->
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>分享 · 简记</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+/* 公开只读分享页（阶段四改版：Apple 浅色风）。访问方式：<同源>/share.html?t=<令牌> */
+:root {
+  --bg-page: #f5f5f7; --surface: #ffffff;
+  --text-1: #1d1d1f; --text-2: #6e6e73; --text-3: #aeaeb2;
+  --line: rgba(0,0,0,.08); --accent: #0071e3;
+  --font: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+  --mono: "JetBrains Mono Variable", "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+/* 第十三轮·乙：与主应用同一自托管字体（同源相对路径；CSP font-src 'self'） */
+@font-face { font-family: "Inter Variable"; src: url("vendor/inter-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono Variable"; src: url("vendor/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); color: var(--text-1); background: var(--bg-page); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 16px; }
+.card { width: 100%; max-width: 780px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.04), 0 16px 40px rgba(0,0,0,.06); padding: 40px 44px; }
+h1.title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; word-break: break-word; }
+.meta { font-size: 12px; color: var(--text-3); border-bottom: 1px solid var(--line); padding: 12px 0 10px; margin-bottom: 16px; }
+.body { font-size: 15px; line-height: 1.8; word-break: break-word; }
+.body h1, .body h2, .body h3, .body h4 { font-weight: 700; letter-spacing: -.01em; line-height: 1.3; margin: 1.3em 0 .5em; }
+.body h1 { font-size: 1.6em; border-bottom: 1px solid var(--line); padding-bottom: .35em; }
+.body h2 { font-size: 1.32em; } .body h3 { font-size: 1.14em; }
+.body p { margin: .6em 0; }
+.body a { color: var(--accent); }
+.body code { font-family: var(--mono); font-size: .86em; background: var(--bg-page); color: #d6336c; padding: .15em .4em; border-radius: 5px; }
+.body pre { background: var(--bg-page); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: .9em 0; overflow-x: auto; }
+.body pre code { background: none; color: var(--text-1); }
+.body blockquote { margin: .9em 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); color: var(--text-2); background: rgba(0,113,227,.05); border-radius: 0 8px 8px 0; }
+.body ul, .body ol { padding-left: 1.5em; margin: .6em 0; }
+.body li { margin: .3em 0; }
+.body img { max-width: 100%; border-radius: 10px; }
+.body hr { border: none; border-top: 1px solid var(--line); margin: 1.5em 0; }
+.wikilink { color: var(--text-3); } /* 分享页里 [[内链]] 只渲染为纯文字 */
+.foot { margin-top: 18px; font-size: 11.5px; color: var(--text-3); }
+.foot a { color: var(--accent); }
+.err { text-align: center; color: var(--text-2); padding: 60px 20px; font-size: 14px; }
+.pass-box { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+.pass-box input { flex: 0 1 260px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; background: var(--bg-page); color: var(--text-1); }
+.pass-box button { padding: 9px 18px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-size: 14px; cursor: pointer; }
+@media (max-width: 640px) { .card { padding: 28px 20px; } body { padding: 20px 12px; } }
+</style>
+</head>
+<body>
+  <div class="card" id="card"><div class="err">加载中…</div></div>
+  <div class="foot">由 <a href="/" rel="noopener noreferrer">简记</a> 分享 · 该页面为只读快照</div>
+<!-- 脚本外置（2026-09-21）：配合 CSP script-src 'self'，逻辑见 share.js；
+     shared.js（R7 审计 D3-002）= esc/时间格式化/markdown 渲染三页单源；
+     katex（Round28 W1）：公式渲染本地 vendor，缺失时 markdown-extras.js 内部自动降级 -->
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="shared.js?v=2" defer></script>
+<script src="markdown-extras.js?v=1" defer></script>
+<script src="share.js?v=17" defer></script>
+</body>
+</html>

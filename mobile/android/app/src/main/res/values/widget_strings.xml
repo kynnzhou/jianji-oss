@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">点一下直接记一条</string>
+    <string name="widget_label">速记</string>
+    <string name="recent_title">最近笔记</string>
+    <string name="recent_add">＋</string>
+    <string name="recent_empty">还没有笔记\n打开简记开始书写</string>
+    <string name="recent_desc">最近 8 篇笔记一览</string>
+    <string name="recent_label">最近笔记</string>
+    <string name="tile_quick_note">记一笔</string>
+    <string name="tile_voice_note">语音速记</string>
+</resources>

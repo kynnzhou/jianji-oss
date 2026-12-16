@@ -1,0 +1,94 @@
+# 简记 · Docker 部署文件（Linux 服务器 / NAS / 任何装了 Docker 的机器，x86 与 ARM 都能用）
+#
+# 首次安装：在服务器上建一个空目录，把本文件存进去（文件名保持 docker-compose.yml），在该目录执行
+#   docker compose up -d
+# 浏览器打开 http://服务器地址:8008 ，第一个注册的账号是管理员。
+#
+# 升级：回到同一个目录执行
+#   docker compose pull && docker compose up -d
+# 笔记与配置都放在下面两个「卷」里，升级、重建容器都不会丢；每天 03:17 自动备份一次，保留最近 14 份。
+#
+# 加固方式与飞牛安装包一致：非 root 用户、根文件系统只读、去掉全部特权。
+# 「设置 → 关于与更新」会认出这是 Docker 部署，直接给出上面这两条升级命令。
+
+name: jianji
+
+services:
+  jianji:
+    # 镜像地址可以在不动本文件的情况下换：在同目录建一个 .env 文件，写一行 JIANJI_IMAGE=<镜像地址>
+    # （国内网络换了加速地址后，升级时才不会悄悄换回默认地址——所以写进 .env，别只写在命令前）
+    image: ${JIANJI_IMAGE:-ghcr.io/kynnzhou/jianji:latest}
+    container_name: jianji
+    user: "10001:10001"
+    restart: unless-stopped
+    # 资源上限：PDF 解析的内存尖峰不拖垮同一台机器上的其它服务
+    mem_limit: 768m
+    cpus: 1.0
+    ports:
+      # 冒号前面是「从外面访问的端口」，想换就改这里（例如 "9000:8008"）；后面是容器内固定端口，不要改
+      - "8008:8008"
+    environment:
+      TZ: Asia/Shanghai
+      # 部署形态声明：更新面板据此给出「在服务器上执行升级命令」，而不是让管理员去下安装包
+      JIANJI_DEPLOY: docker
+      JIANJI_RUNTIME_DIR: /var/lib/jianji
+      JIANJI_DATA_DIR: /var/lib/jianji/data
+      JIANJI_IMPORT_TMP_DIR: /var/lib/jianji/data/tmp/import
+      JIANJI_CONFIG_PATH: /etc/jianji/config.yaml
+      NOTES_APP_DB: /var/lib/jianji/data.db
+      JIANJI_HOST: 0.0.0.0
+      JIANJI_PORT: "8008"
+    volumes:
+      - jianji-data:/var/lib/jianji    # 笔记、附件、数据库
+      - jianji-config:/etc/jianji      # 配置与每日备份
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # 每日自动备份（03:17）：与主服务同一个镜像、同一份卷。启动约一分钟后先备份一次，之后每天一次。
+  # 备份文件在配置卷的 backup 目录里；拷到服务器上的命令见发布页说明。
+  backup:
+    image: ${JIANJI_IMAGE:-ghcr.io/kynnzhou/jianji:latest}
+    container_name: jianji-backup
+    restart: unless-stopped
+    depends_on:
+      - jianji
+    user: "10001:10001"
+    # 镜像自带的 HEALTHCHECK 探的是 Web 端口；这个容器只跑备份脚本、不监听端口，
+    # 不关掉会被 docker compose up --wait 判成不健康（2026-12-14 演练 run 49199074638 实测）。
+    # 备份是否真的在跑，看配置卷 backup/ 目录里有没有新文件（发布页有拷出来的命令）。
+    healthcheck:
+      disable: true
+    environment:
+      TZ: Asia/Shanghai
+    entrypoint: ["python", "/opt/jianji/backend/backup_loop.py"]
+    volumes:
+      - jianji-data:/var/lib/jianji
+      - jianji-config:/etc/jianji
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    mem_limit: 128m
+    cpus: 0.2
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+volumes:
+  jianji-data:
+  jianji-config:

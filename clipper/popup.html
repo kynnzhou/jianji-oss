@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>剪藏到简记</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- 态 1/2：主视图（剪藏表单） -->
+  <div id="viewMain" hidden>
+    <header class="ph">
+      <div class="logo"><svg viewBox="0 0 64 64" width="14" height="14" aria-hidden="true"><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>剪藏到简记</b>
+      <button class="gear" id="btnSettings" title="设置">⚙</button>
+    </header>
+    <div class="pb">
+      <div class="mode" id="modeSwitch">
+        <span class="on" data-mode="selection">✂ 选中内容</span>
+        <span data-mode="page">📄 整页</span>
+      </div>
+      <div class="lbl">标题</div>
+      <input class="fld" id="noteTitle" type="text" autocomplete="off">
+      <div class="lbl">内容（Markdown，可编辑）</div>
+      <textarea class="fld ta" id="noteBody" spellcheck="false"></textarea>
+      <div class="lbl">保存到</div>
+      <select class="fld sel" id="nbSelect"><option value="">加载笔记本…</option></select>
+      <div class="lbl">标签</div>
+      <div class="tagrow" id="tagRow"></div>
+      <input class="fld tag-in" id="tagInput" type="text" placeholder="+ 加标签，回车确认" autocomplete="off">
+      <div class="err" id="mainErr" hidden></div>
+      <button class="save" id="btnSave">保存到简记</button>
+    </div>
+    <footer class="pf"><span id="serverLabel">未配置</span><span class="st" id="connState">检查中…</span></footer>
+  </div>
+
+  <!-- 态 3：保存成功 -->
+  <div id="viewDone" hidden>
+    <header class="ph"><div class="logo"><svg viewBox="0 0 64 64" width="14" height="14" aria-hidden="true"><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>剪藏到简记</b></header>
+    <div class="done">
+      <div class="big">✓</div>
+      <b style="font-size:14px">已存入简记</b>
+      <p id="doneMsg">已保存</p>
+      <span class="lnk" id="lnkOpen">打开简记查看 →</span>
+    </div>
+  </div>
+
+  <!-- 设置视图 -->
+  <div id="viewSettings" hidden>
+    <header class="ph">
+      <div class="logo"><svg viewBox="0 0 64 64" width="14" height="14" aria-hidden="true"><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>设置</b>
+      <button class="gear" id="btnBack" title="返回">← 返回</button>
+    </header>
+    <div class="set">
+      <div><span class="lbl">简记服务器地址</span>
+        <input class="fld" id="setServer" type="text" placeholder="http://192.168.1.10:8008" autocomplete="off" spellcheck="false"></div>
+      <div><span class="lbl">开放 API 令牌（jk8_ 开头）</span>
+        <input class="fld" id="setToken" type="password" placeholder="jk8_…" autocomplete="off" spellcheck="false"></div>
+      <div class="err" id="setErr" hidden></div>
+      <button class="save" id="btnSaveSet">测试连接并保存</button>
+      <div class="hint">令牌获取：简记 Web → 设置 → 开发者工具 → 开放 API 令牌（「生成剪藏书签」创建的「剪藏」令牌也可直接用）。令牌只存本机浏览器，等同账号凭证，请勿分享。</div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

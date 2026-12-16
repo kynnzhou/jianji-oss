@@ -1,0 +1,83 @@
+﻿$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$stage = Join-Path $root '.build/fnos-store/jianji'
+$version = [IO.File]::ReadAllText((Join-Path $root 'VERSION')).Trim()
+& (Join-Path $root 'tools/build-fnos-store.ps1') -SkipFnpack
+
+function Assert-Store([bool]$ok, [string]$message) {
+    if (!$ok) { throw "fnOS 商店包：$message" }
+}
+function Read-Stage([string]$name) {
+    [IO.File]::ReadAllText((Join-Path $stage $name), [Text.UTF8Encoding]::new($false, $true))
+}
+$scriptSource = [IO.File]::ReadAllText((Join-Path $root 'tools/build-fnos-store.ps1'), [Text.Encoding]::UTF8)
+Assert-Store ($scriptSource.Contains('--nosign')) '本地试包必须显式使用 fnpack --nosign'
+Assert-Store (!$scriptSource.Contains('.ci\\fnpack.exe')) '构建脚本不得依赖仓库内的 fnpack 二进制'
+Assert-Store ($scriptSource.Contains('Get-Command fnpack')) '构建脚本必须从 PATH 查找官方 fnpack'
+$expected = @('ICON.PNG','ICON_256.PNG','manifest','config/privilege','config/resource',
+    'app/ui/config','app/ui/images/icon_64.png','app/ui/images/icon_256.png','app/docker/docker-compose.yaml',
+    'wizard/install','wizard/config','wizard/uninstall','cmd/main','cmd/install_init','cmd/install_callback',
+    'cmd/upgrade_init','cmd/upgrade_callback','cmd/config_init','cmd/config_callback','cmd/uninstall_init','cmd/uninstall_callback')
+$actual = @(Get-ChildItem -LiteralPath $stage -Recurse -File -Force | ForEach-Object {
+    $_.FullName.Substring($stage.Length + 1).Replace('\','/')
+})
+$delta = Compare-Object $expected $actual -CaseSensitive
+Assert-Store (!$delta) "暂存白名单不符：$($delta.InputObject)"
+foreach ($file in $actual) {
+    if ($file -like '*.png') {
+        $original = Join-Path $root "packaging/fnos/$file"
+        Assert-Store ((Get-FileHash $original).Hash -eq (Get-FileHash (Join-Path $stage $file)).Hash) "图标不符：$file"
+        continue
+    }
+    $body = Read-Stage $file
+    Assert-Store ($body -and $body -notmatch "`r|@VERSION@") "换行或版本未处理：$file"
+    if ($file -like 'cmd/*') {
+        Assert-Store ($body.StartsWith("#!/bin/bash`n") -and [IO.File]::ReadAllBytes((Join-Path $stage $file))[0] -eq 35) "脚本头错误：$file"
+        $commands = $body -replace '(?m)^\s*#.*$', ''
+        Assert-Store ($commands -notmatch 'docker\s|docker\.sock|psql|app_service|trim_sac|/vol\d|/var/apps/|\bsed\b|\bprintenv\b|\benv\b|chown|sudo|jj-env|db-watch') "混入手动包特权操作：$file"
+    }
+}
+$manifest = (Read-Stage 'manifest') -split "`n"
+foreach ($line in @('appname=jianji',"version=$version",'display_name=简记','source=thirdparty','platform=all',
+                     'os_min_version=1.2.1200','service_port=${wizard_port}','checkport=true','desktop_applaunchname=jianji.main')) {
+    Assert-Store ($manifest -ccontains $line) "清单缺少 $line"
+}
+$priv = Read-Stage 'config/privilege' | ConvertFrom-Json
+Assert-Store ($priv.defaults.'run-as' -eq 'package' -and $priv.username -eq 'jianji' -and $priv.groupname -eq 'jianji' -and !$priv.'join-groups' -and !$priv.root) '必须用专属应用用户'
+$resource = Read-Stage 'config/resource' | ConvertFrom-Json
+$projects = $resource.'docker-project'.projects
+Assert-Store ($projects.Count -eq 1 -and $projects[0].name -eq 'jianji' -and $projects[0].path -eq 'docker' -and @($resource.PSObject.Properties).Count -eq 1) '资源应仅声明简记 Docker 项目'
+$desktop = Read-Stage 'app/ui/config' | ConvertFrom-Json
+Assert-Store ($desktop.'.url'.'jianji.main'.port -ceq '${wizard_port}') '桌面端口与向导不一致'
+foreach ($step in @('install','config')) {
+    $wizard = Read-Stage "wizard/$step" | ConvertFrom-Json
+    $port = @($wizard.items | Where-Object field -eq 'wizard_port')
+    Assert-Store ($port.Count -eq 1 -and $port[0].rules.required -contains $true) "端口字段错误：$step"
+    $pattern = ($port[0].rules | Where-Object pattern).pattern
+    foreach ($sample in @('1','8000','18000','65535')) { Assert-Store ($sample -match $pattern) "拒绝有效端口 $sample" }
+    foreach ($sample in @('','0','-1','65536','8000x','01')) { Assert-Store ($sample -notmatch $pattern) "误收端口 $sample" }
+    if ($step -eq 'install') { Assert-Store ($port[0].initValue -eq '18000') '默认端口错误' }
+    else { Assert-Store (!$port[0].initValue) '配置不能以安装默认值覆盖当前端口' }
+}
+$compose = Read-Stage 'app/docker/docker-compose.yaml'
+$images = [regex]::Matches($compose,'(?m)^\s*image: *(\S+) *$')
+Assert-Store ($images.Count -eq 2) '须有主服务和备份服务两个镜像'
+foreach ($image in $images) { Assert-Store ($image.Groups[1].Value -ceq "ghcr.io/kynnzhou/jianji:$version") '镜像标签与 VERSION 不一致' }
+Assert-Store ($compose -notmatch '(?m)^\s*(build|privileged|network_mode|env_file|devices):|docker\.sock|:latest|18000:') '禁止现场构建、提权、额外挂载或固定宿主端口'
+foreach ($token in @('"${TRIM_SERVICE_PORT}:8008"','JIANJI_DEPLOY: fnos','JIANJI_UPDATE_CHANNEL: store',
+    'user: "${TRIM_UID}:${TRIM_GID}"','${TRIM_PKGVAR}:/var/lib"','${TRIM_PKGETC}:/etc/jianji"',
+    'NOTES_APP_DB: /var/lib/jianji/data.db','JIANJI_CONFIG_PATH: /etc/jianji/config.yaml','read_only: true',
+    'no-new-privileges:true','cap_drop: [ALL]','/api/health','service_healthy','backup_loop.py','/etc/jianji/backup')) {
+    Assert-Store ($compose.Contains($token)) "Compose 缺少 $token"
+}
+foreach ($token in @('<<: *runtime','healthcheck:')) { Assert-Store ([regex]::Matches($compose,[regex]::Escape($token)).Count -eq 2) "双容器须设置 $token" }
+$main = Read-Stage 'cmd/main'
+Assert-Store ($main.Contains('TRIM_SERVICE_PORT') -and $main.Contains('/api/health') -and $main.Contains('exit 3')) '状态检查未使用平台端口'
+$init = Read-Stage 'cmd/install_callback'
+Assert-Store ($init.Contains('umask 077') -and $init.Contains('chmod 0700') -and $init.Contains('chmod 0600') -and $init.Contains('TRIM_UID')) '初始化权限错误'
+Assert-Store ((Read-Stage 'cmd/upgrade_init').Contains('pre-upgrade-')) '缺少升级前归档'
+$wizard = Read-Stage 'wizard/uninstall' | ConvertFrom-Json
+$uninstall = Read-Stage 'cmd/uninstall_callback'
+Assert-Store (($wizard.items | Where-Object field -eq 'wizard_data_action').initValue -eq 'keep') '卸载应默认保留数据'
+Assert-Store ($uninstall.Contains('[[ ${wizard_data_action:-keep} == delete ]] || exit 0') -and $uninstall.Contains('"${var%/}/jianji"')) '未选择删除时不得清理数据'
+Write-Host 'FNOS_STORE_PACKAGE_CONTRACT_OK'

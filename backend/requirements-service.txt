@@ -1,0 +1,12 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+# R7 审计 D3-003：main.py 直接 import starlette（background/concurrency），此前
+# 只是 fastapi 的传递依赖未声明——fastapi 收紧传递依赖时主服务会启动失败。
+starlette==1.7.0
+# 远程 MCP（2026-11-30）：/mcp 端点在主服务进程内用官方 SDK 提供，主服务 import 它——
+# 从此是必需依赖（原先只在 requirements.txt 里作为独立进程 mcp_server.py 的可选项）。
+mcp==2.2.0
+pyyaml==6.0.3
+argon2-cffi==25.1.0
+pymupdf==1.28.2
+pynacl==1.5.0 

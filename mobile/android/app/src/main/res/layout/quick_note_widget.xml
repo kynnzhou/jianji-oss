@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round29 A1 建 / Round40 品牌标换版：1×1 速记 widget——白卡 + 蓝 K✓ + 「速记」小字（Keep 式功能卡）。
+     点击深链 jianji://quick 进速记浮层（Keep 原则不变）；符号 PNG 由 tools/gen-pwa-icons.cjs 产出 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/widget_bg">
+
+    <ImageView
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:src="@drawable/widget_ke"
+        android:contentDescription="@string/widget_label" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="@string/widget_label"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:textColor="#6A655F" />
+</LinearLayout>

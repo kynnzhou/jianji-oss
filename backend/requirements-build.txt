@@ -1,0 +1,3 @@
+# Windows 可重复构建依赖。业务运行依赖仍以 requirements.txt 为准。
+# 6.22.3 支持本项目当前使用的 Python 3.14。
+pyinstaller==6.22.3

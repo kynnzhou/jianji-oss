@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+# 仅显式选择永久删除才清理。卸载清理完成后不再依赖 var、etc 仍然存在。
+[[ ${wizard_data_action:-keep} == delete ]] || exit 0
+var=${TRIM_PKGVAR:-}
+etc=${TRIM_PKGETC:-}
+for dir in "$var" "$etc"; do
+    case "$dir" in
+        /|*//*|*/../*|*/..|*/./*|*/.) exit 1 ;;
+        /*) ;;
+        *) exit 1 ;;
+    esac
+done
+rm -rf -- "${var%/}/jianji" "${etc%/}/backup"
+rm -f -- "${etc%/}/config.yaml" "${etc%/}/backup.log" "${etc%/}"/pre-upgrade-*.tar.gz

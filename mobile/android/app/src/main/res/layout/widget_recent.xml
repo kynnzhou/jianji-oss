@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round42：最近笔记列表 widget（3×2）——顶栏品牌+「+」速记，下方 ListView -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_recent_bg"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:id="@+id/recent_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="4dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/recent_title"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#ECEAE7" />
+
+        <TextView
+            android:id="@+id/recent_add"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/recent_add"
+            android:textSize="16sp"
+            android:textColor="#ECEAE7"
+            android:background="?android:attr/selectableItemBackground"
+            android:padding="4dp" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/recent_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
+
+    <TextView
+        android:id="@+id/recent_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/recent_empty"
+        android:textSize="12sp"
+        android:textColor="#8A8886"
+        android:visibility="gone" />
+</LinearLayout>

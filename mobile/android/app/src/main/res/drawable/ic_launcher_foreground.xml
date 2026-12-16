@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round40 C1「一笔 K✓」前景（64 视窗，符号几何与 tools/gen-pwa-icons.cjs 同源）：
+     竖笔(17.5,15)-(17.5,49)；对勾(28.5,32)-(36,41)-(46.5,17)；笔画宽 7 圆端。
+     group 缩放 0.62（枢轴=符号光学中心 36.5,32）再平移 -4.5——符号高约 44dp，
+     占 72dp 可视遮罩约六成（0.9 时 62dp 顶满被用户实测反馈「挤」）；居中于 108dp 画布。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:pivotX="36.5"
+        android:pivotY="32"
+        android:translateX="-4.5">
+        <path
+            android:pathData="M17.5,15 L17.5,49"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"/>
+        <path
+            android:pathData="M28.5,32 L36,41 L46.5,17"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+    </group>
+</vector>

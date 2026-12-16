@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eu
+umask 077
+fail() {
+    printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE:-/dev/stderr}"
+    exit 1
+}
+var=${TRIM_PKGVAR:?}
+etc=${TRIM_PKGETC:?}
+[[ -s $var/jianji/data.db && ! -L $var/jianji && -s $etc/config.yaml ]] || fail '原数据或配置缺失，已取消升级。'
+# 只在完整归档后轮转。失败时保留历史备份并停止升级。
+tmp=$(mktemp "$etc/.pre-upgrade-XXXXXXXX") || fail '无法创建升级备份。'
+trap 'rm -f -- "$tmp"' EXIT
+tar -czf "$tmp" -C "$var" jianji -C "$etc" config.yaml || fail '升级前备份失败，请检查剩余空间并暂停写入。'
+mv -- "$tmp" "$etc/pre-upgrade-$(date +%Y%m%d-%H%M%S)-$$.tar.gz"
+shopt -s nullglob
+archives=("$etc"/pre-upgrade-*.tar.gz)
+for ((i=0; i<${#archives[@]}-3; i++)); do
+    rm -f -- "${archives[i]}"
+done
