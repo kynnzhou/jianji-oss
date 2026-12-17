@@ -18,11 +18,12 @@
 
 ## Docker
 
-- 本机未发现 Docker、Podman 或 nerdctl，因此改由 GitHub Actions 托管 Ubuntu runner 对候选提交 `a3704280f20ce3fb5318c9e65ad6d72f4afbf8b7` 做真实镜像核验：[运行 49974384467](https://github.com/kynnzhou/jianji-oss/actions/runs/49974384467)。首次运行发现依赖锁指纹受 Windows CRLF / Linux LF 检出差异影响；改为统一按 LF 规范化后，第二次运行全绿。
-- 使用固定 digest 的 Python 3.12 slim 基础镜像和 PyPI 索引，在 `ubuntu-latest` 构建 `linux/amd64` 本地镜像。Docker 许可证材料守卫与镜像静态契约均通过；容器以 UID/GID `10001:10001` 在临时可写目录中启动，使用只读根文件系统、移除 capabilities、禁止提权并限制资源。
-- 完整 `tools/docker-smoke.py` 通过：健康接口返回版本 1.0.42、首页与静态脚本可用、首个账号注册登录成功、笔记写入后读回内容一致；容器随后清理。该验证使用隔离的全新实例与随机 loopback 端口。
-- Syft 1.58.0 对本地镜像生成 CycloneDX JSON，包含 3,460 个组件；镜像 ID `sha256:e49c42d82699fee0724d0f97c5c77481415adf55a3ffdb927e75dad5fc37055b`；SBOM SHA-256：`f2b90967de37ff1e4aa514b686e7d873a60d34e98eb08faa2bc85e8b56e13b60`。验证文件作为 Actions artifact `docker-verification-49974384467-1` 保存，artifact SHA-256：`ecaf0688ccfbbf0a306751b1c2a9b9f275d3cdda19588ae01922cdafb2f8e5d6`，保留至 2027-01-16。
-- 工作流仅有 `contents: read`，未登录或推送 GHCR/Docker Hub，也未发布镜像。此次只核验 `linux/amd64`，不代表 ARM64 或最终多架构发布镜像已验证。
+- 本机未发现 Docker、Podman 或 nerdctl，因此先由 GitHub Actions 托管 Ubuntu runner 对候选提交 `a3704280f20ce3fb5318c9e65ad6d72f4afbf8b7` 做过 `linux/amd64` 真实镜像核验：[运行 49974384467](https://github.com/kynnzhou/jianji-oss/actions/runs/49974384467)。随后在多架构验证提交 `1ef2436e3d919d16012909f25ac72b26e82ca180` 上完成 ARM64 和最终清单核验：[运行 50003414060](https://github.com/kynnzhou/jianji-oss/actions/runs/50003414060)。
+- 多架构运行安装 QEMU 和 Buildx，启动 runner 内随机端口的临时 Registry；分别构建并存入 `linux/amd64`、`linux/arm64` 镜像，再合并 `1.0.42` 与 `latest` 两个本地 manifest。最终清单包含且仅包含 `linux/amd64`、`linux/arm64`，`image-check.py` 返回 `IMAGE_CHECK_OK`；两个标签内容一致，manifest digest：`sha256:6f9075cfb981ecebf9a6b69dd499d66357beb0d33766dafa9eb115e7af14c2df`。
+- 从同一个本地多架构 manifest 分别启动两个平台的隔离容器，并使用完整 `tools/docker-smoke.py`：amd64 与 ARM64 均通过健康和版本检查、首页与静态脚本、首个账号注册登录、笔记写入后读回；ARM64 通过 QEMU 运行，容器随后清理。基础镜像 digest、依赖哈希锁、许可证材料守卫和 Docker 静态契约也均通过。
+- Syft 1.58.0 分别扫描两个架构镜像并生成 CycloneDX JSON：amd64 为 3,460 个组件，SBOM SHA-256 `8f86c0b00a25fd85739455ee939f4273fac7ee64c70a99217f379aee67fc4b0e`；ARM64 为 3,459 个组件，SBOM SHA-256 `9d4c2b9d7b2546d52705551681153340a234053a2022772e58f655cda16326bc`。
+- 多架构验证文件作为 Actions artifact `docker-verification-50003414060-1` 保存，artifact SHA-256：`19c34fa7323b0c8bf5392e8b0493d2d490a3221331a3f80763f3c5f2c872b3bd`，保留至 2027-01-16。临时 Registry 在 job 结束时销毁；工作流没有登录或推送 GHCR/Docker Hub，`external_push=no`。
+- 以上验证覆盖 QEMU 模拟下的 ARM64 用户态，不等价于真实 ARM 设备运行；manifest 未发布到外部 Registry，因此没有做公开仓库匿名拉取验收。
 
 ## PyMuPDF / MuPDF 对应源码
 
@@ -33,4 +34,4 @@
 
 ## 结论
 
-Windows 本地未签名发行候选、Android debug APK/SQLite 冷启动路径、Docker `linux/amd64` 本地镜像运行与 SBOM，以及 PyMuPDF/MuPDF 官方源码归档均已完成可重复核验。Docker ARM64/最终多架构镜像和正式签名 Windows/Android 发布物仍未验证；这些边界不能由本轮验证结果替代。
+Windows 本地未签名发行候选、Android debug APK/SQLite 冷启动路径、Docker `linux/amd64` 与 `linux/arm64` 本地镜像运行、多架构 manifest 与双架构 SBOM，以及 PyMuPDF/MuPDF 官方源码归档均已完成可重复核验。Docker 公开仓库发布后的匿名拉取和正式签名 Windows/Android 发布物仍未验证；这些边界不能由本轮验证结果替代。
