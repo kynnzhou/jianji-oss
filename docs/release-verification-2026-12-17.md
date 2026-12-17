@@ -18,8 +18,11 @@
 
 ## Docker
 
-- 本机未发现 Docker、Podman 或 nerdctl，未找到可用的远程构建 runner。没有安装软件、启动服务、改防火墙或执行真实镜像构建。
-- Dockerfile 的静态契约、许可证材料接线和 fnOS Docker 构建上下文契约已通过；真实镜像 OS 包、基础镜像运行内容、容器健康和镜像 SBOM仍需在有 Docker BuildKit/buildx 的隔离构建机完成。
+- 本机未发现 Docker、Podman 或 nerdctl，因此改由 GitHub Actions 托管 Ubuntu runner 对候选提交 `a3704280f20ce3fb5318c9e65ad6d72f4afbf8b7` 做真实镜像核验：[运行 49974384467](https://github.com/kynnzhou/jianji-oss/actions/runs/49974384467)。首次运行发现依赖锁指纹受 Windows CRLF / Linux LF 检出差异影响；改为统一按 LF 规范化后，第二次运行全绿。
+- 使用固定 digest 的 Python 3.12 slim 基础镜像和 PyPI 索引，在 `ubuntu-latest` 构建 `linux/amd64` 本地镜像。Docker 许可证材料守卫与镜像静态契约均通过；容器以 UID/GID `10001:10001` 在临时可写目录中启动，使用只读根文件系统、移除 capabilities、禁止提权并限制资源。
+- 完整 `tools/docker-smoke.py` 通过：健康接口返回版本 1.0.42、首页与静态脚本可用、首个账号注册登录成功、笔记写入后读回内容一致；容器随后清理。该验证使用隔离的全新实例与随机 loopback 端口。
+- Syft 1.58.0 对本地镜像生成 CycloneDX JSON，包含 3,460 个组件；镜像 ID `sha256:e49c42d82699fee0724d0f97c5c77481415adf55a3ffdb927e75dad5fc37055b`；SBOM SHA-256：`f2b90967de37ff1e4aa514b686e7d873a60d34e98eb08faa2bc85e8b56e13b60`。验证文件作为 Actions artifact `docker-verification-49974384467-1` 保存，artifact SHA-256：`ecaf0688ccfbbf0a306751b1c2a9b9f275d3cdda19588ae01922cdafb2f8e5d6`，保留至 2027-01-16。
+- 工作流仅有 `contents: read`，未登录或推送 GHCR/Docker Hub，也未发布镜像。此次只核验 `linux/amd64`，不代表 ARM64 或最终多架构发布镜像已验证。
 
 ## PyMuPDF / MuPDF 对应源码
 
@@ -30,4 +33,4 @@
 
 ## 结论
 
-Windows 本地未签名发行候选、Android debug APK/SQLite 冷启动路径和 PyMuPDF/MuPDF 官方源码归档均已完成可重复核验。Docker 真实构建和正式签名 Windows/Android 发布物仍受环境或凭据边界限制；这些限制不能用静态契约或 debug 产物替代。
+Windows 本地未签名发行候选、Android debug APK/SQLite 冷启动路径、Docker `linux/amd64` 本地镜像运行与 SBOM，以及 PyMuPDF/MuPDF 官方源码归档均已完成可重复核验。Docker ARM64/最终多架构镜像和正式签名 Windows/Android 发布物仍未验证；这些边界不能由本轮验证结果替代。
