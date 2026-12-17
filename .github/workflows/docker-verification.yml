@@ -1,0 +1,153 @@
+name: Docker image verification
+
+on:
+  pull_request:
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - VERSION
+      - LICENSE
+      - THIRD-PARTY-NOTICES.md
+      - backend/**
+      - frontend/**
+      - licenses/**
+      - tools/docker-smoke.py
+      - tools/test-license-materials.py
+      - tests/release/image.test.ps1
+      - .github/workflows/docker-verification.yml
+  push:
+    branches:
+      - main
+    paths:
+      - .dockerignore
+      - Dockerfile
+      - VERSION
+      - LICENSE
+      - THIRD-PARTY-NOTICES.md
+      - backend/**
+      - frontend/**
+      - licenses/**
+      - tools/docker-smoke.py
+      - tools/test-license-materials.py
+      - tests/release/image.test.ps1
+      - .github/workflows/docker-verification.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, smoke test, and scan image
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check license materials
+        run: python tools/test-license-materials.py
+
+      - name: Check Docker packaging contracts
+        run: pwsh -NoProfile -File tests/release/image.test.ps1
+
+      - name: Build local image
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          version="$(tr -d '\r\n' < VERSION)"
+          build_date="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          image="jianji:verify-${GITHUB_SHA::12}"
+          printf 'VERSION=%s\nIMAGE=%s\nBUILD_DATE=%s\n' "$version" "$image" "$build_date" >> "$GITHUB_ENV"
+          docker buildx build \
+            --platform linux/amd64 \
+            --load \
+            --tag "$image" \
+            --build-arg BASE_IMAGE=python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337 \
+            --build-arg PIP_INDEX=https://pypi.org/simple \
+            --build-arg VERSION="$version" \
+            --build-arg REVISION="$GITHUB_SHA" \
+            --build-arg BUILD_DATE="$build_date" \
+            .
+          docker image inspect "$image" --format 'image_id={{.Id}}' | tee artifacts/image.txt
+          printf 'platform=linux/amd64\ncommit=%s\nversion=%s\nbuild_date=%s\n' "$GITHUB_SHA" "$version" "$build_date" >> artifacts/image.txt
+
+      - name: Start isolated container
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="jianji-verify-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          printf 'CONTAINER_NAME=%s\n' "$container" >> "$GITHUB_ENV"
+          docker run --detach \
+            --name "$container" \
+            --read-only \
+            --cap-drop=ALL \
+            --security-opt=no-new-privileges \
+            --pids-limit=128 \
+            --memory=512m \
+            --publish 127.0.0.1::8008 \
+            --tmpfs /var/lib/jianji:rw,noexec,nosuid,size=256m,uid=10001,gid=10001 \
+            --tmpfs /etc/jianji:rw,noexec,nosuid,size=16m,uid=10001,gid=10001 \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001 \
+            "$IMAGE"
+          port="$(docker port "$container" 8008/tcp | sed 's/.*://')"
+          printf 'BASE_URL=http://127.0.0.1:%s\n' "$port" >> "$GITHUB_ENV"
+          printf 'container=%s\nbase_url=http://127.0.0.1:%s\n' "$container" "$port" | tee -a artifacts/image.txt
+
+      - name: Exercise the running image
+        run: python tools/docker-smoke.py "$BASE_URL" --version "$VERSION" --wait 120
+
+      - name: Generate image SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          syft_archive="$RUNNER_TEMP/syft_1.58.0_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error \
+            --output "$syft_archive" \
+            https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          printf '%s  %s\n' \
+            '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8' \
+            "$syft_archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/syft-bin"
+          tar -xzf "$syft_archive" -C "$RUNNER_TEMP/syft-bin" syft
+          syft_bin="$RUNNER_TEMP/syft-bin/syft"
+          "$syft_bin" version | tee artifacts/syft-version.txt
+          "$syft_bin" "docker:$IMAGE" -o cyclonedx-json=artifacts/docker-image.cdx.json
+          image_id="$(docker image inspect "$IMAGE" --format '{{.Id}}')"
+          sbom_sha="$(sha256sum artifacts/docker-image.cdx.json | cut -d ' ' -f 1)"
+          component_count="$(jq '.components | length' artifacts/docker-image.cdx.json)"
+          {
+            printf 'image=%s\nimage_id=%s\n' "$IMAGE" "$image_id"
+            printf 'sbom_format=CycloneDX JSON\nsbom_components=%s\nsbom_sha256=%s\n' "$component_count" "$sbom_sha"
+          } | tee artifacts/sbom-summary.txt
+
+      - name: Capture container logs and clean up
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          if [[ -n "${CONTAINER_NAME:-}" ]] && docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+            docker logs "$CONTAINER_NAME" > artifacts/container.log 2>&1 || true
+            docker inspect "$CONTAINER_NAME" > artifacts/container-inspect.json || true
+            docker rm --force "$CONTAINER_NAME" >/dev/null || true
+          fi
+
+      - name: Save verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
