@@ -1,8 +1,8 @@
 {
   "scope": "Collected source references and verbatim upstream legal text, not a final distribution SBOM",
   "lockfiles": {
-    "backend/requirements-locked.txt": "a83b285d464fd7ed9709a8d7674be2654d4e9e12377d5db3bb78ffe53bc8573c",
-    "package-lock.json": "42f4d8ce99d0e8b421cd0f2db7222fce7f7e7c5a3a099e756d98fe87a43c6aa8",
+    "backend/requirements-locked.txt": "fc6c4281283f3de2b428b939302d5b7b5d4cbb044ee202ce555ed319156d6bbb",
+    "package-lock.json": "3d87eec83f92843395569df6c6f50dcad97b0c71070503f5d7b2edfa2971d270",
     "mobile/pubspec.lock": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b"
   },
   "files": [

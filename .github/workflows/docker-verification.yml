@@ -54,6 +54,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p artifacts
+          printf 'run_id=%s\ncommit=%s\nevent=%s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA" "$GITHUB_EVENT_NAME" > artifacts/run.txt
+
       - name: Check license materials
         run: python tools/test-license-materials.py
 

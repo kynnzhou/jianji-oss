@@ -13,8 +13,11 @@ LOCKFILES = (
 )
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def digest(path, normalize_newlines=False):
+    data = path.read_bytes()
+    if normalize_newlines:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def check(root):
@@ -36,7 +39,8 @@ def check(root):
         assert path.stat().st_size == entry["bytes"], f"Legal material size differs: {entry['path']}"
     assert set(index["lockfiles"]) == set(LOCKFILES), "Missing dependency lock fingerprints"
     for name in LOCKFILES:
-        assert digest(root / name) == index["lockfiles"][name], f"Dependency lock changed: {name}"
+        # Dependency meaning is unchanged by a CRLF/LF checkout conversion.
+        assert digest(root / name, normalize_newlines=True) == index["lockfiles"][name], f"Dependency lock changed: {name}"
 
     python = json.loads((root / "licenses/python/PYTHON-SOURCES.json").read_text(encoding="utf-8"))
     locked = (root / LOCKFILES[0]).read_text(encoding="utf-8")
