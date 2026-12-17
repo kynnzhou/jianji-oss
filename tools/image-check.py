@@ -12,6 +12,7 @@
 用法：
   python tools/image-check.py --version 1.0.41 --image ghcr.io/kynnzhou/jianji
   python tools/image-check.py --version 1.0.41 --image ghcr.io/kynnzhou/jianji --via-docker
+  python tools/image-check.py --version 1.0.41 --version-manifest version.json --latest-manifest latest.json
 退出码：0 全部通过；1 有问题（逐条列出）。最后一行是 IMAGE_CHECK_OK 或 IMAGE_CHECK_FAILED。
 自检：python tools/test-image-check.py（运行时带 -X utf8，中文输出才不乱码）
 """
@@ -19,6 +20,7 @@ import argparse
 import hashlib
 import http.client
 import json
+import pathlib
 import re
 import subprocess
 import sys
@@ -205,17 +207,47 @@ def report(image, version, fetch):
     return False
 
 
+def check_manifest_files(version, version_path, latest_path):
+    """核对本地临时 Registry 导出的两个 manifest 原文，不联网、不用凭据。"""
+    version_raw = version_path.read_bytes()
+    latest_raw = latest_path.read_bytes()
+    problems = manifest_problems(version_raw, latest_raw, version)
+    if problems:
+        for problem in problems:
+            print("[FAIL] " + problem)
+        print("IMAGE_CHECK_FAILED")
+        return 1
+    print("[PASS] 本地清单：%s 下 %s 都在；latest 与版本标签一致" % (
+        version, "、".join(platforms_in(version_raw))))
+    print("version_manifest_sha256=" + fingerprint(version_raw))
+    print("latest_manifest_sha256=" + fingerprint(latest_raw))
+    print("IMAGE_CHECK_OK")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="镜像自检：两种架构都在、latest 与版本标签是同一份、没有构建证明清单项")
     parser.add_argument("--version", required=True, help="版本号，也是镜像标签")
-    parser.add_argument("--image", action="append", required=True,
-                        help="镜像名，可重复；Docker Hub 的写成 docker.io/用户名/jianji")
+    parser.add_argument("--image", action="append", help="镜像名，可重复；Docker Hub 的写成 docker.io/用户名/jianji")
+    parser.add_argument("--version-manifest", type=pathlib.Path,
+                        help="本地版本标签 manifest JSON 文件（与 --latest-manifest 一起使用）")
+    parser.add_argument("--latest-manifest", type=pathlib.Path,
+                        help="本地 latest 标签 manifest JSON 文件（与 --version-manifest 一起使用）")
     parser.add_argument("--via-docker", action="store_true",
                         help="用本机的 docker 取清单（已登录的构建机用）；不带则是匿名问镜像仓库")
     parser.add_argument("--direct", action="store_true", help="匿名取清单时不用系统代理，直连")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"\d+\.\d+\.\d+", args.version):
         parser.error("版本号格式应为 X.Y.Z，实际：" + args.version)
+    local_files = (args.version_manifest, args.latest_manifest)
+    if any(local_files) and not all(local_files):
+        parser.error("--version-manifest 与 --latest-manifest 必须同时提供")
+    if all(local_files):
+        if args.image or args.via_docker or args.direct:
+            parser.error("本地 manifest 模式不能和 --image/--via-docker/--direct 混用")
+        return check_manifest_files(args.version, *local_files)
+    if not args.image:
+        parser.error("必须提供 --image，或同时提供两个本地 manifest 文件")
     no_proxy = [urllib.request.ProxyHandler({})] if args.direct else []
     routed, direct = urllib.request.build_opener(*no_proxy), urllib.request.build_opener(urllib.request.ProxyHandler({}))
     if args.via_docker:

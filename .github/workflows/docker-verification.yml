@@ -12,6 +12,8 @@ on:
       - frontend/**
       - licenses/**
       - tools/docker-smoke.py
+      - tools/image-check.py
+      - tools/test-image-check.py
       - tools/test-license-materials.py
       - tests/release/image.test.ps1
       - .github/workflows/docker-verification.yml
@@ -28,6 +30,8 @@ on:
       - frontend/**
       - licenses/**
       - tools/docker-smoke.py
+      - tools/image-check.py
+      - tools/test-image-check.py
       - tools/test-license-materials.py
       - tests/release/image.test.ps1
       - .github/workflows/docker-verification.yml
@@ -53,6 +57,40 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Set up QEMU for ARM64
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+        with:
+          platforms: arm64
+
+      - name: Start temporary local Registry
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          registry="jianji-registry-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker run --detach --name "$registry" --publish 127.0.0.1::5000 registry:2
+          port="$(docker port "$registry" 5000/tcp | sed 's/.*://')"
+          printf 'LOCAL_REGISTRY_CONTAINER=%s\nLOCAL_REGISTRY=127.0.0.1:%s\n' "$registry" "$port" >> "$GITHUB_ENV"
+
+      - name: Prepare BuildKit local Registry configuration
+        shell: bash
+        run: |
+          if [[ -n "${LOCAL_REGISTRY:-}" ]]; then
+            cat > "$RUNNER_TEMP/buildkitd.toml" <<EOF
+          [registry."$LOCAL_REGISTRY"]
+            http = true
+            insecure = true
+          EOF
+          else
+            : > "$RUNNER_TEMP/buildkitd.toml"
+          fi
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        with:
+          driver-opts: network=host
+          buildkitd-config: ${{ runner.temp }}/buildkitd.toml
 
       - name: Prepare evidence directory
         run: |
@@ -127,6 +165,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/syft-bin"
           tar -xzf "$syft_archive" -C "$RUNNER_TEMP/syft-bin" syft
           syft_bin="$RUNNER_TEMP/syft-bin/syft"
+          printf 'SYFT_BIN=%s\n' "$syft_bin" >> "$GITHUB_ENV"
           "$syft_bin" version | tee artifacts/syft-version.txt
           "$syft_bin" "docker:$IMAGE" -o cyclonedx-json=artifacts/docker-image.cdx.json
           image_id="$(docker image inspect "$IMAGE" --format '{{.Id}}')"
@@ -137,6 +176,99 @@ jobs:
             printf 'sbom_format=CycloneDX JSON\nsbom_components=%s\nsbom_sha256=%s\n' "$component_count" "$sbom_sha"
           } | tee artifacts/sbom-summary.txt
 
+      - name: Build and validate local multi-platform manifest
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${LOCAL_REGISTRY}/jianji"
+          docker tag "$IMAGE" "$base:amd64-${GITHUB_SHA}"
+          docker push "$base:amd64-${GITHUB_SHA}"
+          docker buildx build \
+            --platform linux/arm64 \
+            --push \
+            --tag "$base:arm64-${GITHUB_SHA}" \
+            --build-arg BASE_IMAGE=python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337 \
+            --build-arg PIP_INDEX=https://pypi.org/simple \
+            --build-arg VERSION="$VERSION" \
+            --build-arg REVISION="$GITHUB_SHA" \
+            --build-arg BUILD_DATE="$BUILD_DATE" \
+            --provenance=false \
+            .
+          docker buildx imagetools create \
+            --tag "$base:$VERSION" \
+            "$base:amd64-${GITHUB_SHA}" "$base:arm64-${GITHUB_SHA}"
+          docker buildx imagetools create \
+            --tag "$base:latest" \
+            "$base:amd64-${GITHUB_SHA}" "$base:arm64-${GITHUB_SHA}"
+          for tag in "$VERSION" latest; do
+            docker buildx imagetools inspect "$base:$tag" --raw > "artifacts/manifest-$tag.json"
+            docker buildx imagetools inspect "$base:$tag" > "artifacts/manifest-$tag.txt"
+          done
+          python tools/image-check.py \
+            --version "$VERSION" \
+            --version-manifest "artifacts/manifest-$VERSION.json" \
+            --latest-manifest artifacts/manifest-latest.json | tee artifacts/manifest-check.txt
+          {
+            printf 'local_registry=%s\n' "$LOCAL_REGISTRY"
+            printf 'external_push=no\nplatforms=linux/amd64,linux/arm64\n'
+            printf 'version_manifest_sha256=%s\n' "$(sha256sum "artifacts/manifest-$VERSION.json" | cut -d ' ' -f 1)"
+            printf 'latest_manifest_sha256=%s\n' "$(sha256sum artifacts/manifest-latest.json | cut -d ' ' -f 1)"
+          } | tee artifacts/manifest-summary.txt
+
+      - name: Smoke test both platforms through the local manifest
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          smoke_manifest() {
+            local platform="$1"
+            local arch="$2"
+            local wait="$3"
+            local container="jianji-manifest-${arch}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            local cid port rc
+            cid="$(docker run --detach --rm \
+              --platform "$platform" \
+              --name "$container" \
+              --user 10001:10001 \
+              --read-only \
+              --cap-drop=ALL \
+              --security-opt=no-new-privileges \
+              --pids-limit=128 \
+              --memory=512m \
+              --publish 127.0.0.1::8008 \
+              --tmpfs /var/lib/jianji:rw,noexec,nosuid,size=256m,uid=10001,gid=10001 \
+              --tmpfs /etc/jianji:rw,noexec,nosuid,size=16m,uid=10001,gid=10001 \
+              --tmpfs /tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001 \
+              "$LOCAL_REGISTRY/jianji:$VERSION")"
+            port="$(docker port "$container" 8008/tcp | sed 's/.*://')"
+            set +e
+            python tools/docker-smoke.py "http://127.0.0.1:$port" --version "$VERSION" --wait "$wait" | tee "artifacts/manifest-smoke-$arch.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            docker logs "$container" >> "artifacts/manifest-smoke-$arch.log" 2>&1 || true
+            docker rm --force "$container" >/dev/null || true
+            return "$rc"
+          }
+          smoke_manifest linux/amd64 amd64 120
+          smoke_manifest linux/arm64 arm64 420
+
+      - name: Generate SBOMs for both local architecture images
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="${LOCAL_REGISTRY}/jianji"
+          for arch in amd64 arm64; do
+            platform="linux/$arch"
+            ref="$base:$arch-${GITHUB_SHA}"
+            docker pull --platform "$platform" "$ref" >/dev/null
+            "$SYFT_BIN" "docker:$ref" -o "cyclonedx-json=artifacts/docker-image-$arch.cdx.json"
+            sha="$(sha256sum "artifacts/docker-image-$arch.cdx.json" | cut -d ' ' -f 1)"
+            count="$(jq '.components | length' "artifacts/docker-image-$arch.cdx.json")"
+            printf '%s image=%s sbom_components=%s sbom_sha256=%s\n' "$platform" "$ref" "$count" "$sha" | tee -a artifacts/multiarch-sbom-summary.txt
+          done
+
       - name: Capture container logs and clean up
         if: always()
         shell: bash
@@ -146,6 +278,10 @@ jobs:
             docker logs "$CONTAINER_NAME" > artifacts/container.log 2>&1 || true
             docker inspect "$CONTAINER_NAME" > artifacts/container-inspect.json || true
             docker rm --force "$CONTAINER_NAME" >/dev/null || true
+          fi
+          if [[ -n "${LOCAL_REGISTRY_CONTAINER:-}" ]] && docker container inspect "$LOCAL_REGISTRY_CONTAINER" >/dev/null 2>&1; then
+            docker logs "$LOCAL_REGISTRY_CONTAINER" > artifacts/registry.log 2>&1 || true
+            docker rm --force "$LOCAL_REGISTRY_CONTAINER" >/dev/null || true
           fi
 
       - name: Save verification evidence
