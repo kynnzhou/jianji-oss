@@ -4,10 +4,9 @@
 
 ## Windows
 
-- 从候选提交 `2f12f1e40fe05f000a16bf2f5d53d04cb84cbe14` 的完整源码快照构建 PyInstaller onedir，PyInstaller 版本 6.22.3。
-- Inno Setup 6.7.3 生成未签名安装包。
-- 本机回环 `/api/health` smoke 通过，返回版本 `1.0.42`。
-- 使用 Syft 1.58.0 对最终 onedir 目录生成 CycloneDX JSON；SBOM SHA-256：`3dfaeea1c9486bdaec19fd78d9096a03e9654a4022567a5822466227b2ae657d`。
+- 从公开候选当前提交 `b75feece462ffde9ef436385eda2380eac26ab18` 的完整源码归档 clean build PyInstaller onedir，PyInstaller 版本 6.22.3；Inno Setup 6.7.3 生成未签名安装包。安装包 `JianJi-Setup-1.0.42.exe`（37,007,960 bytes）SHA-256：`131688809548c553e4ca8fac8468d9beda2c75a9a1798c00153311f96ca88377`；主程序 `jianji.exe`（9,855,723 bytes）SHA-256：`a0a962ab20a63f6b48fe4e6c53441366453a2a2495edda021c16d2a8ba015b58`。
+- 最新 onedir 使用临时数据目录、loopback 随机端口完成 `/api/health` smoke，返回 `{"ok":true,"hasUsers":false,"v":1,"appVersion":"1.0.42","schemaVersion":3}`；子进程随后停止。Inno Setup 安装包未实际安装，避免触发计划任务/防火墙变更。
+- 使用 Syft 1.58.0 对该 onedir 生成 CycloneDX 1.7 JSON，137 个组件，source version `1.0.42+b75feece`；SBOM SHA-256：`0ff94ba6a47e2db33b7516dcb2cf127b0fc71654c8c042cae3c138ac093c3ebb`。629 项文件级清单（627 个 onedir 文件、安装包、SBOM）SHA-256：`fc19f6df4c1793c1dbdddab76c73e7d5eec2a68d7415e64690924bca0a5d8b27`。
 - 本地构建未使用 Authenticode 证书；安装包不能作为正式发布签名产物。
 
 ## Android
