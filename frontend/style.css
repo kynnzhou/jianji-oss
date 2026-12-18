@@ -2433,3 +2433,56 @@ body { padding-top: env(safe-area-inset-top); }
 .jj-ro .cm-line.jj-hd1 { font-size: 1.35em; margin-top: .3em; }
 .jj-ro .cm-line.jj-hd2 { font-size: 1.18em; }
 .jj-ro .cm-line.jj-hd3 { font-size: 1.06em; }
+
+/* —— Round63：语义索引治理、升级安全提示、令牌有效期、笔记本级不参与 AI、AI 连通测试 —— */
+.emb-gov { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.emb-prog { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: var(--text-2); }
+.emb-prog-head { display: flex; justify-content: space-between; gap: 8px; }
+.emb-bar { height: 6px; background: var(--bg-sub); border-radius: 999px; overflow: hidden; }
+.emb-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .2s ease; }
+.emb-err {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: var(--r-sm); font-size: var(--fs-meta);
+  background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+}
+.emb-note { font-size: var(--fs-meta); color: var(--text-3); line-height: 1.55; }
+.upd-safety {
+  margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm);
+  background: var(--bg-sub); border: 1px solid var(--line); font-size: var(--fs-meta); color: var(--text-2);
+}
+.upd-safety-t { font-weight: var(--fw-bold); color: var(--text-1); margin-bottom: 4px; }
+.upd-safety-ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; line-height: 1.55; }
+.tok-exp {
+  display: inline-block; font-size: 11px; line-height: 1.4; padding: 1px 6px; margin-left: 4px;
+  border-radius: 999px; background: var(--bg-sub); color: var(--text-2); font-weight: 500;
+}
+.tok-exp.soon { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); }
+.tok-exp.expired { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.nb-noai-mark {
+  display: inline-flex; align-items: center; gap: 2px; font-size: 11px; line-height: 1.4;
+  padding: 1px 6px; border-radius: 999px; flex-shrink: 0;
+  background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn);
+}
+.nb-noai-mark .ic { width: 11px; height: 11px; }
+.ai-test-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ai-test-msg { font-size: var(--fs-meta); color: var(--text-2); }
+.ai-test-msg.ok { color: var(--ok); }
+.ai-test-msg.err { color: var(--danger); }
+.tok-nb {
+  display: inline-block; font-size: 11px; line-height: 1.4; padding: 1px 6px; margin-left: 4px;
+  border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+.tok-nb.missing { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.mcp-log-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.mcp-log-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-1); margin-bottom: 8px; }
+.mcp-log-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+.mcp-log-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-sub); }
+.mcp-log-main { min-width: 0; flex: 1; }
+.mcp-log-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-1); }
+.mcp-log-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.mcp-log-act { font-size: 11px; line-height: 1.4; padding: 1px 6px; border-radius: 999px; background: var(--bg-panel); border: 1px solid var(--line); color: var(--text-2); flex-shrink: 0; }
+.mcp-log-act.add { background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: transparent; color: var(--ok); }
+.mcp-log-act.del { background: color-mix(in srgb, var(--danger) 12%, transparent); border-color: transparent; color: var(--danger); }
+.mcp-log-meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+.mcp-log-undone { font-size: 11.5px; color: var(--text-3); white-space: nowrap; }

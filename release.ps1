@@ -72,7 +72,7 @@ try {
         }
         Push-Location $backendDir
         try {
-            # 自动发现全部后端用例；新增测试文件也会自动进入门禁。
+            # 与 release.yml 同步发现全部后端用例，新增测试文件也自动入闸。
             & $pythonExe -X utf8 -m unittest discover -s tests -t .
             if ($LASTEXITCODE -ne 0) { throw '后端全量测试失败。' }
         } finally {
@@ -234,12 +234,12 @@ try {
             $btVer = Get-ChildItem -LiteralPath $buildTools -Directory | Sort-Object Name -Descending | Select-Object -First 1
             $apksigner = Join-Path $btVer.FullName 'apksigner.bat'
             if (-not (Test-Path -LiteralPath $apksigner -PathType Leaf)) { throw "未找到 apksigner：$($btVer.FullName)" }
-            if ($env:JAVA_HOME) {
-                if (-not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe') -PathType Leaf)) {
-                    throw 'JAVA_HOME 未指向有效 JDK。请修正 JAVA_HOME 后重试。'
-                }
-            } elseif (-not (Get-Command java -ErrorAction SilentlyContinue)) {
-                throw '未找到 Java。请安装 JDK，并配置 JAVA_HOME 或将 java 加入 PATH。'
+            # apksigner.bat 依赖 JAVA_HOME/java：发版机未配时从 Flutter doctor 惯例 JDK 位推导
+            if (-not $env:JAVA_HOME) {
+                $jdk = Get-ChildItem 'D:\dev\jdk*', 'C:\Program Files\Java\jdk*', 'C:\Program Files\Android\Android Studio\jbr' -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { Test-Path (Join-Path $_.FullName 'bin\java.exe') } |
+                    Sort-Object Name -Descending | Select-Object -First 1
+                if ($jdk) { $env:JAVA_HOME = $jdk.FullName; Write-Host "  [安卓] JAVA_HOME 推导为 $($jdk.FullName)" }
             }
             $certs = & $apksigner verify --print-certs $androidApk 2>&1 | Out-String
             if ($LASTEXITCODE -ne 0 -or $certs -notmatch "CN\s*=\s*Jianji") {
@@ -300,7 +300,7 @@ try {
     $buildDir = Join-Path $backendDir 'build'
     New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
     $versionInfo = Join-Path $buildDir 'jianji-version-info.txt'
-    # 版本信息生成使用共享脚本，避免本地构建逻辑重复。
+    # 版本信息生成已抽为 tools\gen-version-info.ps1（R7 更新系统：与 GitHub Actions workflow 共用单一数据源）
     & (Join-Path $projectRoot 'tools\gen-version-info.ps1') -Version $version -OutFile $versionInfo
     if ($LASTEXITCODE -ne 0) { throw '版本信息文件生成失败。' }
 

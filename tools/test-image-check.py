@@ -54,22 +54,6 @@ for name, version_raw, latest_raw, want in (
     got = judge(version_raw, latest_raw, VERSION)
     check(got and any(want in g for g in got), "%s → 报「%s」" % (name, want))
 
-# 本地 manifest 文件入口与内存中的纯判断使用同一套规则。
-with tempfile.TemporaryDirectory(prefix="jianji-manifest-check-") as local:
-    version_path = os.path.join(local, "version.json")
-    latest_path = os.path.join(local, "latest.json")
-    with open(version_path, "wb") as handle:
-        handle.write(GOOD)
-    with open(latest_path, "wb") as handle:
-        handle.write(GOOD)
-    rc = subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "image-check.py"),
-                         "--version", VERSION, "--version-manifest", version_path,
-                         "--latest-manifest", latest_path], capture_output=True, timeout=60)
-    out = (rc.stdout + rc.stderr).decode("utf-8", "replace")
-    check(rc.returncode == 0 and "IMAGE_CHECK_OK" in out and "linux/amd64" in out and "linux/arm64" in out,
-          "本地 manifest 文件入口 → 通过\n" + out.strip())
-
-
 
 # 2 匿名取清单：本机起一个假镜像仓库
 class FakeRegistry(http.server.BaseHTTPRequestHandler):

@@ -165,31 +165,56 @@ document.addEventListener('focusout', (e) => {
 });
 
 let syncTriggerId = '';
+function calculateSyncPanelPosition(anchor, panelSize, viewport, alignRight = false, clampBelow = false) {
+  const desiredLeft = alignRight ? anchor.right - panelSize.width : anchor.left;
+  const maxLeft = Math.max(8, viewport.width - panelSize.width - 8);
+  const left = Math.max(8, Math.min(desiredLeft, maxLeft));
+  const maxTop = Math.max(8, viewport.height - panelSize.height - 8);
+  let top;
+  if (clampBelow) top = Math.max(8, Math.min(anchor.bottom + 6, maxTop));
+  else {
+    const below = anchor.bottom + 8;
+    top = below + panelSize.height <= viewport.height - 8 ? below : Math.max(8, anchor.top - panelSize.height - 8);
+  }
+  return { left, top };
+}
+
+function positionSyncPanel(trigger, alignRight = false, clampBelow = false) {
+  const panel = $('#syncPanel');
+  const position = calculateSyncPanelPosition(trigger.getBoundingClientRect(),
+    { width: panel.offsetWidth, height: panel.offsetHeight },
+    { width: window.innerWidth, height: window.innerHeight }, alignRight, clampBelow);
+  panel.style.bottom = 'auto';
+  panel.style.left = position.left + 'px';
+  panel.style.top = position.top + 'px';
+}
+
 function closeSyncPanel(restore = true) {
   $('#syncPanel').hidden = true;
   $('#connState').setAttribute('aria-expanded', 'false');
   $('#saveBadge')?.setAttribute('aria-expanded', 'false');
-  if (restore && syncTriggerId) document.getElementById(syncTriggerId)?.focus({ preventScroll: true });
+  $('#qcSyncDetails')?.setAttribute('aria-expanded', 'false');
+  const trigger = syncTriggerId && document.getElementById(syncTriggerId);
+  trigger?.setAttribute('aria-expanded', 'false');
+  if (restore) trigger?.focus({ preventScroll: true });
   syncTriggerId = '';
 }
 
 function toggleSyncPanel(trigger) {
   const panel = $('#syncPanel');
   if (!panel.hidden && syncTriggerId === trigger.id) { closeSyncPanel(); return; }
+  if (syncTriggerId && syncTriggerId !== trigger.id) document.getElementById(syncTriggerId)?.setAttribute('aria-expanded', 'false');
   syncTriggerId = trigger.id;
   panel.hidden = false;
   $('#connState').setAttribute('aria-expanded', 'true');
   $('#saveBadge')?.setAttribute('aria-expanded', 'true');
+  trigger.setAttribute('aria-expanded', 'true');
   connUpdate();
   panel.style.removeProperty('left');
   panel.style.removeProperty('top');
   panel.style.removeProperty('bottom');
-  if (trigger.id === 'saveBadge') {
-    const rect = trigger.getBoundingClientRect();
-    panel.style.bottom = 'auto';
-    panel.style.left = Math.max(8, Math.min(rect.right, window.innerWidth - 8) - panel.offsetWidth) + 'px';
-    panel.style.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - panel.offsetHeight - 8)) + 'px';
-  }
+  if (trigger.id === 'saveBadge') positionSyncPanel(trigger, true, true);
+  else if (trigger.id === 'qcSyncDetails') positionSyncPanel(trigger);
   $('#btnSyncClose').focus({ preventScroll: true });
 }
 
@@ -207,7 +232,7 @@ function initStatusBindings() {
   });
   $('#btnSyncClose').addEventListener('click', () => closeSyncPanel());
   document.addEventListener('pointerdown', e => {
-    if (!syncPanel.hidden && !e.target.closest('#syncPanel, #connState, #saveBadge')) closeSyncPanel(false);
+    if (!syncPanel.hidden && !e.target.closest('#syncPanel, #connState, #saveBadge, #qcSyncDetails')) closeSyncPanel(false);
   });
   window.addEventListener('resize', () => { if (!syncPanel.hidden) closeSyncPanel(); });
   $('#btnSyncRetry').addEventListener('click', () => {

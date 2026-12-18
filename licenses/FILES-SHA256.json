@@ -1,7 +1,7 @@
 {
   "scope": "Collected source references and verbatim upstream legal text, not a final distribution SBOM",
   "lockfiles": {
-    "backend/requirements-locked.txt": "fc6c4281283f3de2b428b939302d5b7b5d4cbb044ee202ce555ed319156d6bbb",
+    "backend/requirements-locked.txt": "1ccd8925d338e4bf061b33aef7a85512fa50136012cd7f6530f9a080dd6ea588",
     "package-lock.json": "3d87eec83f92843395569df6c6f50dcad97b0c71070503f5d7b2edfa2971d270",
     "mobile/pubspec.lock": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b"
   },
@@ -887,441 +887,6 @@
       "bytes": 197577
     },
     {
-      "path": "licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json",
-      "sha256": "ca146e44397fed18529879a27942b9164a8ff80f456c800266f368c437f9d35a",
-      "bytes": 28675
-    },
-    {
-      "path": "licenses/mupdf/upstream/COPYING",
-      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
-      "bytes": 34520
-    },
-    {
-      "path": "licenses/mupdf/upstream/docs/license.txt",
-      "sha256": "1412b5e5fb96eaff8676441921586b1fe3951358815ae1780568779cd5714740",
-      "bytes": 1254
-    },
-    {
-      "path": "licenses/mupdf/upstream/docs/other/third-party.rst",
-      "sha256": "24f49a2ee7e4e3cb2b9d0b8c7d0c303d808ed93cf2bf50cb0cb105620b61429f",
-      "bytes": 2976
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/fonts/droid/NOTICE",
-      "sha256": "38751245389e1e23f73e6f5384b5cbe7fa972cc4410c5adc9c04b082a0b9561a",
-      "bytes": 10695
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/fonts/han/LICENSE.txt",
-      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
-      "bytes": 4301
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/fonts/noto/COPYING",
-      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
-      "bytes": 4301
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-af.info",
-      "sha256": "1957654979e56e9b77add085430b443bd3217cfa30943a1f293e05f9e88e2c3e",
-      "bytes": 2620
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-as.info",
-      "sha256": "feba53b46eff57eddf04d6cd0639bb59b56a5d6ae38b1e9b5d1c25a4063a8248",
-      "bytes": 2774
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-be.info",
-      "sha256": "58354164feabcef3efe156970712c0818a9c8ffee998c4562b6620fe80cd1612",
-      "bytes": 9239
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-bg.info",
-      "sha256": "06c651f77ec4ce0d507a225b46c3e52fa1a275f6f65f4e3360e37678ea45e4f5",
-      "bytes": 44327
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-bn.info",
-      "sha256": "75e30a3270421007219d277353b13a72c8f925a2b89f16ce5361d82f58ac8437",
-      "bytes": 2770
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ca.info",
-      "sha256": "4a2a2af321330525022c962bb16ab2e2c56512c37cc4f7e7e1467ce9be2822d9",
-      "bytes": 2619
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-cop.info",
-      "sha256": "87891f2e290276a3614b35eb0642071eb34baab4046f56d974bc5841c00423cc",
-      "bytes": 6494
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-da.info",
-      "sha256": "57c58ab01b16cfde961fd45b3e466ad373e8b58504648ff8ff417a82b5ec6480",
-      "bytes": 2287
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-de-1996.info",
-      "sha256": "aad8cc43d41f225e3770475c959f47594b54f780712931aa4f10090bce545d70",
-      "bytes": 2804
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-el-polyton.info",
-      "sha256": "eb429c009b4fbfa8568ef19ec05c9066c3264f814251105be88f6cc91c831e68",
-      "bytes": 3249
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-en-us.info",
-      "sha256": "3296b50a85819db4a81d0983a4197fa5139ef931365ea76a13529a7e762128d3",
-      "bytes": 2392
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-es.info",
-      "sha256": "844cb3e361c4b0d1bd61c31123eb8724753e28ddfe28523106ccd91ee02ad486",
-      "bytes": 2504
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-et.info",
-      "sha256": "644d6ea2cd5801b67a7d97e14dbd691915cd8e1f75486f9d79bf67b23050c7b0",
-      "bytes": 2501
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-fi.info",
-      "sha256": "49e8d96053c4abd893f815424cc88fb812bbb71900c08c1fa6dcaa5281a3ee02",
-      "bytes": 2335
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-fr.info",
-      "sha256": "d66c5b505f330f0f29c9a61c97d0cb5c5f3004d41a29a0435056854d28c18846",
-      "bytes": 7895
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-gu.info",
-      "sha256": "5f87d3a0775a263579c2fecf5d006eacc664f3b0f3824a5e2f8de9942e2c0124",
-      "bytes": 2727
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hi.info",
-      "sha256": "d3452642fb44c3e6a5f5b788acd5a4333b560bf1250daa92c1bf7d7190d76dd0",
-      "bytes": 2715
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hr.info",
-      "sha256": "ccbc3fcd98d5d21a524f94d9bc705f64fded49782b76e9277f61f996874bbac1",
-      "bytes": 3102
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hu.info",
-      "sha256": "103b6a4611f931c3523afee980c81c49c1b3f905dd7bc2ef2df08142f9add0fd",
-      "bytes": 1173
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-hy.info",
-      "sha256": "844484512560e53b6b646d901f832b5ec2597e61aada34760bb36b4054e915eb",
-      "bytes": 1373
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-is.info",
-      "sha256": "3771dad6b76cbc7f6fcc79ad751da3768ce566d74cf9fc39cd428e3f50318c3b",
-      "bytes": 1060
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-it.info",
-      "sha256": "7a3508434c511ad06fbddbd9463ea81f64ef916c33c6cd672dbbcc99f6d1f800",
-      "bytes": 3250
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ka.info",
-      "sha256": "097ebc0b6637546f2ac47dc16c45c08454d93fc10b7a02399a27972d4223228c",
-      "bytes": 1097
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-kn.info",
-      "sha256": "c59f140fa0b885d6c6d9497948be4d26d801182f0cdc80d9a52c69ca64044a57",
-      "bytes": 2730
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-la.info",
-      "sha256": "801d8c49cb08d554d08e177f84579aec4211d25a3e4cc25902843ddcd1e4bedb",
-      "bytes": 7332
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-lt.info",
-      "sha256": "6e82ec7a36bbe58965f33146a3cb7c37167a525f793938d7aaa5b081ed60aa37",
-      "bytes": 3170
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-lv.info",
-      "sha256": "a5bfe75b2834d27db323d7a011497a168b89c54b90054d89cbb1232cd619172b",
-      "bytes": 1050
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ml.info",
-      "sha256": "6cec9aa039fbb55855dde2b3b8b47b11fa965903e78ca3af64b0edd941fbc1cb",
-      "bytes": 2728
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-mn-cyrl.info",
-      "sha256": "f2ad505f2669ba1716c236594b72c05538a9bcb30fb2265e129e8b0417c40779",
-      "bytes": 3125
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-mr.info",
-      "sha256": "a09832fff4a5ec0e5ecd0fd858152e1bf2ef441ea3751ff9488d2c2f9b2618e7",
-      "bytes": 2739
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-nb.info",
-      "sha256": "c5308d6b843ac9298ae7ff5f4c28d31ebb0ba8914184b9e18202b675147bbcf6",
-      "bytes": 1609
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-nl.info",
-      "sha256": "f382780d756f13efdba0e913397afb91fddbb28534852381f7b97f93928c3a5c",
-      "bytes": 3656
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-or.info",
-      "sha256": "600541fd8ef59a882f949367b3f08f2a10312daa16d5be17bf4084c27cf50e82",
-      "bytes": 2708
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pa.info",
-      "sha256": "ba71ca37cda98f8fc85737cfa7eb691aa122fb3ba6fd7e40543076f57fae83ee",
-      "bytes": 2740
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pi.info",
-      "sha256": "15da529646346f296bf51a76bc76b86a78457f6a48990270c723c56224699619",
-      "bytes": 1990
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pl.info",
-      "sha256": "3927b7c9364589d501f2eebbf4421be4f2d8cd4df13fcdc616b6b6000fad88dc",
-      "bytes": 3547
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-pt.info",
-      "sha256": "befb02719155c9339ec831c30f4ed68204585d34b5d985603456f9c38d336aee",
-      "bytes": 3276
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ro.info",
-      "sha256": "536a7ce30960fea3dfd7a4050ecb9564ca466e78acba75c2764a60d9d2d1372e",
-      "bytes": 1504
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ru.info",
-      "sha256": "392c96dd05aec7d935fc9db7e98c2e90eb0a78bc43c1087fcf651ccb18b8cac1",
-      "bytes": 1928
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sa.info",
-      "sha256": "a54cbc35c551d87169d5d6b3afa41806f3e3b8470dd9f0b0ccf11c16c3b8e6bf",
-      "bytes": 5005
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sl.info",
-      "sha256": "ab0a05c4fb61f3cf0a6c8829696e0c546ba4d07d0699312811af07db037f6db8",
-      "bytes": 3003
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sq.info",
-      "sha256": "2ff8550b54610755551add105cdf1eb2b92453fdda9e12f6ba7ce96db12edd4f",
-      "bytes": 2446
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-sv.info",
-      "sha256": "f0db446c81d348e691457239b0250b521ab230aa80abd7b54066783e93ac7fe9",
-      "bytes": 2294
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-ta.info",
-      "sha256": "dcf9da99c1927600297de580c6dbf9c9d707c83cd946509fea720e7ead916197",
-      "bytes": 2730
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-te.info",
-      "sha256": "32db1869dc90ea826d4b6a3c4ca1b1e5b5cc1bfa0967bbc74d64ac5611516e20",
-      "bytes": 2730
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-th.info",
-      "sha256": "dd2c5d1dc72327925ebaa901656cbb6badeaaee13f660e48096244fa81ce5eed",
-      "bytes": 32154
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-tk.info",
-      "sha256": "34d483f8d40572b8bda5f6b4ff1aee82710ab72fb78d7d5fa43cf6c2133cf205",
-      "bytes": 2553
-    },
-    {
-      "path": "licenses/mupdf/upstream/resources/hyphen/license/hyph-tr.info",
-      "sha256": "c9091880f8ba90990f66877a0f40b270ba9d10b91f9bb03d45ebfd2548b1daf7",
-      "bytes": 2942
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/brotli/LICENSE",
-      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
-      "bytes": 1084
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/cmark-gfm/COPYING",
-      "sha256": "c22e885f33b821bddb24cf007145e5540655b6c0f403e49e6c76a93c28e6d9a9",
-      "bytes": 7567
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/curl/COPYING",
-      "sha256": "8c8824f50e73a021f5dde1fccbf69685939247399a33a32abab1fa448c9ddabb",
-      "bytes": 1088
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/curl/docs/LICENSE-MIXING.txt",
-      "sha256": "6f4bfc06c8209f38bb7bd4a16820e94b5c05e9de4e8c14ec094f15dddfaed777",
-      "bytes": 4636
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/extract/COPYING",
-      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
-      "bytes": 34520
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/freeglut/COPYING",
-      "sha256": "b6593d5ec4c113a274abb85b10e8615895cb0ddb89f7912af5fe5aa8df38a275",
-      "bytes": 1439
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/freetype/docs/FTL.TXT",
-      "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f",
-      "bytes": 6743
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/freetype/docs/GPLv2.TXT",
-      "sha256": "c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18",
-      "bytes": 17994
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/freetype/LICENSE.TXT",
-      "sha256": "bd36c8b474855fa294c2ec5c184544478ef3720aad37d65a6296a4f264fd2d3b",
-      "bytes": 2149
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/gumbo-parser/COPYING",
-      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-      "bytes": 11357
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/harfbuzz/COPYING",
-      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
-      "bytes": 1971
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/harfbuzz/src/ms-use/COPYING",
-      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
-      "bytes": 1141
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/COPYING",
-      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
-      "bytes": 34520
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/LICENSE",
-      "sha256": "1bf5258afe453934484fd0cea97508b72301633a6a78b0ae8a9ee44ac78f26d9",
-      "bytes": 1170
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/jbig2dec/README",
-      "sha256": "f997901f0e40323d5be38e411b96047720793aad881241702936454fbd949acf",
-      "bytes": 1193
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/lcms2/LICENSE",
-      "sha256": "74fe8934cee0e63e8368d4a6b3a703b603e753a62b75b75273572e98a57ebf75",
-      "bytes": 1075
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/lcms2/plugins/threaded/COPYING.GPL3",
-      "sha256": "c53a65c2fd561c87eaabf1072ef5dcab8653042bc15308465f52413585eb6271",
-      "bytes": 35146
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/lcms2/utils/jpgicc/LICENSE_iccjpeg",
-      "sha256": "8baac37d14eed89b82ffcb041677dd701164eb5cc0f26e165fe47eb11afa0dca",
-      "bytes": 3234
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/libjpeg/README",
-      "sha256": "913af09f785683accdf660b85dcf27fdd567d4ad649daa95cb8771b040db79d1",
-      "bytes": 18711
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/mujs/COPYING",
-      "sha256": "0ca9b4fbfbcab8ac7d32475890d866efc02f4cffb6b6da5c0e9a0615cc3d82fe",
-      "bytes": 759
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/mujs/docs/license.html",
-      "sha256": "533d750392fdfa8a856732a479f9b267310b4fd31732b21695fa3663444dd344",
-      "bytes": 1400
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/openjpeg/LICENSE",
-      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
-      "bytes": 2112
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/tesseract/LICENSE",
-      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "bytes": 11358
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/backend_qt/COPYING",
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
-      "bytes": 35147
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/backend_tcl/licence.txt",
-      "sha256": "b1722b97c78ba93650e62ff02dac8bad2859eaf6d6965ce025510c8c0c508514",
-      "bytes": 728
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend/COPYING",
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
-      "bytes": 35147
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/COPYING",
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
-      "bytes": 35147
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/res/LICENSE_feathericons",
-      "sha256": "7b4fbc0fda4330e71c1c20706b69e69f2c5ea721fcf3791911188e268975b523",
-      "bytes": 1082
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/frontend_qt/res/LICENSE_lucide",
-      "sha256": "1e7290b35280a048667bbf0ebabac1c7fd52a75300e8b2946ac165715997f2bc",
-      "bytes": 880
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zint/LICENSE",
-      "sha256": "d69af7f2442fcde1c3372cbbb43907fa1f4b3a91ef3899be69dd3a726dc255a4",
-      "bytes": 909
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zlib/LICENSE",
-      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
-      "bytes": 1002
-    },
-    {
-      "path": "licenses/mupdf/upstream/thirdparty/zxing-cpp/LICENSE",
-      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-      "bytes": 11358
-    },
-    {
       "path": "licenses/python/annotated-doc/LICENSE",
       "sha256": "fff170779a6acbf65abdb405c087f1cee1786691e4a96a4034517e4a504a0cdf",
       "bytes": 1086
@@ -1477,11 +1042,6 @@
       "bytes": 1085
     },
     {
-      "path": "licenses/python/pymupdf/COPYING",
-      "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
-      "bytes": 34520
-    },
-    {
       "path": "licenses/python/pynacl/LICENSE",
       "sha256": "d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9",
       "bytes": 9694
@@ -1492,14 +1052,219 @@
       "bytes": 823
     },
     {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/abseil.txt",
+      "sha256": "3ab0ee0d54e7b043f8713da57dc7f716bb348b298ce17f7094b70cb5172c6f81",
+      "bytes": 33
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/agg23.txt",
+      "sha256": "c110d3ea2ad77467ce0dcff7d3337e6c8be8049a5103f4b9bd5fd911a77972e5",
+      "bytes": 725
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/all_except_musl/llvm-libc.txt",
+      "sha256": "e6e818a28a6f1889a0f9510929f832887d027ff8c28e9a6e835c591576859d80",
+      "bytes": 3795
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/android/catapult.txt",
+      "sha256": "f0df289ba9d03d857ad1c2f5918861376b1510b71588ffc60eff5c7a7bfedb09",
+      "bytes": 1483
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/android/cpu_features.txt",
+      "sha256": "7f980508916771e6bd20c2fbae4ac90bc22a5bec844414c4e0972d539c8a5e82",
+      "bytes": 1552
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/android/libunwind.txt",
+      "sha256": "8e0ce4a528f6d0a47e249128df35d432ef862995347f81788d721f813fbf66f4",
+      "bytes": 5361
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/cibw_musl/libgcc_and_libstdc++.txt",
+      "sha256": "b3eeac3d6760b1d49f0f9de1f1004015453d3c5e9671b9ca5b307f2d22cf8bc5",
+      "bytes": 35867
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/dragonbox-Apache2-LLVM.txt",
+      "sha256": "dc2acb202527597ebe9f292d695bd484018193a7dffa39e7648950649ff4fbe6",
+      "bytes": 916
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/dragonbox-Boost.txt",
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "bytes": 1338
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/fast_float.txt",
+      "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+      "bytes": 1079
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/freetype.txt",
+      "sha256": "f4b133e25df1f86ad3ffea453aa0e613f0474f34778dbbb3e437e7b2724937d8",
+      "bytes": 6741
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/harfbuzz.txt",
+      "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+      "bytes": 1971
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/highway.txt",
+      "sha256": "a4e3fb11044d78e2a9464e6dd9357834fe35a6ded21157f73a8c370207629630",
+      "bytes": 32
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/icu.txt",
+      "sha256": "17510cf7a58b4879b887ec05a45d72cf1b73544dd9ec7e72f20110ed104229ee",
+      "bytes": 25185
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/lcms.txt",
+      "sha256": "5132b7530ae5acab7058634da86470d3d38bb01d70c2b67ba10c96bc62ced1af",
+      "bytes": 1354
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/libjpeg_turbo.ijg",
+      "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+      "bytes": 12799
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/libjpeg_turbo.md",
+      "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+      "bytes": 5620
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/libopenjpeg.txt",
+      "sha256": "c5ab0890a737c2dfa7ba675036554f6d17741d98629b0c2a145354d00617e6b2",
+      "bytes": 1794
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/libpng.txt",
+      "sha256": "bf5e22b9dce8464064ae17a48ea1133c3369ac9e1d80ef9e320e5219aa14ea9b",
+      "bytes": 5345
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/libtiff.txt",
+      "sha256": "92b72ba97e6c2749c2a94bc0ef646b47080217f1e772a482b33cf5a5f98a6506",
+      "bytes": 1139
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/pbin_and_sbuild/brotli.txt",
+      "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+      "bytes": 1084
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/pbin_and_sbuild/libyuv.txt",
+      "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f",
+      "bytes": 1506
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/pbin_musl/musl.txt",
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+      "bytes": 6196
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/pdfium-binaries.txt",
+      "sha256": "18f922f766364a25a6327e7b1b8287d7c36cf8bbea80767d014fb453e2fe4a50",
+      "bytes": 1177
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/pdfium.txt",
+      "sha256": "6aed20af4e54f0213331890ca677eb4a2dcd199ad1f8c8bd35e878e0c91a0233",
+      "bytes": 1568
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/SHARED/Apache-2.0.txt",
+      "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+      "bytes": 11360
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/simdutf.txt",
+      "sha256": "fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f",
+      "bytes": 1059
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/bigint.txt",
+      "sha256": "32759d1397d8f7b9e15ece146e4038b22b90e93b4935b5a840bcef4d2ba5ea55",
+      "bytes": 3367
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/fdlibm.txt",
+      "sha256": "e7115e18444dae09d17f361ddc365fb1d342640fe500796209c63f7c80dfae10",
+      "bytes": 250
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/fp16.txt",
+      "sha256": "c91377adafa2f498211a4fe017788e20c38892124673860f068f2919c289193d",
+      "bytes": 1158
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/inspector_protocol.txt",
+      "sha256": "450ebb9e9e50c2809d9ca581931fc8946d8d5aa0c8c35aae9ac471342fe4a88e",
+      "bytes": 1537
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/strongtalk.txt",
+      "sha256": "6a585a9f466654abc8fc0829d56b1bc987e3a073d31faa03bba37d33640a23cd",
+      "bytes": 1482
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/v8_xfa/v8.txt",
+      "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+      "bytes": 1527
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/zlib.txt",
+      "sha256": "02421fcfbfb1d656ef0b6ff4cd3c39f2946f08c3219fa42db482add7ce1f53ea",
+      "bytes": 1328
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/BSD-3-Clause.txt",
+      "sha256": "a6d11f0694c0137e9b02924b9d33a159f6c72f220fa4655bb2e1ea3654377d39",
+      "bytes": 1459
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/CC-BY-4.0.txt",
+      "sha256": "419896aea50c15d6e40c5b4baf4bd346f78223b9a354c7357ad00262afdc08ec",
+      "bytes": 14527
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/LGPL-3.0-or-later.txt",
+      "sha256": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1",
+      "bytes": 42098
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/LicenseRef-Ignore.txt",
+      "sha256": "e16f1596201850fd4a63680b27f603cb64e67176159be3d8ed78a4403fdb1700",
+      "bytes": 2
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/MIT.txt",
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5",
+      "bytes": 1078
+    },
+    {
+      "path": "licenses/python/pypdfium2/LICENSES/MPL-2.0.txt",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "bytes": 16727
+    },
+    {
       "path": "licenses/python/python-multipart/LICENSE.txt",
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "bytes": 11358
     },
     {
       "path": "licenses/python/PYTHON-SOURCES.json",
-      "sha256": "284bc37dbb3ff5a7f5de60618b16dc736fab1d9a528957ebcbca94f617b4bfcf",
-      "bytes": 116490
+      "sha256": "dea40dba954aa2c208e06516a49fd2c99665a6222a21a0048cc8a924fb7fb05a",
+      "bytes": 130967
     },
     {
       "path": "licenses/python/pywin32/licenses/adodbapi/license.txt",

@@ -1,25 +1,27 @@
-# PyMuPDF / MuPDF 对应源码入口
+# 依赖许可证与对应源码说明
 
-本文件记录简记 v1.0.42 锁定的 PyMuPDF/MuPDF 版本对应的上游源码归档，便于获取和核验源码。归档本身保留在上游下载地址；简记源码仓保存 URL、版本及 SHA-256，不把大型归档复制进应用运行包。
+简记后端自 2026-12-19（v1.0.44 之后）已将 PDF 解析依赖由 AGPL-3.0/商业双许可的 `pymupdf==1.28.2` 替换为宽松许可（Apache-2.0 / BSD-3-Clause）的 `pypdfium2==5.15.2`，后端运行时不再包含任何 AGPL 强传染依赖；历史版本 v1.0.42–v1.0.44 附带的 PyMuPDF/MuPDF 源码归档与校验记录保留在对应 Release 附件中。完整第三方许可清单见根目录 `THIRD-PARTY-NOTICES.md`。
 
-## 已核验归档
+## 独立核验
 
-| 项目 | 版本 | 上游源码归档 | SHA-256 | 内容范围 |
-|---|---:|---|---|---|
-| PyMuPDF | 1.28.2 | [pymupdf-1.28.2.tar.gz](https://files.pythonhosted.org/packages/source/p/pymupdf/pymupdf-1.28.2.tar.gz) | `5e0be7908a715aa20333caddd73f1d6f01e4cd0c26e869fa2dd0b7f344da2249` | Python 绑定源码、setup/build 脚本和 PyMuPDF 许可文本；不含 MuPDF C/C++ 引擎源码。 |
-| MuPDF | 1.28.2 | [mupdf-1.28.2-source.tar.gz](https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz) | `44075a84e329db55b9bef5f342a70fd26d69e48ad1d33cb89d9664581c641156` | MuPDF 引擎源码、发布版构建脚本、资源、许可与第三方组件材料。 |
+后端与前端/安卓全部依赖均锁定在仓库清单文件（`backend/requirements-service.txt`、`backend/requirements-locked.txt`、`package-lock.json`、`mobile/pubspec.lock`），其中 `pypdfium2` 使用 PyPI 官方预编译 wheel（Windows x64 / Linux x86_64 / Linux aarch64）且不修改上游源码。
 
-2026-12-17 已从上述地址下载两份归档并逐一计算 SHA-256，与来源记录一致。PyMuPDF 1.28.2 `setup.py` 将 MuPDF 归档作为独立输入，默认下载上述 MuPDF 1.28.2 源码包；PyMuPDF 归档本身没有 MuPDF 引擎源码。之前检查的官方 Windows/Linux wheel 构建记录指向 PyMuPDF Git commit `12786d12b2962a1d77fd13b103162eddf749644c`，其绑定源码与 PyPI sdist 对应。候选中另行保留的 87 个 MuPDF 许可证、NOTICE 和第三方材料均与 MuPDF 源包成员逐字节匹配。
+## SBOM 与构建证明校验
 
-MuPDF 发布源码中的 `thirdparty/README` 说明，发布归档为减小体积省略第三方子模块的测试和辅助文件；发布源码仍包含其构建所需的精简源码。需要完整上游子模块（含测试和辅助材料）时，应从 Artifex 官方 Git 仓库克隆并初始化对应子模块。MuPDF 的 `docs/other/third-party.rst` 列出必须库和可选库；MuPDF 原生库中出现过 Tesseract/Leptonica 相关字符串，因此实际发行构建须按构建参数和二进制 SBOM 确认启用组件，并提供相应版本的源码和许可文本。
-
-## 获取后核验
-
-下载后核对 SHA-256，再解压到各自新建的空目录。Windows 可用：
+仓库提供零外部依赖的校验脚本 `tools/gen-sbom.py`（纯 Python 标准库），用于生成确定性的 CycloneDX 1.5 JSON SBOM 与 `SHA256SUMS.txt`，并支持对照锁文件校验组件版本一致性：
 
 ```powershell
-Get-FileHash .\pymupdf-1.28.2.tar.gz -Algorithm SHA256
-Get-FileHash .\mupdf-1.28.2-source.tar.gz -Algorithm SHA256
+# 生成确定性 SBOM（按 backend/requirements-locked.txt 锁定版本）
+backend/.venv/Scripts/python.exe tools/gen-sbom.py --requirements backend/requirements-locked.txt --output sbom.cdx.json
+
+# 核对 SBOM 与依赖锁是否一致
+backend/.venv/Scripts/python.exe tools/gen-sbom.py --requirements backend/requirements-locked.txt --verify sbom.cdx.json
+
+# 为发布产物生成 SHA256SUMS.txt
+backend/.venv/Scripts/python.exe tools/gen-sbom.py --checksums dist/file1 dist/file2 > SHA256SUMS.txt
 ```
 
-对应哈希和归档内许可证材料索引也记录在 [`licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json`](../licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json)。该记录与本页提供可重复取得源码的上游地址；最终发出某个二进制前，仍要将构建工具、实际启用的 MuPDF/第三方原生组件、产物 SBOM、源码版本及适用的源码提供方式逐一对账。此说明是来源与构建核验记录，不构成法律意见或针对所有发行方式的合规结论。
+### 为何镜像工作流保持 `provenance: false` 且不使用 GitHub Artifact Attestations
+
+- `.github/workflows/image.yml` 明确设置 `provenance: false`（并经 `tests/release/image.test.ps1` 契约守卫）：部分老版本 NAS / Docker 引擎拉取含 OCI `unknown/unknown` attestation manifest 的多架构索引时会报错，因此必须保持关闭以保障 NAS 兼容性。
+- GitHub 原生 `actions/attest-build-provenance` 仅对公开仓库或付费企业版私有仓免费可用；开源公开发布前不引入会阻断私有仓构建的付费依赖，改由「Ed25519 签名清单 + `SHA256SUMS.txt` + `tools/gen-sbom.py`」提供可独立复核的供应链证明链。

@@ -39,6 +39,38 @@
     return String(text).lastIndexOf('\n', pos - 1) + 1;
   }
 
-  const api = { taskSpaceRep, listContPrefix, indentBlock, lineStartOf };
+  // Round63：围栏代码块内回车自动续缩进（纯函数，CM6 与 textarea 后备共用）。
+  // 返回 null = 不在围栏代码块内；返回 { indent } = 下一行应补的缩进空白。
+  function codeBlockEnter(text, pos) {
+    const s = String(text || '');
+    const curLs = lineStartOf(s, pos);
+    const before = s.slice(0, curLs);
+    const curLine = s.slice(curLs, pos);
+    let fenceChar = '';
+    let fenceLen = 0;
+    const lines = before.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^\s*(`{3,}|~{3,})/);
+      if (!m) continue;
+      const ch = m[1][0];
+      const len = m[1].length;
+      if (!fenceChar) {
+        fenceChar = ch;
+        fenceLen = len;
+      } else if (ch === fenceChar && len >= fenceLen && /^\s*[`~]{3,}\s*$/.test(lines[i])) {
+        fenceChar = '';
+        fenceLen = 0;
+      }
+    }
+    if (!fenceChar) return null;
+    // 光标停在闭合围栏行上时按普通换行处理
+    if (new RegExp('^\\s*' + fenceChar + '{' + fenceLen + ',}\\s*$').test(curLine)) return null;
+    const baseIndent = (curLine.match(/^\s*/) || [''])[0];
+    const trimmed = curLine.trimEnd();
+    const extra = (trimmed.endsWith('{') || trimmed.endsWith('[') || trimmed.endsWith('(') || trimmed.endsWith(':')) ? '  ' : '';
+    return { indent: baseIndent + extra };
+  }
+
+  const api = { taskSpaceRep, listContPrefix, indentBlock, lineStartOf, codeBlockEnter };
   g.__jjEditorPure = api;
 })(typeof window !== 'undefined' ? window : globalThis);

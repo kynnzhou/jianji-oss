@@ -16,6 +16,7 @@ function initSettingsBindings() {
         loadAiServerConfig(); // Round44-2：模型下拉由 renderModelSelects 统一填充
         loadAiPrefs();
       }
+      if (tab.dataset.ac === 'dev' && typeof loadMcpWriteLog === 'function') loadMcpWriteLog();
       if (tab.dataset.ac === 'about' && typeof updOnTabShown === 'function') updOnTabShown();
     }
   });
@@ -35,6 +36,14 @@ function initSettingsBindings() {
   // 直接绑会把事件对象当成令牌名）。「新建令牌」2026-10 起就是这样坏着的，Round54 修。
   bindBusyClick('#btnTokenAdd', () => createToken());
   bindBusyClick('#btnTokenAddRo', () => createToken(null, 'readonly'));
+  bindBusyClick('#btnMcpLogRefresh', () => { if (typeof loadMcpWriteLog === 'function') loadMcpWriteLog(); });
+  const mcpLogList = $('#mcpWriteLogList');
+  if (mcpLogList) {
+    mcpLogList.addEventListener('click', (e) => {
+      const btn = e.target.closest ? e.target.closest('button[data-undo-id]') : null;
+      if (btn && typeof undoMcpWrite === 'function') undoMcpWrite(btn.dataset.undoId, btn);
+    });
+  }
   bindBusyClick('#btnMcpToken', () => createToken('MCP'));
   bindBusyClick('#btnMcpTokenRo', () => createToken('MCP', 'readonly'));
   // Round54：技能包复制 / 下载 + MCP 区的静态说明文字（数据去向、技能包说明、装到哪）

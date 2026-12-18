@@ -199,6 +199,7 @@
           <div class="qc-result-actions">
             <button type="button" id="qcNext" hidden>下一条</button>
             <button type="button" id="qcRetry" hidden>重试</button>
+            <button type="button" id="qcSyncDetails" aria-haspopup="dialog" aria-expanded="false" aria-controls="syncPanel" hidden>查看同步详情</button>
             <button type="button" id="qcExport" hidden>导出原文</button>
             <button type="button" id="qcContinue">打开继续写</button>
           </div>
@@ -429,6 +430,10 @@
                 <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiPersonalKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
               </div>
               <div class="modal-info" id="aiPersonalMeta">个人 AI 服务状态读取中…</div>
+              <div class="ai-test-row" id="aiPersonalTestRow" hidden>
+                <button type="button" class="ghost-btn sm" id="btnAiTestPersonal"><svg class="ic"><use href="#i-flash"/></svg>测试连接 / 拉取模型</button>
+                <span class="ai-test-msg" id="aiTestPersonalStatus" aria-live="polite"></span>
+              </div>
             </section>
             <div id="aiAdminSection" hidden>
               <section class="settings-card">
@@ -441,6 +446,10 @@
                   <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiApiKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
                   <label class="settings-field"><span>每用户每日上限</span><input class="modal-input" type="number" id="aiDailyLimit" min="0" max="100000" placeholder="100（全局默认；管理台可按用户覆盖，0 = 不限）" autocomplete="off"></label>
                   <label class="settings-field"><span>最大输出</span><input class="modal-input" type="number" id="aiMaxTokens" min="256" max="8192" placeholder="8192（思考型模型建议调大）" autocomplete="off"></label>
+                </div>
+                <div class="ai-test-row">
+                  <button type="button" class="ghost-btn sm" id="btnAiTestGlobal"><svg class="ic"><use href="#i-flash"/></svg>测试连接 / 拉取模型</button>
+                  <span class="ai-test-msg" id="aiTestGlobalStatus" aria-live="polite"></span>
                 </div>
               </section>
               <section class="settings-card">
@@ -515,6 +524,13 @@
           <div id="newTokenBox" class="newtoken" hidden></div>
           <div class="modal-info" style="margin-top:8px">令牌即身份（<code>X-Access-Token</code> 请求头，MCP 远程接入用 <code>Authorization: Bearer</code>），开放 API 与 MCP 两个出口共用；库里只存哈希，明文仅创建时展示一次。
             「只读」令牌只能查询和读取，所有会修改笔记的请求都会被拒绝。</div>
+          <div class="mcp-log-wrap" id="mcpWriteLogWrap">
+            <div class="mcp-log-head">
+              <span>外部 / MCP 最近改动与一键还原</span>
+              <button class="ghost-btn sm" type="button" id="btnMcpLogRefresh">刷新</button>
+            </div>
+            <div class="mcp-log-list" id="mcpWriteLogList"><div class="backlink-empty">加载中…</div></div>
+          </div>
         </div>
         <div class="um-section">
           <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count" id="mcpToolCount">16 个</span></h4>
@@ -620,13 +636,16 @@
         <button class="import-source" data-source="notion"><b>Notion</b><small>导出 ZIP</small></button>
         <button class="import-source" data-source="obsidian"><b>Obsidian</b><small>Vault ZIP</small></button>
         <button class="import-source" data-source="evernote"><b>Evernote</b><small>ENEX</small></button>
+        <button class="import-source" data-source="flomo"><b>flomo</b><small>HTML / ZIP</small></button>
+        <button class="import-source" data-source="siyuan"><b>思源笔记</b><small>.sy.zip</small></button>
+        <button class="import-source" data-source="joplin"><b>Joplin</b><small>.jex / ZIP</small></button>
         <button class="import-source" data-source="jianji"><b>简记备份</b><small>完整 ZIP</small></button>
       </div>
       <div class="import-drop" id="importDrop" tabindex="0" role="button" aria-label="选择或拖入待导入文件">
         <svg class="ic"><use href="#i-cloud"/></svg><b>拖入文件或 ZIP 包</b>
         <span>支持批量选择；选择后只扫描，不会立即写入</span>
         <button class="ghost-btn primary" id="btnImportChoose" type="button">选择文件</button>
-        <input type="file" id="importFiles" hidden multiple accept=".zip,.md,.markdown,.txt,.docx,.html,.htm,.pdf,.csv,.enex">
+        <input type="file" id="importFiles" hidden multiple accept=".zip,.jex,.md,.markdown,.txt,.docx,.html,.htm,.pdf,.csv,.enex">
       </div>
       <div class="import-fileline" id="importFileLine">尚未选择文件</div>
       <div class="import-progress" id="importProgress" hidden><span></span><b id="importProgressText">正在扫描…</b></div>
@@ -867,11 +886,14 @@
   <script src="users.js"></script>
   <script src="mcp-remote.js"></script>
   <script src="mcp-safety.js"></script>
+  <script src="mcp-write-log.js"></script>
   <script src="clip-bridge.js"></script>
   <script src="import.js"></script>
+  <script src="ai-embeddings.js"></script>
   <script src="chat.js"></script>
   <script src="ai-models.js"></script>
   <script src="ai-personal.js"></script>
+  <script src="ai-test.js"></script>
   <script src="ai-admin-limits.js"></script>
   <script src="ai-instructions.js"></script>
   <script src="ai-agent.js"></script>
@@ -881,6 +903,7 @@
   <script src="insights.js"></script>
   <script src="graph.js"></script>
   <script src="update-docker.js"></script>
+  <script src="update-safety.js"></script>
   <script src="update.js"></script>
   <script src="panel-tabs.js"></script>
   <script src="ai-rewrite.js"></script>
@@ -897,6 +920,7 @@
   <script src="events-settings.js"></script>
   <script src="smart-views.js"></script>
   <script src="smart-views-table.js"></script>
+  <script src="smart-view-editor.js"></script>
   <script src="events-smart.js"></script>
   <script src="events-status.js"></script>
   <script src="events.js"></script>

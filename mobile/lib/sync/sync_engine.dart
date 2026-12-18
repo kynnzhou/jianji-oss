@@ -219,6 +219,20 @@ class SyncEngine {
     return ok;
   }
 
+  /// 单篇笔记「不参与 AI」开关（Round63）：独立端点，不动 updated_at，成功后更新本地镜像。
+  Future<bool> toggleAiExcluded(String noteId, bool excluded) async {
+    bool ok;
+    try {
+      ok = await _api.setNoteAiExcluded(noteId, excluded);
+    } on ApiFailure catch (e) {
+      if (e.isUnauthenticated) onUnauthenticated?.call();
+      rethrow;
+    }
+    await (_db.update(_db.notes)..where((t) => t.id.equals(noteId)))
+        .write(NotesCompanion(aiExcluded: Value(ok ? 1 : 0)));
+    return ok;
+  }
+
   Future<List<SearchHit>> search(String q, {String scope = 'all', String? notebookId, String? tag}) =>
       _api.searchNotes(q, scope: scope, notebookId: notebookId, tag: tag);
 
@@ -370,6 +384,7 @@ class SyncEngine {
                 updatedAt: n.updatedAt,
                 titleEdited: Value(n.titleEdited),
                 pinned: Value(n.pinned ? 1 : 0),
+                aiExcluded: Value(n.aiExcluded ? 1 : 0),
                 dirty: const Value(0), deleted: const Value(0), deleteVersion: const Value(null),
               ));
         }

@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
-"""生成并签名 updates.json 清单。
+"""CI（GitHub Actions release workflow）专用：生成并签名 updates.json。
 
-输入：多平台发行物 + 版本号 + 发布说明文件 + 清单签名私钥（env UPDATE_SIGN_KEY，
+输入：三平台产物文件 + 版本号 + 发布说明文件 + 清单签名私钥（env UPDATE_SIGN_KEY，
 base64 种子，与 tools/gen-update-keys.py 配对）。
-输出：<out>/updates.json 与 <out>/updates.json.sig（ed25519 detached 签名，base64）。
-
-正式签名密钥只能由维护者在受控环境提供，不能提交到版本库或打入发行物。
+输出：<out>/updates.json 与 <out>/updates.json.sig（ed25519 对清单原始字节的
+detached 签名，base64）。契约详见 docs/updates-json.md。
 
 下载地址规则：直连 = https://github.com/<repo>/releases/download/<tag>/<name>，tag 默认
-v<version>（正式版本通常一致）；测试标签须用 --tag 传实际标签名。每个镜像前缀 M（空格分隔）会
-生成 M + 直连并附加到 urls 尾部。客户端仍需逐源校验文件 SHA-256 并验证清单签名。
+v<version>（正式发版二者一致）；测试标签（如 v1.0.15-test7 挂 1.0.14 产物）必须用 --tag
+传真实标签名，否则 URL 404。每个镜像前缀 M（空格分隔，如 https://ghproxy.net）生成
+M + 直连 附加到 urls 尾部。
+镜像只是不可信管道——客户端逐源下载后统一 SHA-256 校验，清单另有 ed25519 验签，
+所以任何镜像篡改都会被拒（docs/updates-json.md「三层防线」）。
 """
 import argparse
 import base64

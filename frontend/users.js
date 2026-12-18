@@ -124,6 +124,7 @@ function _clearAuthenticatedMemory() {
   // 登出 DOM 残影（审计）：令牌明文/签名密钥明文只显一次，登出必须连盒子一起抹掉
   const tokBox = $('#newTokenBox');
   if (tokBox) { tokBox.innerHTML = ''; tokBox.hidden = true; }
+  if (typeof clearMcpWriteLogUi === 'function') clearMcpWriteLogUi();
   const whBox = $('#webhookSecretBox');
   if (whBox) { whBox.innerHTML = ''; whBox.hidden = true; }
   clearDirty();
@@ -250,6 +251,7 @@ async function loadTokens() {
     const d = await apiFetch('/api/tokens');
     tokensCache = d.items || [];
     renderMcpTokens();
+    if (typeof loadMcpWriteLog === 'function') loadMcpWriteLog();
     if (!(d.items || []).length) {
       box.innerHTML = '<div class="backlink-empty">还没有令牌</div>';
       return;
@@ -259,7 +261,10 @@ async function loadTokens() {
       const row = document.createElement('div');
       row.className = 'token-row';
       row.innerHTML =
-        '<span class="nm"><b>' + esc(t.name) + '</b>' + tokenScopeBadgeHtml(t) + ' · ' + relativeTime(t.createdAt) +
+        '<span class="nm"><b>' + esc(t.name) + '</b>' + tokenScopeBadgeHtml(t) +
+        (typeof tokenNotebookBadgeHtml === 'function' ? tokenNotebookBadgeHtml(t) : '') +
+        (typeof tokenExpiryBadgeHtml === 'function' ? tokenExpiryBadgeHtml(t) : '') +
+        ' · ' + relativeTime(t.createdAt) +
         (t.lastUsedAt ? ' · 最近使用 ' + relativeTime(t.lastUsedAt) : ' · 未使用') + '</span>' +
         '<button class="ghost-btn danger sm" data-id="' + esc(t.id) + '">删除</button>';
       row.querySelector('button').addEventListener('click', async () => {
@@ -289,15 +294,33 @@ async function loadTokens() {
 async function createToken(fixedName, scope) {
   const readonly = scope === 'readonly';
   let name = fixedName;
+  let expiresInDays = 0;
+  let notebookId = '';
   if (!name) {
-    name = await uiPrompt(readonly
+    const expOpts = typeof TOKEN_EXPIRY_OPTIONS !== 'undefined' ? TOKEN_EXPIRY_OPTIONS : null;
+    const nbOpts = (typeof tokenNotebookOptions === 'function' && typeof state !== 'undefined' && state && Array.isArray(state.notebooks))
+      ? tokenNotebookOptions(state.notebooks) : null;
+    const extraSelect = (nbOpts && nbOpts.length > 1)
+      ? { label: '授权笔记本范围（限定后该令牌只能读写所选笔记本）', options: nbOpts, value: '' }
+      : null;
+    const res = await uiPrompt(readonly
       ? { title: '新建只读令牌', message: '只能查询和读取，不能修改笔记——适合只想让 AI 看笔记的场景。',
-          label: '令牌名称（如：只给 AI 看笔记）', placeholder: '只给 AI 看笔记', confirmText: '创建' }
-      : { title: '新建开放 API 令牌', label: '令牌名称（如：iPhone 快捷指令）', placeholder: 'iPhone 快捷指令', confirmText: '创建' });
-    if (name === null) return;
+          label: '令牌名称（如：只给 AI 看笔记）', placeholder: '只给 AI 看笔记',
+          selectLabel: '有效期（到期后开放 API 与 MCP 自动失效）', selectOptions: expOpts, selectValue: '30',
+          extraSelect: extraSelect, confirmText: '创建' }
+      : { title: '新建开放 API 令牌', label: '令牌名称（如：iPhone 快捷指令）', placeholder: 'iPhone 快捷指令',
+          selectLabel: '有效期（到期后开放 API 与 MCP 自动失效）', selectOptions: expOpts, selectValue: '0',
+          extraSelect: extraSelect, confirmText: '创建' });
+    if (res === null) return;
+    name = Array.isArray(res) ? res[0] : res;
+    expiresInDays = Array.isArray(res) ? (parseInt(res[1], 10) || 0) : 0;
+    notebookId = Array.isArray(res) && res.length > 2 ? String(res[2] || '') : '';
   }
   try {
-    const d = await apiFetch('/api/tokens', { method: 'POST', body: { name: name || '', scope: readonly ? 'readonly' : 'full' } });
+    const body = { name: name || '', scope: readonly ? 'readonly' : 'full' };
+    if (expiresInDays > 0) body.expiresInDays = expiresInDays;
+    if (notebookId) body.notebookId = notebookId;
+    const d = await apiFetch('/api/tokens', { method: 'POST', body: body });
     const box = $('#newTokenBox');
     box.hidden = false;
     box.innerHTML = createdTokenHeadline(readonly) + '<br>' + esc(d.token);

@@ -88,6 +88,22 @@ const JJEd = (function () {
         selection: { anchor: from, head: from + shifted.length }, userEvent: 'input' });
       return true;
     };
+    // Round63：围栏代码块内回车自动续缩进（非代码块返回 false，交回官方列表续写）
+    const codeBlockKey = (v) => {
+      if (!P.codeBlockEnter) return false;
+      const sel = v.state.selection.main;
+      if (!sel.empty) return false;
+      const doc = v.state.doc.toString();
+      const cb = P.codeBlockEnter(doc, sel.from);
+      if (!cb) return false;
+      const ins = '\n' + cb.indent;
+      v.dispatch({
+        changes: { from: sel.from, to: sel.to, insert: ins },
+        selection: { anchor: sel.from + ins.length },
+        userEvent: 'input',
+      });
+      return true;
+    };
 
     return {
       kind: 'cm6',
@@ -107,6 +123,7 @@ const JJEd = (function () {
             { key: ' ', run: taskSpace },
             { key: 'Tab', run: tabKey(false) },
             { key: 'Shift-Tab', run: tabKey(true) },
+            { key: 'Enter', run: codeBlockKey },
             { key: 'Enter', run: lib.insertNewlineContinueMarkup },
             { key: 'Backspace', run: lib.deleteMarkupBackward },
             ...lib.historyKeymap,

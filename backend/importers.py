@@ -22,6 +22,8 @@ from xml.etree import ElementTree as ET
 
 import yaml
 
+import importers_extra
+
 
 MAX_ARCHIVE_MEMBERS = 10_000
 MAX_ARCHIVE_UNCOMPRESSED = 500 * 1024 * 1024
@@ -35,7 +37,7 @@ IMPORT_MEMBER_MAX_BYTES = 10 * 1024 * 1024
 # 驻留预算从紧（64MB），附件类流式落盘不驻留、只限 CPU/IO（512MB）。超限整包拒绝。
 IMPORT_NOTE_BYTES_TOTAL = 64 * 1024 * 1024
 IMPORT_ASSET_BYTES_TOTAL = 512 * 1024 * 1024
-_NOTE_MEMBER_EXTS = (".md", ".markdown", ".txt", ".html", ".htm", ".csv", ".docx", ".pdf", ".enex")
+_NOTE_MEMBER_EXTS = (".md", ".markdown", ".txt", ".html", ".htm", ".csv", ".docx", ".pdf", ".enex", ".sy")
 # R7 审计 D7-010：非 zip 单文件（docx/pdf/enex）解析器按字节接口，必须整读进内存——
 # zip 已走 spool 流式驻盘，这条路径是最后的无驻留闸入口。双并发（IMPORT_WORKERS=2）
 # 各自 文件+解析放大 的驻留按 50MB 闸封顶（≈300MB 瞬时，容器 768m 内安全）。
@@ -494,56 +496,125 @@ def _docx_file(data: bytes, filename: str, notebook: str, source_path: str) -> t
                  source_path=source_path), assets, warnings
 
 
+def _rgb_png(width: int, height: int, rgb: bytes) -> bytes:
+    """纯标准库把 RGB24 原始像素编成 PNG（零 Pillow 依赖，供 PDF 扫描页渲染用）。"""
+    import struct
+    import zlib
+
+    stride = width * 3
+    raw = bytearray()
+    for y in range(height):
+        raw.append(0)  # PNG filter type 0 (None)
+        start = y * stride
+        raw.extend(rgb[start:start + stride])
+
+    def chunk(tag: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
+
+
+def _bitmap_to_png(bmp) -> bytes:
+    """把 pypdfium2 PdfBitmap（BGR/BGRA/RGB）转为 PNG 字节流。"""
+    w, h = int(bmp.width), int(bmp.height)
+    if w <= 0 or h <= 0:
+        raise ValueError("empty bitmap")
+    n_ch = max(1, int(bmp.stride) // w)
+    buf = bytes(bmp.buffer)
+    stride = int(bmp.stride)
+    row_bytes = w * 3
+    rgb = bytearray(row_bytes * h)
+    mode = str(bmp.mode or "").upper()
+    if mode == "BGR" and n_ch == 3 and stride == w * 3:
+        rgb[0::3] = buf[2::3]
+        rgb[1::3] = buf[1::3]
+        rgb[2::3] = buf[0::3]
+    elif mode == "RGB" and n_ch == 3 and stride == w * 3:
+        rgb[:] = buf
+    else:
+        for y in range(h):
+            src_off = y * stride
+            dst_off = y * row_bytes
+            row = buf[src_off:src_off + w * n_ch]
+            if n_ch >= 3:
+                rgb[dst_off:dst_off + row_bytes:3] = row[2::n_ch]
+                rgb[dst_off + 1:dst_off + row_bytes:3] = row[1::n_ch]
+                rgb[dst_off + 2:dst_off + row_bytes:3] = row[0::n_ch]
+            else:
+                g = row[0::n_ch]
+                rgb[dst_off:dst_off + row_bytes:3] = g
+                rgb[dst_off + 1:dst_off + row_bytes:3] = g
+                rgb[dst_off + 2:dst_off + row_bytes:3] = g
+    return _rgb_png(w, h, bytes(rgb))
+
+
 def _pdf_file(data: bytes, filename: str, notebook: str, source_path: str) -> tuple[dict, list[dict], list[dict]]:
     try:
-        import pymupdf as fitz  # pinned in requirements.txt
+        import pypdfium2 as pdfium  # pinned in requirements-service.txt (Apache-2.0 / BSD-3-Clause)
     except ImportError as exc:
-        raise ImportFormatError("服务器缺少 PDF 解析组件 PyMuPDF") from exc
+        raise ImportFormatError("服务器缺少 PDF 解析组件 pypdfium2") from exc
     try:
-        doc = fitz.open(stream=data, filetype="pdf")
+        doc = pdfium.PdfDocument(data)
     except Exception as exc:
         raise ImportFormatError("PDF 文件已损坏、加密或格式不受支持") from exc
-    title = str((doc.metadata or {}).get("title") or "").strip() or Path(filename).stem
-    created = (doc.metadata or {}).get("creationDate")
-    updated = (doc.metadata or {}).get("modDate")
-    sections = []
-    assets = []
-    scanned = 0
-    skipped = 0   # 因上限而未转成图片的扫描页
-    failed = 0    # 渲染失败的扫描页
-    rendered_bytes = 0
-    # 安全专项自查 #3：扫描页转图片要过四道闸——总页数、扫描页数、单页最长边像素、全文图片总量。
-    # 此前没有任何限制：416 字节的 PDF 声明一个 7200pt 的空白页，按 1.5 倍渲染就是 1.08 亿像素；
-    # 一份小体积 PDF 也可以有成千上万个空白页。正常文档（A4 按 1.5 倍约 1263×1786）不受影响。
-    if doc.page_count > PDF_MAX_PAGES:
-        doc.close()
-        raise ImportFormatError(f"PDF 超过 {PDF_MAX_PAGES} 页，请拆分成多个文件后再导入")
     try:
-        for index, page in enumerate(doc):
-            text = page.get_text("text").strip()
-            if text:
-                sections.append(f"## 第 {index + 1} 页\n\n{text}")
-                continue
-            scanned += 1
-            if scanned > PDF_SCAN_MAX_PAGES or rendered_bytes >= PDF_RENDER_BUDGET_BYTES:
-                skipped += 1
-                sections.append(f"## 第 {index + 1} 页（扫描页）\n\n（未转成图片：扫描页过多或图片总量超过上限）")
-                continue
+        meta = {}
+        try:
+            meta = doc.get_metadata_dict() or {}
+        except Exception:
+            meta = {}
+        title = str(meta.get("Title") or "").strip() or Path(filename).stem
+        created = meta.get("CreationDate") or None
+        updated = meta.get("ModDate") or None
+        sections = []
+        assets = []
+        scanned = 0
+        skipped = 0   # 因上限而未转成图片的扫描页
+        failed = 0    # 渲染失败的扫描页
+        rendered_bytes = 0
+        # 安全专项自查 #3：扫描页转图片要过四道闸——总页数、扫描页数、单页最长边像素、全文图片总量。
+        # 此前没有任何限制：416 字节的 PDF 声明一个 7200pt 的空白页，按 1.5 倍渲染就是 1.08 亿像素；
+        # 一份小体积 PDF 也可以有成千上万个空白页。正常文档（A4 按 1.5 倍约 1263×1786）不受影响。
+        page_count = len(doc)
+        if page_count > PDF_MAX_PAGES:
+            raise ImportFormatError(f"PDF 超过 {PDF_MAX_PAGES} 页，请拆分成多个文件后再导入")
+        for index in range(page_count):
+            page = doc[index]
             try:
-                rect = page.rect
-                side = max(abs(float(rect.width)), abs(float(rect.height)))
-                zoom = min(1.5, PDF_MAX_SIDE_PX / side) if side > 0 else 1.5
-                pix = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-                png = pix.tobytes("png")
-            except Exception:
-                failed += 1
-                sections.append(f"## 第 {index + 1} 页（扫描页）\n\n（未转成图片：该页无法渲染）")
-                continue
-            rendered_bytes += len(png)
-            key = f"pdfscan:{hashlib.sha256(data).hexdigest()}:{index + 1}"
-            name = f"{Path(filename).stem}-第{index + 1}页.png"
-            assets.append(_asset(key, name, png, "image/png"))
-            sections.append(f"## 第 {index + 1} 页（扫描页）\n\n![{name}](jianji-asset://{key})")
+                tp = page.get_textpage()
+                try:
+                    text = (tp.get_text_bounded() or "").strip()
+                finally:
+                    tp.close()
+                if text:
+                    sections.append(f"## 第 {index + 1} 页\n\n{text}")
+                    continue
+                scanned += 1
+                if scanned > PDF_SCAN_MAX_PAGES or rendered_bytes >= PDF_RENDER_BUDGET_BYTES:
+                    skipped += 1
+                    sections.append(f"## 第 {index + 1} 页（扫描页）\n\n（未转成图片：扫描页过多或图片总量超过上限）")
+                    continue
+                try:
+                    w_pt, h_pt = page.get_size()
+                    side = max(abs(float(w_pt)), abs(float(h_pt)))
+                    scale = min(1.5, PDF_MAX_SIDE_PX / side) if side > 0 else 1.5
+                    bmp = page.render(scale=scale)
+                    try:
+                        png = _bitmap_to_png(bmp)
+                    finally:
+                        bmp.close()
+                except Exception:
+                    failed += 1
+                    sections.append(f"## 第 {index + 1} 页（扫描页）\n\n（未转成图片：该页无法渲染）")
+                    continue
+                rendered_bytes += len(png)
+                key = f"pdfscan:{hashlib.sha256(data).hexdigest()}:{index + 1}"
+                name = f"{Path(filename).stem}-第{index + 1}页.png"
+                assets.append(_asset(key, name, png, "image/png"))
+                sections.append(f"## 第 {index + 1} 页（扫描页）\n\n![{name}](jianji-asset://{key})")
+            finally:
+                page.close()
     finally:
         doc.close()
     source_key = "source:" + hashlib.sha256(data).hexdigest()
@@ -602,6 +673,175 @@ def _enex_file(data: bytes, filename: str, notebook: str) -> tuple[list[dict], l
     if not notes:
         raise ImportFormatError("ENEX 中没有可导入的笔记")
     return notes, assets, warnings
+
+
+_FLOMO_VOID_TAGS = frozenset({
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+})
+_FLOMO_TAG_RE = re.compile(r"(?:^|(?<=[\s，。！？；：、（(]))#([^\s#\[\]()<>\"'`,，。！？；：、]+)")
+
+
+def _is_flomo_html(data: bytes) -> bool:
+    """识别 flomo 官方导出的 HTML（含 memo + time/content 结构）。"""
+    sample = data[:65536].decode("utf-8", "ignore")
+    if re.search(r"<title[^>]*>[^<]*flomo", sample, re.I):
+        return True
+    return bool(re.search(r'class=["\'][^"\']*\bmemo\b', sample, re.I)
+                and re.search(r'class=["\'][^"\']*\btime\b', sample, re.I))
+
+
+class _FlomoMemoParser(HTMLParser):
+    """把 flomo 导出 HTML 拆成逐条 memo（time / content / files 原始片段），容忍 HTML5 宽松语法。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.memos: list[dict[str, list[str]]] = []
+        self._in_memo = False
+        self._memo_stack: list[str] = []
+        self._field: str | None = None
+        self._field_stack: list[str] = []
+        self._field_memo_len = 0
+        self._cur: dict[str, list[str]] = {}
+
+    def _start_tag_raw(self, tag: str, attrs: list[tuple[str, str | None]]) -> str:
+        parts = [tag]
+        for k, v in attrs:
+            if v is None:
+                parts.append(k)
+            else:
+                parts.append(f'{k}="{v}"')
+        return "<" + " ".join(parts) + ">"
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]):
+        t = tag.lower()
+        cls = next((str(v or "") for k, v in attrs if k.lower() == "class"), "")
+        classes = set(cls.split())
+        if not self._in_memo:
+            if "memo" in classes:
+                self._in_memo = True
+                self._memo_stack = [t] if t not in _FLOMO_VOID_TAGS else []
+                self._field = None
+                self._field_stack = []
+                self._field_memo_len = 0
+                self._cur = {"time": [], "content": [], "files": []}
+                self.memos.append(self._cur)
+            return
+        if self._field:
+            self._cur[self._field].append(self._start_tag_raw(t, attrs))
+            if t not in _FLOMO_VOID_TAGS:
+                self._field_stack.append(t)
+                self._memo_stack.append(t)
+            return
+        if t not in _FLOMO_VOID_TAGS:
+            self._memo_stack.append(t)
+        for key in ("time", "content", "files"):
+            if key in classes:
+                self._field = key
+                self._field_stack = []
+                self._field_memo_len = len(self._memo_stack)
+                return
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]):
+        t = tag.lower()
+        if self._in_memo and self._field:
+            self._cur[self._field].append(self._start_tag_raw(t, attrs).replace(">", "/>"))
+
+    def handle_endtag(self, tag: str):
+        t = tag.lower()
+        if not self._in_memo:
+            return
+        if self._field:
+            if t in self._field_stack:
+                while self._field_stack:
+                    top = self._field_stack.pop()
+                    if self._memo_stack and self._memo_stack[-1] == top:
+                        self._memo_stack.pop()
+                    if top == t:
+                        break
+            elif len(self._memo_stack) == self._field_memo_len and self._memo_stack and self._memo_stack[-1] == t:
+                self._memo_stack.pop()
+                self._field = None
+                return
+            elif t in self._memo_stack:
+                # HTML5 宽松闭合：子块未闭合直接遇到外层 </div>（如未闭合 <p> 后直接关 content/memo）
+                self._field = None
+            else:
+                self._cur[self._field].append(f"</{t}>")
+        if t in self._memo_stack:
+            while self._memo_stack:
+                top = self._memo_stack.pop()
+                if top == t:
+                    break
+        if self._field and len(self._memo_stack) < self._field_memo_len:
+            self._field = None
+            self._field_stack = []
+        if not self._memo_stack:
+            self._in_memo = False
+            self._field = None
+            self._field_stack = []
+
+    def handle_data(self, data: str):
+        if self._in_memo and self._field:
+            self._cur[self._field].append(data)
+
+    def handle_entityref(self, name: str):
+        if self._in_memo and self._field:
+            self._cur[self._field].append(f"&{name};")
+
+    def handle_charref(self, name: str):
+        if self._in_memo and self._field:
+            self._cur[self._field].append(f"&#{name};")
+
+
+def _flomo_extract_tags(text: str) -> list[str]:
+    """从 flomo 正文提取行内 #标签 / #父/子 标签（跳过代码块、链接和图片语法）。"""
+    cleaned = re.sub(r"```[\s\S]*?```", " ", text)
+    cleaned = re.sub(r"`[^`\n]+`", " ", cleaned)
+    cleaned = re.sub(r"!?\[[^\]]*\]\([^\)]*\)", " ", cleaned)
+    out = []
+    for m in _FLOMO_TAG_RE.finditer(cleaned):
+        tag = m.group(1).strip("/ ")
+        if tag and tag not in out:
+            out.append(tag)
+    return out
+
+
+def _flomo_html_file(data: bytes, filename: str, notebook: str, source_path: str) -> tuple[list[dict], list[dict], list[dict]]:
+    """解析 flomo 官方导出 HTML：每条 memo 生成一篇笔记，保留时间、行内 #标签 与附件引用。"""
+    try:
+        html = data.decode("utf-8")
+    except UnicodeDecodeError:
+        html = data.decode("gb18030", "replace")
+    parser = _FlomoMemoParser()
+    parser.feed(html)
+    parser.close()
+    notes, warnings = [], []
+    nb = notebook or "flomo"
+    for idx, memo in enumerate(parser.memos, 1):
+        time_raw = unescape("".join(memo["time"])).strip()
+        time_text = re.sub(r"<[^>]+>", " ", time_raw).strip()
+        time_text = re.sub(r"\s+", " ", time_text)
+        title_hint, content_md = _html_to_markdown("".join(memo["content"]))
+        _, files_md = _html_to_markdown("".join(memo["files"])) if memo["files"] else ("", "")
+        if files_md:
+            content_md = (content_md + "\n\n" + files_md).strip()
+        tags = _flomo_extract_tags(content_md)
+        first_line = ""
+        for ln in content_md.splitlines():
+            cand = _FLOMO_TAG_RE.sub("", ln)
+            cand = re.sub(r"!\[[^\]]*\]\([^\)]*\)", "", cand).strip(" -—#*\t")
+            if cand:
+                first_line = cand[:50]
+                break
+        title = first_line or title_hint or (f"flomo {time_text[:10]}" if time_text else f"flomo 笔记 {idx}")
+        if not content_md and not tags:
+            continue
+        notes.append(_note(title, content_md or title, nb, tags, time_text or None, time_text or None,
+                           source_path=f"{source_path}#memo-{idx}"))
+    if not notes:
+        raise ImportFormatError("flomo 导出文件中没有找到可导入的笔记")
+    return notes, [], warnings
 
 
 def _safe_zip_members(zf: zipfile.ZipFile):
@@ -720,22 +960,32 @@ def _archive(path: Path | io.BytesIO, filename: str, source: str) -> dict:
     with zf:
         infos = _safe_zip_members(zf)
         names = [i.filename.replace("\\", "/") for i in infos if not i.is_dir()]
-        if source == "auto":
+        auto_detect = source == "auto"
+        if auto_detect:
             if any(n.startswith(("笔记/", "回收站/")) for n in names):
                 source = "jianji"
+            elif importers_extra.is_siyuan_zip_names(names):
+                source = "siyuan"
             elif any(n.lower().endswith(".enex") for n in names):
                 source = "evernote"
+            elif any(n.lower().endswith(".md") for n in names) and importers_extra.is_joplin_zip(zf, infos):
+                source = "joplin"
             elif any(re.search(r"[0-9a-f]{32}\.(?:md|html)$", n, re.I) for n in names):
                 source = "notion"
+            elif any(n.lower().endswith(".md") for n in names):
+                source = "obsidian"
             else:
-                source = "obsidian" if any(n.lower().endswith(".md") for n in names) else "files"
+                source = "files"
+        elif source == "joplin":
+            pass
         fallback_nb = _clean_name(Path(filename).stem, "导入")
+        joplin_records: list[tuple[str, str, dict[str, str], str]] = []
         for info in infos:
             nm = info.filename.replace("\\", "/")
             if info.is_dir() or "__MACOSX" in nm or Path(nm).name.startswith("."):
                 continue
             ext = Path(nm).suffix.lower()
-            is_note = _archive_is_note(source, nm, ext)
+            is_note = _archive_is_note(source, nm, ext) or (ext == ".jex" and source in ("joplin", "auto"))
             # R6 审计 P2：累计闸判定放在逐成员 try **之外**（整包级失败，不进 warnings）
             if is_note:
                 if spent_note >= IMPORT_NOTE_BYTES_TOTAL:
@@ -756,15 +1006,42 @@ def _archive(path: Path | io.BytesIO, filename: str, source: str) -> dict:
                         warnings.append({"code": "file_too_large", "path": nm, "message": str(exc)})
                         continue
                     spent_note += len(raw)
-                    if ext in (".md", ".markdown", ".txt"):
+                    if ext == ".sy":
+                        note, _ = importers_extra.parse_siyuan_doc(raw, Path(nm).name, nb, nm)
+                        notes.append(note)
+                    elif ext == ".jex":
+                        jb = importers_extra.parse_joplin_jex(
+                            raw, Path(nm).name,
+                            max_members=MAX_ARCHIVE_MEMBERS,
+                            member_max=IMPORT_MEMBER_MAX_BYTES,
+                            note_total_max=IMPORT_NOTE_BYTES_TOTAL,
+                            asset_total_max=IMPORT_ASSET_BYTES_TOTAL,
+                        )
+                        notes.extend(jb["notes"]); assets.extend(jb["attachments"]); warnings.extend(jb["warnings"])
+                        if auto_detect and jb["notes"]:
+                            source = "joplin"
+                    elif ext in (".md", ".markdown", ".txt"):
+                        if source == "joplin" and ext == ".md":
+                            parsed_j = importers_extra.parse_joplin_md_meta(raw.decode("utf-8-sig", errors="replace"))
+                            if parsed_j is not None:
+                                jt, jbody, jmeta = parsed_j
+                                joplin_records.append((jt, jbody, jmeta, nm))
+                                continue
                         note = _markdown_file(raw, Path(nm).name, nb, nm, native=source == "jianji")
                         if source == "notion": note["title"] = _strip_notion_id(note["title"])
                         if nm.startswith("回收站/"): note["deleted"] = True
                         notes.append(note)
                     elif ext in (".html", ".htm"):
-                        note = _html_file(raw, Path(nm).name, nb, nm)
-                        if source == "notion": note["title"] = _strip_notion_id(note["title"])
-                        notes.append(note)
+                        if source == "flomo" or (auto_detect and _is_flomo_html(raw)):
+                            if auto_detect:
+                                source = "flomo"
+                                nb = "flomo"
+                            found, extra, warn = _flomo_html_file(raw, Path(nm).name, nb, nm)
+                            notes.extend(found); assets.extend(extra); warnings.extend(warn)
+                        else:
+                            note = _html_file(raw, Path(nm).name, nb, nm)
+                            if source == "notion": note["title"] = _strip_notion_id(note["title"])
+                            notes.append(note)
                     elif ext == ".csv" and source == "notion":
                         notes.append(_csv_file(raw, Path(nm).name, nb, nm))
                     elif ext == ".docx":
@@ -801,8 +1078,12 @@ def _archive(path: Path | io.BytesIO, filename: str, source: str) -> dict:
                                    # 否则配额判定基线可被伪造的 file_size 买到。
                                    "size": actual, "sha256": digest.hexdigest(),
                                    "archive_path": str(path), "archive_member": info.filename})
-            except ImportFormatError as exc:
+            except (ImportFormatError, ValueError) as exc:
                 warnings.append({"code": "file_parse", "path": nm, "message": str(exc)})
+        if source == "joplin" and joplin_records:
+            notes = importers_extra._build_joplin_bundle(joplin_records, assets, filename)["notes"]
+        if source == "siyuan" and notes:
+            importers_extra.rewrite_siyuan_refs(notes)
         keys = {a["key"] for a in assets}
         for note in notes:
             # 原生链接已是简记格式，不按导出文件名猜测目标（同名 .md 附件会被误改成双链）。
@@ -848,8 +1129,12 @@ def parse_import(data: bytes, filename: str, source: str = "auto") -> dict:
         bundle = {"source": "markdown", "notes": [_markdown_file(data, filename, "导入", filename)],
                   "attachments": [], "warnings": []}
     elif ext in (".html", ".htm"):
-        bundle = {"source": "html", "notes": [_html_file(data, filename, "导入", filename)],
-                  "attachments": [], "warnings": []}
+        if source == "flomo" or (source == "auto" and _is_flomo_html(data)):
+            notes, assets, warnings = _flomo_html_file(data, filename, "flomo", filename)
+            bundle = {"source": "flomo", "notes": notes, "attachments": assets, "warnings": warnings}
+        else:
+            bundle = {"source": "html", "notes": [_html_file(data, filename, "导入", filename)],
+                      "attachments": [], "warnings": []}
     elif ext == ".csv" and source in ("notion", "auto"):
         bundle = {"source": "notion", "notes": [_csv_file(data, filename, "Notion", filename)],
                   "attachments": [], "warnings": []}
@@ -862,8 +1147,19 @@ def parse_import(data: bytes, filename: str, source: str = "auto") -> dict:
     elif ext == ".enex":
         notes, assets, warnings = _enex_file(data, filename, Path(filename).stem)
         bundle = {"source": "evernote", "notes": notes, "attachments": assets, "warnings": warnings}
+    elif ext == ".jex":
+        try:
+            bundle = importers_extra.parse_joplin_jex(
+                data, filename,
+                max_members=MAX_ARCHIVE_MEMBERS,
+                member_max=IMPORT_MEMBER_MAX_BYTES,
+                note_total_max=IMPORT_NOTE_BYTES_TOTAL,
+                asset_total_max=IMPORT_ASSET_BYTES_TOTAL,
+            )
+        except ValueError as exc:
+            raise ImportFormatError(str(exc)) from exc
     else:
-        raise ImportFormatError("不支持的导入格式；请选择 ZIP、MD、TXT、DOCX、HTML、PDF、CSV 或 ENEX")
+        raise ImportFormatError("不支持的导入格式；请选择 ZIP（含思源 .sy.zip / Joplin）、JEX、MD、TXT、DOCX、HTML、PDF、CSV 或 ENEX")
     bundle["attachments"] = _dedupe_assets(bundle.get("attachments", []))
     bundle["filename"] = filename
     return bundle

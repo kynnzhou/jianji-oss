@@ -43,7 +43,7 @@ cd ..
 
 ## 参与贡献
 
-请先阅读[贡献指南](docs/CONTRIBUTING.md)。报告安全问题时，请按[安全问题报告](docs/SECURITY.md)私下联系维护者。
+请先阅读[贡献指南](CONTRIBUTING.md)。报告安全问题时，请按[安全问题报告](SECURITY.md)私下联系维护者。
 
 ## 许可证
 

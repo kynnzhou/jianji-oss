@@ -6,9 +6,8 @@
 
 `licenses/` 保存上游许可原文、版权声明和来源记录，不改变这些组件的独立许可。`licenses/FILES-SHA256.json` 可用于核对材料是否缺失或被改动；运行 `python tools/test-license-materials.py` 检查文本哈希、锁定依赖对应关系及三端打包入口。
 
-- `licenses/python/PYTHON-SOURCES.json`：37 个锁定包的官方归档及许可文件来源；36 个 sdist 和 1 个 Windows wheel 的哈希均匹配锁文件。
+- `licenses/python/PYTHON-SOURCES.json`：37 个锁定包的官方归档及许可文件来源；36 个 sdist 和 1 个 Windows wheel 的哈希均匹配锁文件（自 1.0.45 起已移除 AGPL 协议的 PyMuPDF/MuPDF，改用宽松协议的 `pypdfium2==5.15.2`）。
 - `licenses/web/WEB-SOURCES.json`：前端资源、CodeMirror/Lezer、可确认版本的 Mermaid 内嵌依赖及字体许可材料。两个 WOFF2 的精确上游二进制版本尚未确立；本地文件哈希只是指纹，不是来源认证。Mermaid 无版本内嵌依赖仍需按实际 bundle 核对。
-- `licenses/mupdf/PYMUPDF-MUPDF-SOURCES.json`：PyMuPDF/MuPDF 源码归档地址、哈希与上游法律材料。这里不内置完整引擎源码，也不是源码提供义务已履行的证明。
 - `licenses/android/SOURCES.json`：172 个托管包的许可文本和 Flutter SDK/Material Icons 许可。其中 164 项为包缓存名称/版本对应，未认证原始归档哈希；8 项官方归档已匹配锁文件。覆盖范围含开发包和非 Android 平台包，不是 APK 的实际依赖闭包。
 
 Windows 打包配置、Dockerfile 和 Android Gradle 配置均显式收录根目录 `LICENSE`、本说明及 `licenses/`。Android 放入 APK 的 `assets/legal/`；这项配置不替代对最终安装包、镜像及原生库的发行核验。
@@ -22,13 +21,11 @@ Windows 打包配置、Dockerfile 和 Android Gradle 配置均显式收录根目
 | Uvicorn | 0.52.1 | BSD-3-Clause |
 | PyYAML | 6.0.3 | MIT |
 | argon2-cffi | 25.1.0 | MIT |
-| PyMuPDF | 1.28.2 | AGPL-3.0 或 Artifex 商业许可 |
+| pypdfium2 | 5.15.2 | Apache-2.0 / BSD-3-Clause（含 PDFium BSD-3-Clause） |
 | PyNaCl | 1.5.0 | Apache-2.0 |
 | MCP Python SDK | 2.2.0 | MIT |
 
-**PyMuPDF 许可提示：** PyMuPDF 官方文档说明 PyMuPDF 与 MuPDF 均采用 AGPL 与 Artifex 商业双许可。对锁定版本 1.28.2 的官方 Windows 与 Linux wheel 检查确认：发行物包含 MuPDF 原生二进制库及 `COPYING`，但不含 MuPDF C/C++ 源码。PyMuPDF 1.28.2 sdist 含 Python 绑定源码和 `COPYING`，其 `setup.py` 明确说明 MuPDF 源码不嵌入 sdist；构建时另行取得 MuPDF 1.28.2 源码。PyPI sdist 的 SHA-256 为 `5e0be7908a715aa20333caddd73f1d6f01e4cd0c26e869fa2dd0b7f344da2249`；对应 [MuPDF 1.28.2 源码包](https://mupdf.com/downloads/archive/mupdf-1.28.2-source.tar.gz) SHA-256 为 `44075a84e329db55b9bef5f342a70fd26d69e48ad1d33cb89d9664581c641156`。2026-12-17 已从这两个上游地址取得归档并核对哈希；PyMuPDF/MuPDF 对应源码的版本、URL、哈希及构建范围见 [`docs/corresponding-source.md`](docs/corresponding-source.md)。wheel 构建记录指向 PyMuPDF Git commit [`12786d12b2962a1d77fd13b103162eddf749644c`](https://github.com/pymupdf/PyMuPDF/commit/12786d12b2962a1d77fd13b103162eddf749644c)，其 PyMuPDF 许可证、构建脚本及主要绑定源码与 sdist 文件逐项 Git blob 校验一致。因此，PyMuPDF sdist 单独不足以作为这些 wheel 中原生引擎的完整源码材料。MuPDF 发布源包包含可构建的精简第三方源码；构建所用组件和编译选项仍须按最终 Windows/Linux 二进制与 SBOM 对账，并确保对应源码及第三方声明可供二进制接收者取得。上述盘点不是法律意见，也不代表未来发行义务已经履行；项目 AGPL-3.0-only 不替代 PyMuPDF/MuPDF 各自的许可要求。
-
-MuPDF 1.28.2 的 `docs/other/third-party.rst` 将 FreeType、Harfbuzz、libjpeg、lcms2、OpenJPEG、zlib、Gumbo、Brotli、cmark-gfm 列为必需库，并列出 Tesseract、Leptonica、Zint、ZXing-C++、JPEG-XR 等可选库；源码包中带有该清单及多项组件许可证/版权文件。Windows 与 Linux wheel 的 MuPDF 原生库均发现 Tesseract/Leptonica 相关字符串。发行前仍须依据该构建实际启用组件和随包 SBOM，逐项核实许可证文本及归属；不能仅凭 MuPDF 总许可证覆盖这些独立声明。
+**PDF 解析组件说明（1.0.45 起）：** 服务端已将原 AGPL-3.0 / 商业双许可的 PyMuPDF 替换为宽松许可的 `pypdfium2==5.15.2`，不再捆绑或依赖 MuPDF 原生引擎。`pypdfium2` 5.15.2 官方源码归档（`pypdfium2-5.15.2.tar.gz`，SHA-256 `0185193bbdf0cc39f0bf31954c25f12edb81048bcb628ea4fc3dccf8d2ce2aef`，已与 `backend/requirements-locked.txt` 核对一致）内的全部上游许可文本已收录在 `licenses/python/pypdfium2/`。详见 [`docs/corresponding-source.md`](docs/corresponding-source.md)。
 
 ## Web 前端与资源
 
@@ -99,4 +96,4 @@ SQLite 相关锁定包的 Dart 代码许可如下：`sqlite3` 3.6.0、`sqlite3_f
 - PyInstaller 构建依赖为 GPL-2.0 with Bootloader Exception；仅作为构建工具使用。若分发其生成物，仍应检查对应版本和生成物条款。
 - Docker 基础镜像、操作系统软件包和平台构建工具须按最终产物单独核对。
 
-**公开发行检查：** 本项目源码采用 AGPL-3.0-only（完整条款见仓库根目录 `LICENSE`）。此清单不是完整 SBOM；发行可执行安装包、Android 客户端或容器镜像前，仍须按各自实际产物补齐第三方组件、原生库、基础镜像和打包资产的许可证清单与必需文本，并确认对应版本的完整源码及适用的源码提供方式。2026-12-17 已在隔离环境完成一次 Windows PyInstaller onedir 和未签名 Inno Setup 安装包构建，并用 Syft 生成该 onedir 的 CycloneDX 清单；该构建可作为本版本的本地发行核验记录，但安装包未签名，不能替代正式签名发布检查。Android 已完成 debug APK 许可证资产、原生库及应用层 SQLite 冷启动烟测，并生成明确标注范围的运行依赖/原生库清单；它不是正式签名 APK/AAB 的完整 SBOM。Docker daemon 在本机不可用，未完成真实镜像构建、容器运行或镜像 SBOM。Windows 安装包与 Docker 镜像包含 PyMuPDF/MuPDF；已核实 PyMuPDF 1.28.2 sdist 不包含构建所用的 MuPDF 1.28.2 源码，因此不能只依赖该 sdist 作为完整源码材料。对应 PyMuPDF/MuPDF 归档、构建范围和源码取得方式见 [`docs/corresponding-source.md`](docs/corresponding-source.md)。
+**公开发行检查：** 本项目源码采用 AGPL-3.0-only（完整条款见仓库根目录 `LICENSE`）。此清单不是完整 SBOM；发行可执行安装包、Android 客户端或容器镜像前，仍须按各自实际产物补齐第三方组件、原生库、基础镜像和打包资产的许可证清单与必需文本，并确认对应版本的完整源码及适用的源码提供方式。1.0.45 起服务端已移除 PyMuPDF/MuPDF 依赖并改用宽松许可的 `pypdfium2==5.15.2`，三端打包均随附根目录 `LICENSE`、`THIRD-PARTY-NOTICES.md` 及 `licenses/`，并可通过 `tools/gen-sbom.py` 生成确定性 CycloneDX 1.5 依赖清单。

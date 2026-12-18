@@ -36,12 +36,22 @@ function _uiDialog(opts) {
     const inputs = [];
     const body = mask.querySelector('#' + id + 'Body');
     (opts.inputs || []).forEach((f) => {
-      const input = document.createElement('input');
-      input.className = 'modal-input';
-      input.type = f.type || 'text';
-      if (f.placeholder) input.placeholder = f.placeholder;
-      if (f.value !== undefined) input.value = f.value;
-      input.autocomplete = f.autocomplete || 'off';
+      const input = document.createElement(f.options ? 'select' : 'input');
+      input.className = f.options ? 'modal-input sel' : 'modal-input';
+      if (f.options) {
+        (f.options || []).forEach((opt) => {
+          const o = document.createElement('option');
+          o.value = String(opt.value);
+          o.textContent = opt.label;
+          input.appendChild(o);
+        });
+        if (f.value !== undefined) input.value = String(f.value);
+      } else {
+        input.type = f.type || 'text';
+        if (f.placeholder) input.placeholder = f.placeholder;
+        if (f.value !== undefined) input.value = f.value;
+        input.autocomplete = f.autocomplete || 'off';
+      }
       if (f.label) {
         const lb = document.createElement('label');
         lb.className = 'modal-label';
@@ -105,6 +115,13 @@ function uiPrompt(o) {
     inputs.push({ type: 'password', placeholder: '再输入一遍确认', autocomplete: 'new-password' });
   } else {
     inputs.push({ type: o.type || 'text', value: o.value, placeholder: o.placeholder, label: o.label });
+    const hasSel = Array.isArray(o.selectOptions) && o.selectOptions.length > 0;
+    if (hasSel) {
+      inputs.push({ options: o.selectOptions, value: o.selectValue, label: o.selectLabel || '' });
+    }
+    if (o.extraSelect && Array.isArray(o.extraSelect.options) && o.extraSelect.options.length) {
+      inputs.push({ options: o.extraSelect.options, value: o.extraSelect.value, label: o.extraSelect.label || '' });
+    }
   }
   const validate = o.twoPasswords
     ? (vals) => {
@@ -118,7 +135,11 @@ function uiPrompt(o) {
     inputs: inputs,
     actions: [{ text: o.cancelText || '取消', cancel: true }, { text: o.confirmText || '确定', primary: true }],
     validate: validate,
-  }).then(v => (v === true || v === null ? (v === true ? '' : null) : v[0]));
+  }).then(v => {
+    if (v === true) return inputs.length > 1 ? inputs.map(() => '') : '';
+    if (v === null) return null;
+    return ((Array.isArray(o.selectOptions) && o.selectOptions.length) || (o.extraSelect && o.extraSelect.options && o.extraSelect.options.length)) ? v : v[0];
+  });
 }
 
 /* ==================== 批3-②：弹窗通用可访问性 ====================

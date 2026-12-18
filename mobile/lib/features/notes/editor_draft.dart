@@ -51,6 +51,7 @@ class EditorDraft {
   int updatedAt = 0;
   Future<void>? _writing;
   bool pinned = false;
+  bool aiExcluded = false;
   bool pendingEdit = false;
 
   /// 远端镜像行监听（Round42 PC→安卓同步盲区）：轮询 pullAndReconcile 把远端
@@ -112,6 +113,7 @@ class EditorDraft {
       ..addAll(decodeTags(row.tags));
     updatedAt = row.updatedAt;
     pinned = row.pinned == 1;
+    aiExcluded = row.aiExcluded == 1;
     version.value++; // 标签行/元信息行重建
   }
 

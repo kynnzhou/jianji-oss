@@ -303,6 +303,18 @@ class JianjiApi {
         return (r.data ?? const {})['pinned'] == true;
       });
 
+  /// 单篇笔记「不参与 AI」开关（Round63）。
+  Future<bool> setNoteAiExcluded(String noteId, bool excluded) => _guard(() async {
+        final r = await _dio.put<Map<String, dynamic>>('/api/notes/$noteId/ai-excluded', data: {'excluded': excluded});
+        return (r.data ?? const {})['aiExcluded'] == true;
+      });
+
+  /// 笔记本级「不参与 AI」开关（Round63）。
+  Future<bool> setNotebookAiExcluded(String nbId, bool excluded) => _guard(() async {
+        final r = await _dio.put<Map<String, dynamic>>('/api/notebooks/$nbId/ai-excluded', data: {'excluded': excluded});
+        return (r.data ?? const {})['aiExcluded'] == true;
+      });
+
   // ---------- 回收站（服务端权威，需联网）----------
 
   Future<({List<TrashItem> items, int ttlDays})> getTrash() => _guard(() async {
@@ -629,6 +641,42 @@ class JianjiApi {
           if (model != null && model.isNotEmpty) 'model': model,
           if (baseUrl != null && baseUrl.isNotEmpty) 'baseUrl': baseUrl,
         });
+      });
+
+  /// 个人 AI 偏好读取（GET /api/ai/prefs，含个人 AI 指令 customInstructions）。
+  Future<Map<String, dynamic>> aiPrefsGet() => _guard(() async {
+        final r = await _dio.get<Map<String, dynamic>>('/api/ai/prefs');
+        return r.data ?? const {};
+      });
+
+  /// 个人 AI 偏好更新（PUT /api/ai/prefs）。
+  Future<Map<String, dynamic>> aiPrefsPut({String? customInstructions, bool? autoSummary, String? autoTagMode}) =>
+      _guard(() async {
+        final r = await _dio.put<Map<String, dynamic>>('/api/ai/prefs', data: {
+          'customInstructions': ?customInstructions,
+          'autoSummary': ?autoSummary,
+          'autoTagMode': ?autoTagMode,
+        });
+        return r.data ?? const {};
+      });
+
+  /// AI 服务连通测试（POST /api/ai/test）。
+  Future<Map<String, dynamic>> aiTest({
+    String target = 'global',
+    String? baseUrl,
+    String? apiKey,
+    String? model,
+    String? protocol,
+  }) =>
+      _guard(() async {
+        final r = await _dio.post<Map<String, dynamic>>('/api/ai/test', data: {
+          'target': target,
+          'baseUrl': ?baseUrl,
+          'apiKey': ?apiKey,
+          'model': ?model,
+          'protocol': ?protocol,
+        });
+        return r.data ?? const {};
       });
 }
 

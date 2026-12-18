@@ -41,6 +41,50 @@ function tokenScopeBadgeHtml(t) {
   return '<span class="tok-scope' + (tokenIsReadonly(t) ? ' ro' : '') + '">' + tokenScopeText(t) + '</span>';
 }
 
+/* Round63：令牌有效期选项与状态徽标（单一数据源；兼容历史无 expiresAt 字段） */
+const TOKEN_EXPIRY_OPTIONS = [
+  { value: '0', label: '长期有效' },
+  { value: '7', label: '7 天' },
+  { value: '30', label: '30 天' },
+  { value: '90', label: '90 天' },
+  { value: '365', label: '365 天' },
+];
+
+function tokenExpiryState(t, now) {
+  if (!t || t.expiresAt == null) return { kind: 'permanent', text: '' };
+  const ts = Number(now != null ? now : Date.now());
+  const diff = Number(t.expiresAt) - ts;
+  if (diff <= 0) return { kind: 'expired', text: '已过期' };
+  const days = Math.max(1, Math.ceil(diff / 86400000));
+  if (days <= 7) return { kind: 'soon', text: '剩 ' + days + ' 天' };
+  return { kind: 'active', text: '剩 ' + days + ' 天' };
+}
+
+function tokenExpiryBadgeHtml(t, now) {
+  const st = tokenExpiryState(t, now);
+  if (st.kind === 'permanent') return '';
+  return '<span class="tok-exp' + (st.kind === 'expired' ? ' expired' : st.kind === 'soon' ? ' soon' : '') + '">' + st.text + '</span>';
+}
+
+/* Round64：令牌笔记本授权范围选项与徽标（单一数据源） */
+function tokenNotebookOptions(notebooks) {
+  const isEx = typeof notebookAiExcluded === 'function' ? notebookAiExcluded : () => false;
+  const opts = [{ value: '', label: '全部笔记本' }];
+  (notebooks || []).forEach(nb => {
+    if (nb && nb.id && !isEx(nb)) {
+      opts.push({ value: nb.id, label: '仅限：' + nb.name });
+    }
+  });
+  return opts;
+}
+
+function tokenNotebookBadgeHtml(t) {
+  if (!t || !t.notebookId) return '';
+  if (t.notebookMissing) return '<span class="tok-nb missing">原笔记本已删</span>';
+  const label = t.notebookName || '指定笔记本';
+  return '<span class="tok-nb">仅限：' + esc(label) + '</span>';
+}
+
 /* MCP 区下拉里的选项文案：名称（权限 · 是否用过） */
 function mcpTokenOptionText(t) {
   return t.name + '（' + tokenScopeText(t) + (t.lastUsedAt ? ' · 已使用' : ' · 新') + '）';

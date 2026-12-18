@@ -5,8 +5,8 @@
  *  1. 配置文本按「令牌状态 × 客户端页签」生成，且只有 mcp-remote.js 一处定义（users.js 不再各写一份）；
  *     刚创建的令牌嵌明文，历史令牌只放占位符，没有令牌时配置框隐藏只留引导；
  *  2. 工具数徽标与后端 mcp_tools.TOOL_NAMES 的个数一致（两边漂移先红）；
- *  3. 与测试夹具逐字一致：两种客户端的配置形态、Claude Code 页签的提示、提醒文案对 tests/fixtures/design/round53-remote-mcp.html；
- *     通用配置页签的提示对 tests/fixtures/design/round55-mcp-copy.html（Claude 网页版 / 桌面版的连接器需公网访问，
+ *  3. 与设计稿逐字一致：两种客户端的配置形态、Claude Code 页签的提示、提醒文案对 tests/fixtures/design/round53-remote-mcp.html；
+ *     通用配置页签的提示对 tests/fixtures/design/round55-mcp-copy.html（Round55：Claude 网页版 / 桌面版的连接器要公网才连得上，
  *     只在局域网的用户改指「Claude Code」页签）；
  *  4. 接线：index.html 的元素 id 与脚本入列顺序、SW 预缓存含新模块、events-settings.js 绑定了
  *     页签 / 地址复制 / 本地接入复制、users.js 登出后重绘（明文不留在 DOM 里）；
@@ -25,7 +25,7 @@ function wiringChecks() {
   assert.ok(order.every((i) => i > 0), 'index.html 必须入列加载 users.js / mcp-remote.js / events-settings.js');
   assert.ok(order[0] < order[1] && order[1] < order[2], `mcp-remote.js 必须在 users.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-remote.js'"), 'SW 预缓存清单必须含 mcp-remote.js（离线壳缺它 = 打开设置页脚本报错）');
-  assert.ok(sw.includes('jianji-static-v86'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v88'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   // 单一数据源：配置生成只在 mcp-remote.js
   const all = ['users.js', 'events-settings.js', 'events-modals.js', 'events.js'].map(fe).join('\n');
   for (const name of ['renderMcpTokens', 'renderMcpConfig', 'copyMcpConfig', 'mcpConfigText', 'mcpTokenState']) {

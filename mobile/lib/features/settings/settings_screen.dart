@@ -8,6 +8,8 @@ import '../../core/theme.dart';
 import '../auth/auth_controller.dart';
 import '../lock/lock_settings_page.dart' show LockSettingsPage;
 import '../update/update_check.dart';
+import 'ai_config_page.dart';
+import 'ai_instructions_page.dart';
 
 /// 设置页（Round27 批4，design/round27-mobile-features.html §二）：三组入口。
 /// 备份与存储/Webhook 待服务端补只读端点后随 P2 加入，不放假卡。
@@ -100,19 +102,29 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ]),
-          if (isAdmin)
-            group('AI', [
+          group('AI', [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: entry(
+                icon: Icons.tune_outlined,
+                tint: scheme.primary,
+                title: '个人 AI 指令',
+                desc: '给 AI 的长期要求，多端同步生效',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiInstructionsPage())),
+              ),
+            ),
+            if (isAdmin)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: entry(
                   icon: Icons.key_outlined,
                   tint: JianjiTokens.warn,
                   title: 'AI 设置',
-                  desc: '服务端 Key 配置 · 模型 · 每日限额',
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _AiConfigPage())),
+                  desc: '服务端 Key 配置 · 模型 · 连通测试',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiConfigPage())),
                 ),
               ),
-            ]),
+          ]),
           group('关于', [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
@@ -304,144 +316,5 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
     if (ua.toLowerCase().contains('windows')) return 'Windows 会话';
     if (ua.toLowerCase().contains('mac')) return 'Mac 会话';
     return '会话';
-  }
-}
-
-/// AI 设置（仅管理员）：查看当前配置 + 修改 Key/模型/限额。
-class _AiConfigPage extends ConsumerStatefulWidget {
-  const _AiConfigPage();
-
-  @override
-  ConsumerState<_AiConfigPage> createState() => _AiConfigPageState();
-}
-
-class _AiConfigPageState extends ConsumerState<_AiConfigPage> {
-  final _key = TextEditingController();
-  final _model = TextEditingController();
-  final _base = TextEditingController();
-  Map<String, dynamic>? _cfg;
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  @override
-  void dispose() {
-    _key.dispose();
-    _model.dispose();
-    _base.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    try {
-      final cfg = await ref.read(authRepositoryProvider).api.aiConfigGet();
-      if (!mounted) return;
-      setState(() {
-        _cfg = cfg;
-        // 回填全员共用的默认模型（defaultModel）。cfg['model'] 是本人生效模型——管理员配了
-        // 个人服务时是个人模型名，拿它回填再随保存提交，会把个人模型名写进共享配置。
-        _model.text = (cfg['defaultModel'] ?? '').toString();
-        _base.text = (cfg['baseUrl'] ?? '').toString();
-      });
-    } on ApiFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _error = '配置加载失败：${e.message}');
-    }
-  }
-
-  Future<void> _save() async {
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _busy = true);
-    try {
-      await ref.read(authRepositoryProvider).api.aiConfigPut(
-            apiKey: _key.text.trim().isEmpty ? null : _key.text.trim(),
-            model: _model.text.trim(),
-            baseUrl: _base.text.trim(),
-          );
-      await _load();
-      _key.clear();
-      messenger.showSnackBar(const SnackBar(content: Text('AI 配置已保存')));
-    } on ApiFailure catch (e) {
-      if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text('保存失败：${e.message}'), duration: const Duration(seconds: 3)));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('AI 设置')),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          if (_error != null)
-            Padding(padding: const EdgeInsets.all(4), child: Text(_error!, style: TextStyle(fontSize: 12.5, color: scheme.error))),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(children: [
-                    Expanded(
-                        child: Text('服务状态',
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface))),
-                    Text(
-                      _cfg == null ? '…' : (_cfg!['configured'] == true ? '已配置' : '未配置'),
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: _cfg?['configured'] == true ? JianjiTokens.ok : scheme.error),
-                    ),
-                  ]),
-                  if (_cfg != null) ...[
-                    const SizedBox(height: 6),
-                    Text('当前模型：${_cfg!['model'] ?? '—'} · 每日限额：${_cfg!['dailyLimit'] ?? '—'}',
-                        style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('修改配置', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface)),
-                  const SizedBox(height: 4),
-                  Text('Key 留空 = 不修改现有 Key（防误清空）；查看侧为脱敏显示。',
-                      style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
-                  const SizedBox(height: 10),
-                  TextField(controller: _key, obscureText: true, decoration: const InputDecoration(hintText: 'API Key（留空不改）')),
-                  const SizedBox(height: 8),
-                  TextField(controller: _model, decoration: const InputDecoration(hintText: '对话模型名（如 deepseek-chat）')),
-                  const SizedBox(height: 8),
-                  TextField(controller: _base, decoration: const InputDecoration(hintText: '服务商 Base URL（留空不改）')),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _busy ? null : _save,
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                    child: Text(_busy ? '保存中…' : '保存'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

@@ -32,7 +32,38 @@ function svMatch(note, v) {
   return v.match === 'all' ? inc.every(t => tags.includes(t)) : inc.some(t => tags.includes(t));
 }
 
-function svNotesOf(v) { return allNotesSorted().filter(n => svMatch(n, v)); }
+function svSortNotes(notes, v) {
+  const list = Array.isArray(notes) ? notes.slice() : [];
+  const by = v && v.sortBy;
+  if (!by || by === 'default') return list;
+  const dir = v && v.sortDir === 'asc' ? 1 : -1;
+  list.sort((a, b) => {
+    let cmp = 0;
+    if (by === 'updatedAt' || by === 'createdAt') {
+      cmp = (Number(a[by] || 0) - Number(b[by] || 0)) * dir;
+    } else if (by === 'title') {
+      cmp = String(a.title || '').localeCompare(String(b.title || ''), 'zh') * dir;
+    }
+    if (cmp !== 0) return cmp;
+    const u = Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+    return u !== 0 ? u : String(a.id || '').localeCompare(String(b.id || ''));
+  });
+  return list;
+}
+
+function svSortLabel(v) {
+  const by = v && v.sortBy;
+  if (!by || by === 'default') return '';
+  const asc = v && v.sortDir === 'asc';
+  if (by === 'updatedAt') return '按更新时间（' + (asc ? '最早在前' : '最新在前') + '）';
+  if (by === 'createdAt') return '按创建时间（' + (asc ? '最早在前' : '最新在前') + '）';
+  if (by === 'title') return '按标题（' + (asc ? 'A → Z' : 'Z → A') + '）';
+  return '';
+}
+
+function svNotesOf(v) {
+  return svSortNotes(allNotesSorted().filter(n => svMatch(n, v)), v);
+}
 
 /* ---------- 左栏 ---------- */
 function svRenderSidebar() {
@@ -97,7 +128,8 @@ function svRenderWorkspace() {
   ws.querySelector('.sv-head b').textContent = v.name;
   const cond = (inc.length ? '含标签：' + inc.map(t => '#' + t).join('、') + (v.match === 'all' ? '（全部）' : '') : '全部笔记') +
     ((v.exclude || []).length ? ' · 排除：' + v.exclude.map(t => '#' + t).join('、') : '') +
-    (v.days ? ' · 近 ' + v.days + ' 天' : '');
+    (v.days ? ' · 近 ' + v.days + ' 天' : '') +
+    (svSortLabel(v) ? ' · ' + svSortLabel(v) : '');
   ws.querySelector('.sv-meta').textContent = cond + ' · ' + notes.length + ' 篇';
   ws.querySelectorAll('.sv-mode-sw button').forEach(b => b.classList.toggle('on', b.dataset.svMode === v.mode));
   // Round44：表格分组开关（仅表格形态可见；视图定义内持久化）
@@ -207,77 +239,4 @@ function svDragRetag(noteId, fromTag, toTag, v) {
 }
 
 /* ---------- 表格（Round44 起在 smart-views-table.js：分组折叠+汇总） ---------- */
-
-/* ---------- 新建/编辑弹窗 ---------- */
-function svOpenEditor(viewId) {
-  const v = viewId ? svById(viewId) : { id: 'sv' + Date.now().toString(36), name: '', match: 'any', include: [], exclude: [], days: 0, mode: 'board' };
-  if (!viewId) smartViews.push(v);
-  const allTagNames = allTags().map(([t]) => t).sort((a, b) => a.localeCompare(b, 'zh'));
-  const mask = document.createElement('div');
-  mask.className = 'modal-mask';
-  mask.innerHTML =
-    '<div class="modal" style="width:520px" role="dialog" aria-modal="true">' +
-      '<h3>' + (viewId ? '编辑智能视图' : '新建智能视图') + '</h3>' +
-      '<div class="sv-form-row"><span>名称</span><input class="modal-input" id="svfName" value=""></div>' +
-      '<div class="sv-form-row"><span>含标签</span><div class="sv-chips" id="svfInc"></div></div>' +
-      '<div class="sv-form-row"><span>匹配</span><div class="sv-chips" id="svfMatch">' +
-        '<span class="sv-chip" data-m="any">任一标签即可</span><span class="sv-chip" data-m="all">须包含全部</span></div></div>' +
-      '<div class="sv-form-row"><span>排除标签</span><div class="sv-chips" id="svfEx"></div></div>' +
-      '<div class="sv-form-row"><span>更新时间</span><div class="sv-chips" id="svfDays">' +
-        '<span class="sv-chip" data-d="0">全部</span><span class="sv-chip" data-d="30">近 30 天</span>' +
-        '<span class="sv-chip" data-d="7">近 7 天</span><span class="sv-chip" data-d="1">今天</span></div></div>' +
-      '<div class="sv-form-row"><span>默认形态</span><div class="sv-chips" id="svfMode">' +
-        '<span class="sv-chip" data-m="board">看板（按标签分组）</span><span class="sv-chip" data-m="table">表格</span></div></div>' +
-      '<div class="modal-info">看板中拖动卡片到其他列 = 改笔记标签（可撤销）。视图定义保存在本机。</div>' +
-      '<div class="modal-actions">' +
-        '<button class="ghost-btn" id="svfCancel">取消</button>' +
-        '<button class="ghost-btn primary" id="svfSave">保存视图</button>' +
-      '</div>' +
-    '</div>';
-  document.body.appendChild(mask);
-  const $ = (s) => mask.querySelector(s);
-  $('#svfName').value = v.name;
-  const chip = (text, on, cls, extra) => {
-    const s = document.createElement('span');
-    s.className = 'sv-chip' + (cls ? ' ' + cls : '') + (on ? ' on' : '');
-    s.textContent = text;
-    Object.assign(s.dataset, extra || {});
-    return s;
-  };
-  const incBox = $('#svfInc'), exBox = $('#svfEx');
-  for (const t of allTagNames) {
-    incBox.appendChild(chip('#' + t, (v.include || []).includes(t), '', { tag: t }));
-    exBox.appendChild(chip('#' + t, (v.exclude || []).includes(t), 'ex', { tag: t }));
-  }
-  const syncChips = (box, key) => box.addEventListener('click', (e) => {
-    const c = e.target.closest('.sv-chip');
-    if (!c) return;
-    c.classList.toggle('on');
-    if (key === 'inc') v.include = Array.from(box.querySelectorAll('.on')).map(x => x.dataset.tag);
-    if (key === 'ex') v.exclude = Array.from(box.querySelectorAll('.on')).map(x => x.dataset.tag);
-  });
-  syncChips(incBox, 'inc');
-  syncChips(exBox, 'ex');
-  const seg = (boxSel, attr, key) => $(boxSel).addEventListener('click', (e) => {
-    const c = e.target.closest('.sv-chip');
-    if (!c) return;
-    $(boxSel).querySelectorAll('.sv-chip').forEach(x => x.classList.toggle('on', x === c));
-    v[key] = attr === 'd' ? Number(c.dataset.d) : c.dataset[attr];
-  });
-  seg('#svfMatch', 'm', 'match');
-  seg('#svfDays', 'd', 'days');
-  seg('#svfMode', 'm', 'mode');
-  $('#svfCancel').addEventListener('click', () => {
-    if (!viewId) smartViews = smartViews.filter(x => x.id !== v.id); // 取消新建：撤掉占位
-    mask.remove();
-  });
-  mask.addEventListener('click', (e) => { if (e.target === mask) $('#svfCancel').click(); });
-  $('#svfSave').addEventListener('click', () => {
-    v.name = ($('#svfName').value || '').trim() || '未命名视图';
-    svPersist();
-    mask.remove();
-    svRenderSidebar();
-    svOpen(v.id);
-    toast('智能视图已保存');
-  });
-}
+/* ---------- 新建/编辑弹窗（Round63 起在 smart-view-editor.js：含排序条件） ---------- */

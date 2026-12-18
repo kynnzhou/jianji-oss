@@ -6,8 +6,9 @@
   · 管理员自己忘密：在**服务器本机**运行本脚本直改数据库（绕过一切鉴权，所以只能本地跑）。
 
 用法（在 backend 目录或用绝对路径）：
-  .venv/Scripts/python.exe reset_password.py --user admin
-  .venv/Scripts/python.exe reset_password.py --user admin --db "<数据库文件路径>"  # 指定库文件
+  .venv/Scripts/python.exe reset_password.py --user ZhouKe
+  .venv/Scripts/python.exe reset_password.py --user ZhouKe --pass 新密码123      # 非交互
+  .venv/Scripts/python.exe reset_password.py --user ZhouKe --db D:/bak/data.db  # 指定库文件
 
 行为：
   · 新密码走 main.new_pass_fields（PBKDF2-HMAC-SHA256，自描述格式）——与线上注册/改密同源；

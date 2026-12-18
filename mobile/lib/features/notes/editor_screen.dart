@@ -79,8 +79,24 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     await showEditorMoreSheet(
       context,
       pinned: _draft.pinned,
+      aiExcluded: _draft.aiExcluded,
       canServerOps: _draft.loaded && _draft.noteExistsLocally, // 服务端操作按存在性解禁（审计 L5）
       aiAllowed: aiAllowed,
+      onToggleAiExclude: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final to = !_draft.aiExcluded;
+        try {
+          await ref.read(syncEngineProvider).toggleAiExcluded(_draft.noteId, to);
+          if (!mounted) return;
+          setState(() => _draft.aiExcluded = to);
+          messenger.showSnackBar(SnackBar(
+              content: Text(to ? '已设为「不参与 AI」' : '已恢复参与 AI'),
+              duration: const Duration(seconds: 2)));
+        } on ApiFailure catch (e) {
+          if (!mounted) return;
+          messenger.showSnackBar(SnackBar(content: Text('设置失败：${e.message}'), duration: const Duration(seconds: 3)));
+        }
+      },
       onPin: () async {
         final messenger = ScaffoldMessenger.of(context);
         final to = !_draft.pinned;

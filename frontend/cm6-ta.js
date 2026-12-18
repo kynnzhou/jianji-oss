@@ -40,6 +40,14 @@ window.__jjTaBackend = function () {
       if (pos !== ta.selectionEnd) return;
       const ls = P.lineStartOf(ta.value, pos);
       const lineText = ta.value.slice(ls, pos);
+      const cb = P.codeBlockEnter ? P.codeBlockEnter(ta.value, pos) : null;
+      if (cb) {
+        e.preventDefault();
+        const ins = '\n' + cb.indent;
+        insert(pos, pos, ins, pos + ins.length, pos + ins.length);
+        fireChange();
+        return;
+      }
       const prefix = P.listContPrefix(lineText);
       if (prefix === null) return; // 非列表行保持默认换行
       e.preventDefault();

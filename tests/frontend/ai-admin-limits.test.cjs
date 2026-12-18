@@ -44,7 +44,7 @@ function wiringChecks() {
   assert.ok(adminOpen > 0 && cardAt > adminOpen && cardAt < adminClose,
     '卡必须落在管理员区（#aiAdminSection）内——普通成员看不到');
   const chatCardAt = indexHtml.indexOf('<h4>对话服务</h4>');
-  assert.ok(chatCardAt > 0 && cardAt > chatCardAt && cardAt - chatCardAt < 2000, '卡必须紧跟在「对话服务」卡之后');
+  assert.ok(chatCardAt > 0 && cardAt > chatCardAt && cardAt - chatCardAt < 2400, '卡必须紧跟在「对话服务」卡之后');
   assert.ok(card.includes('settings-admin-badge'), '卡头要带「管理员」徽章');
 
   // 与设计稿（方案 A）逐字一致：只允许比稿内多一句初始占位（稿内由脚本立即填充）
@@ -58,7 +58,7 @@ function wiringChecks() {
     'ai-admin-limits.js 在 chat.js 之后加载（挂钩由 chat.js 运行时调用）');
   const sw = fe('sw.js');
   assert.ok(sw.includes("'/ai-admin-limits.js'"), 'sw.js 预缓存必须含 ai-admin-limits.js');
-  assert.ok(sw.includes('jianji-static-v86'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v88'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.settings-note-warn'), 'style.css 必须有打开后的提醒配色');
   const chatJs = fe('chat.js');
   assert.ok(/function renderAiSettingsMeta\(d\) \{[\s\S]*?renderAiAdminLimits\(d && d\.canEdit \? d : null\)/.test(chatJs),

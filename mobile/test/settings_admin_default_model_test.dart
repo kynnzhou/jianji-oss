@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('安卓管理员 AI 设置页：模型输入框回填自 defaultModel，不是本人生效模型 model', () {
-    final src = File('lib/features/settings/settings_screen.dart').readAsStringSync();
+    final src = File('lib/features/settings/ai_config_page.dart').readAsStringSync();
     expect(
       src,
       contains("_model.text = (cfg['defaultModel'] ?? '').toString();"),

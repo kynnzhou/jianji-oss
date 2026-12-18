@@ -78,6 +78,7 @@ function updRender(r) {
     if (!installer) {
       body.innerHTML = description + updDeployHint(delivery, canManage) + date + '</div>';
       updBindCopy(body);
+      if (typeof updRenderSafetyNote === 'function') updRenderSafetyNote(body, delivery);
       return;
     }
     const autoKey = updAutoKey(delivery, files, canManage);
@@ -101,6 +102,7 @@ function updRender(r) {
         '<div class="modal-info" style="margin-top:10px">有新版本可用。升级由管理员在「设置 → 关于与更新」里下载安装，装完后所有人都会用到新版本。</div>') +
       '<div id="updSrvDl" class="modal-info" style="margin-top:8px" hidden></div>' +
       date + ' · 全部下载均经 SHA-256 校验（清单已验签）</div>';
+    if (typeof updRenderSafetyNote === 'function') updRenderSafetyNote(body, delivery);
     body.querySelectorAll('[data-upd-key]').forEach(btn => {
       // key 取自按钮 data 属性——1.0.17~1.0.20 误引了上方 .map(key=>) 的形参名，
       // 作用域里不存在该变量，点击即 ReferenceError 静默失败（两个下载按钮全死）

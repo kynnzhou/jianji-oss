@@ -50,11 +50,53 @@ if TEST_DB.exists():
 import main  # noqa: E402
 from tests.asgi_client import AsgiClient as TestClient  # noqa: E402
 
-# 测试期把配置文件位置指到隔离目录（2026-11-24）：有用例会保存 AI 配置，后端把 AI 配置整块写回
-# CONFIG_PATH——不改的话这份文件会真的落在 JIANJI_CONFIG_PATH 指向的地方（没设该变量时就是
-# 宿主的 backend/config.yaml，等于跑一次测试改一次真实配置）。必须在 import main 之后、
-# 任何用例执行之前改：读取（CFG = load_config()）已在 import 时完成，写入点都是运行时取这个全局。
-main.CONFIG_PATH = TEST_DATA / "config.test.yaml"
+# 测试期隔离 AI 配置与后台 OCR。普通用例不连接真实上游；专项 OCR 用例同步调用原函数并 mock 上游。
+def _isolate_test_ai(host, config_path):
+    host.CONFIG_PATH = config_path
+    host.AI_CFG.clear()
+    real_ocr_async = host._ocr_async
+    submit = host._OCR_EXECUTOR.submit
+
+    def submit_without_background_ocr(fn, *args, **kwargs):
+        if fn is real_ocr_async:
+            return submit(lambda: None)
+        return submit(fn, *args, **kwargs)
+
+    host._OCR_EXECUTOR.submit = submit_without_background_ocr
+    host._ocr_upstream = lambda _cfg, _data, _mime: ""
+
+
+_REAL_OCR_ASYNC = main._ocr_async
+_isolate_test_ai(main, TEST_DATA / "config.test.yaml")
+
+
+class TestTestHarnessIsolation(unittest.TestCase):
+    def test_reapplied_ocr_stub_drops_only_background_ocr(self):
+        from types import SimpleNamespace
+
+        class Executor:
+            def __init__(self):
+                self.submitted = []
+
+            def submit(self, fn, *args, **kwargs):
+                self.submitted.append((fn, args, kwargs))
+                return len(self.submitted)
+
+        ocr = lambda *_args: None
+        other = lambda *_args: None
+        executor = Executor()
+        host = SimpleNamespace(CONFIG_PATH=None, AI_CFG={"api_key": "host-secret"},
+                               _ocr_async=ocr, _OCR_EXECUTOR=executor, _ocr_upstream=None)
+        config_path = TEST_DATA / "guard-config.yaml"
+
+        _isolate_test_ai(host, config_path)
+        host._OCR_EXECUTOR.submit(ocr, "attachment")
+        host._OCR_EXECUTOR.submit(other, "task")
+
+        self.assertEqual(host.CONFIG_PATH, config_path)
+        self.assertEqual(host.AI_CFG, {})
+        self.assertEqual(executor.submitted[0][1:], ((), {}))
+        self.assertEqual(executor.submitted[1], (other, ("task",), {}))
 
 # 测试期把 PBKDF2 迭代数降到 1000：真实配置 600k 单次约 160ms，全套几十次登录会从
 # 2 秒拖到十几秒。真实配置值本身由 TestV_PasswordHashing.test_58 单独断言。
@@ -914,6 +956,7 @@ class TestZ_BootstrapFixture(unittest.TestCase):
         if TEST_DB2.exists():
             TEST_DB2.unlink()
         importlib.reload(main)
+        _isolate_test_ai(main, TEST_DATA / "config.test.yaml")
         c2 = TestClient(main.app)
         self.assertEqual(c2.post("/api/auth/register", json={"name": "迁移用户", "pass": "迁移密码2026"}).status_code, 200)
         d = c2.post("/api/auth/login", json={"name": "迁移用户", "pass": "迁移密码2026"}).json()
@@ -2001,7 +2044,7 @@ class TestZ5_Phase2Boost(unittest.TestCase):
         orig = main._ocr_upstream
         main._ocr_upstream = fake_ocr
         try:
-            main._ocr_async(r.json()["id"])  # 直接同步调用（线程逻辑同一函数）
+            _REAL_OCR_ASYNC(r.json()["id"])  # 直接同步调用原函数；线程逻辑同一函数
             conn = main.get_db()
             try:
                 row = conn.execute("SELECT ocr_text FROM attachments WHERE path = ?", (path,)).fetchone()
@@ -3140,6 +3183,30 @@ class TestZ9_AuditFixes(unittest.TestCase):
         self.assertIn(["z9h1", "z9h5"], g["edges"])
 
 
+def _make_text_pdf(text: str) -> bytes:
+    """构造一份带标准 Helvetica 文本层的最小 PDF（零外部依赖，跨 pypdfium2 / 其他阅读器均可读出）。"""
+    safe = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    stream = f"BT /F1 12 Tf 72 720 Td ({safe}) Tj ET".encode("ascii")
+    objs = [
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+        b"3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj\n",
+        b"4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+        f"5 0 obj << /Length {len(stream)} >> stream\n".encode("ascii") + stream + b"\nendstream endobj\n",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = [0]
+    for obj in objs:
+        offsets.append(len(out))
+        out.extend(obj)
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets[1:]:
+        out.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    out.extend(f"trailer << /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode("ascii"))
+    return bytes(out)
+
+
 class TestBatch2_UniversalImport(unittest.TestCase):
     """第十六轮：统一导入中心共享解析、无副作用预检、确认写入和重复处理。"""
 
@@ -3227,13 +3294,7 @@ class TestBatch2_UniversalImport(unittest.TestCase):
 
     @staticmethod
     def _pdf():
-        import pymupdf as fitz
-        doc = fitz.open()
-        page = doc.new_page()
-        page.insert_text((72, 72), "PDF import text")
-        data = doc.tobytes()
-        doc.close()
-        return data
+        return _make_text_pdf("PDF import text")
 
     def test_01_parsers_cover_declared_formats(self):
         from importers import parse_import
@@ -3397,6 +3458,8 @@ class TestBatch4_AIIsolation(unittest.TestCase):
 
     def setUp(self):
         import tempfile as _tf
+        # 先等全局后台助手/嵌入任务结束，再归一化共享 AI 并发槽；否则 worker 可能仍持有槽位。
+        main._BG_QUEUE.join()
         self._old_cfg = dict(main.AI_CFG)
         self._old_path = main.CONFIG_PATH
         main.CONFIG_PATH = Path(_tf.gettempdir()) / "jianji-test-b4.yaml"
@@ -3448,6 +3511,7 @@ class TestBatch4_AIIsolation(unittest.TestCase):
 
     def test_02_assist_429_when_saturated(self):
         self._sync_note("b4n1", "B4笔记", "正文")
+        main._BG_QUEUE.join()
         self._saturate()
         try:
             r = self.client.post("/api/ai/assist", json={"noteId": "b4n1"}, headers=self.H)
@@ -3782,6 +3846,7 @@ class TestRound22Hardening(unittest.TestCase):
 
     def test_05_auto_assist_failure_refunds_quota(self):
         self._sync_note("r22assist", "字" * 140)
+        main._BG_QUEUE.join()
         conn = main.get_db()
         try:
             conn.execute("INSERT INTO ai_prefs(user_id,auto_summary,auto_tag_mode) VALUES(?,?,?)"
@@ -6831,31 +6896,37 @@ class TestZZZZZZZC_SecurityFix2026_11(unittest.TestCase):
         self.assertIn("正文一段", note["content"], "图片超限不影响正文导入")
 
     def _pdf(self, pages):
-        import pymupdf as fitz
-        doc = fitz.open()
+        import io
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument.new()
         for width in pages:
-            if width:
-                doc.new_page(width=width, height=width)
-            else:
-                page = doc.new_page()
-                page.insert_text((72, 72), "Hello text page")
-        data = doc.tobytes(deflate=True)
+            side = width if width else 595
+            page = doc.new_page(side, side)
+            page.close()
+        buf = io.BytesIO()
+        doc.save(buf)
         doc.close()
-        return data
+        return buf.getvalue()
 
     def test_09_import_pdf_render_caps(self):
         import importers as imp
+        import struct
         import time
-        note, assets, _ = imp._pdf_file(self._pdf([0, 0]), "文字.pdf", "导入", "文字.pdf")
+
+        def png_size(raw: bytes) -> tuple[int, int]:
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n", "扫描页输出必须是合法 PNG")
+            return struct.unpack(">II", raw[16:24])
+
+        note, assets, _ = imp._pdf_file(_make_text_pdf("Hello text page"), "文字.pdf", "导入", "文字.pdf")
         self.assertIn("Hello text page", note["content"])
         t0 = time.perf_counter()
         note, assets, _ = imp._pdf_file(self._pdf([7200]), "巨页.pdf", "导入", "巨页.pdf")   # 修复前 1.08 亿像素/1.5 秒
         self.assertLess(time.perf_counter() - t0, 1.5)
-        pix = fitz_pix = __import__("pymupdf").Pixmap(assets[0]["data"])
-        self.assertLessEqual(max(pix.width, pix.height), imp.PDF_MAX_SIDE_PX, "单页最长边像素必须封顶")
+        w, h = png_size(assets[0]["data"])
+        self.assertLessEqual(max(w, h), imp.PDF_MAX_SIDE_PX, "单页最长边像素必须封顶")
         note, assets, _ = imp._pdf_file(self._pdf([595]), "常规.pdf", "导入", "常规.pdf")
-        pix = fitz_pix = __import__("pymupdf").Pixmap(assets[0]["data"])
-        self.assertEqual((pix.width, pix.height), (893, 893), "A4 宽度的页仍按 1.5 倍渲染（常规文档不受影响）")
+        w, h = png_size(assets[0]["data"])
+        self.assertEqual((w, h), (893, 893), "A4 宽度的页仍按 1.5 倍渲染（常规文档不受影响）")
         with self.assertRaises(imp.ImportFormatError):
             imp._pdf_file(self._pdf([100] * (imp.PDF_MAX_PAGES + 1)), "厚.pdf", "导入", "厚.pdf")
         note, assets, warnings = imp._pdf_file(self._pdf([300] * 260), "扫描.pdf", "导入", "扫描.pdf")
@@ -7762,11 +7833,28 @@ class TestRound51NoteAiExcluded(_R51Case):
     def test_g_open_api_cannot_read_it_back(self):
         """开放接口：列表/读取/大纲一律读不到；写入照常允许，但回包不带回标题与正文。"""
         h, uid = self._setup("r51-noai-g")
+        self._sync(h, [self._note(self._id('x'), "机密火凤凰的正文" * 20, "机密火凤凰笔记", tags=["私密独有标签"]),
+                       self._note(self._id('y'), "普通笔记里也提到机密火凤凰" * 10, "普通笔记", tags=["公开标签"])], client=None)
         tok = self.client.post("/api/tokens", json={"name": "r51 开放接口令牌"}, headers=h).json()["token"]
         P = {"X-Access-Token": tok}
         ids = lambda r: [n["id"] for n in r.json()["items"]]
         self.assertEqual(ids(self.client.get("/api/open/v1/notes", headers=P)), [self._id('y')])
         self.assertEqual(ids(self.client.get(f"/api/open/v1/notes?notebook_id={self._id('nb')}", headers=P)), [self._id('y')])
+        notebooks = self.client.get("/api/open/v1/notebooks", headers=P).json()["items"]
+        self.assertEqual(sum(book["noteCount"] for book in notebooks), 1, "笔记本计数不包含不参与 AI 的笔记")
+        self.assertEqual(self.client.get("/api/open/v1/tags", headers=P).json()["items"],
+                         [{"tag": "公开标签", "count": 1}], "开放 API 标签聚合不暴露私密笔记标签")
+        conn = main.get_db()
+        try:
+            self.assertEqual(main._known_tags_for_assist(conn, uid), ["公开标签"], "AI 标签建议不带出私密笔记标签")
+        finally:
+            conn.close()
+        seen = self._fake_upstream(json.dumps({"summary": "s", "tags": ["公开标签"]}, ensure_ascii=False))
+        assist = self.client.post("/api/ai/assist", json={"noteId": self._id('y')}, headers=h)
+        self.assertEqual(assist.status_code, 200, assist.text[:200])
+        user_msg = next(m["content"] for m in seen[-1]["messages"] if m["role"] == "user")
+        self.assertIn("公开标签", user_msg)
+        self.assertNotIn("私密独有标签", user_msg, "私密笔记标签不得进入上游提示词")
         self.assertEqual(self.client.get(f"/api/open/v1/notes/{self._id('x')}", headers=P).status_code, 404)
         self.assertEqual(self.client.get(f"/api/open/v1/notes/{self._id('x')}?section=1", headers=P).status_code, 404)
         self.assertEqual(self.client.get(f"/api/open/v1/notes/{self._id('x')}/outline", headers=P).status_code, 404)
@@ -7839,13 +7927,21 @@ class TestRound51NoteAiExcluded(_R51Case):
                          {k: [v] for k, v in expected.items()})
         # 用户搜索：有没有带登录会话决定是否过滤（令牌调用方 = MCP / 快捷指令等外部应用）
         self.assertIn("for_ai=not _session_token_of(request)", py)
-        # 按条件取笔记给 AI 的查询：检索 / 问答当前笔记 / agent 来源 / 向量化 / 语义补召回 / 自动摘要 /
-        # _ai_readable_note / 开放接口列表 / 周报，共 9 处带 AI_VISIBLE_SQL（向量重建那处是字符串拼接）
-        self.assertEqual(py.count("AI_VISIBLE_SQL}"), 9, "按条件取笔记给 AI 的查询必须带 AI_VISIBLE_SQL；新增一处就更新这个数")
-        self.assertIn("n.\" + AI_VISIBLE_SQL +", py, "向量重建任务同样跳过")
+        # 按条件取笔记给 AI 的查询（Round63 起统一走 _ai_visible_sql 同时约束单篇与笔记本级开关）：
+        # 用 AST 统计真实调用（不受注释干扰）：12 处 SQL 调用点（标签计数 / 检索 / 问答当前笔记 / agent 来源 /
+        # 单篇向量化 / 语义补召回 / 自动摘要 / _ai_readable_note / 开放接口列表 / 笔记本计数 / 周报 / embeddings_status）
+        vis_calls = sum(
+            1 for node in ast.walk(ast.parse(py))
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_ai_visible_sql"
+        )
+        self.assertEqual(vis_calls, 14,
+                         "按条件取笔记给 AI 的查询必须走 _ai_visible_sql；新增一处就更新这个数")
+        self.assertIn('+ _ai_visible_sql("n") +', py, "向量重建与向量统计必须走 _ai_visible_sql('n')")
+        self.assertIn("COALESCE(nb.ai_excluded, 0) = 0", py, "开放接口笔记本列表必须排除不参与 AI 的笔记本")
+        self.assertIn("COALESCE(ai_excluded, 0) = 0", py, "AI 动手模式目标笔记本必须排除不参与 AI 的笔记本")
         for fn in ("_ai_readable_note", "_agent_owned_note"):
             body = py.split("def " + fn + "(", 1)[1].split("\ndef ", 1)[0]
-            self.assertTrue("AI_VISIBLE_SQL" in body or "_is_ai_excluded(" in body, fn + " 必须判「不参与 AI」")
+            self.assertTrue("_ai_visible_sql(" in body or "_is_ai_excluded(" in body, fn + " 必须判「不参与 AI」")
         # 读全文 / 大纲 / 历史版本，以及要先读原文才能匹配的「只改一段」和会带回正文的「回到上一版」：
         # 给外部应用的按 id 取笔记出口都必须判「不参与 AI」（Round54 新增后三个）
         for fn in ("open_get", "open_note_outline", "open_revisions", "open_replace", "open_revert"):
@@ -9375,6 +9471,9 @@ class TestRound55DeleteUserLeavesNothing(_R51Case):
         "agent_ops": lambda u, t: ("INSERT INTO agent_ops (id, user_id, batch_id, op, args_json, before_json, created_at)"
                                    " VALUES (?,?,?,'add_tags','{}',?,1)",
                                    (t + "op1", u, "batch-" + t, '{"title":"标题","content":"改动前的全文"}')),
+        "open_write_log": lambda u, t: ("INSERT INTO open_write_log (id, user_id, token_id, token_name, action, note_id, note_title, created_at)"
+                                        " VALUES (?,?,?,?,'update',?,?,1)",
+                                        (t + "wl1", u, t + "pt", "令牌", t + "n1", "标题")),
         "personal_tokens": lambda u, t: ("INSERT INTO personal_tokens (id, user_id, name, token_hash, created_at)"
                                          " VALUES (?,?,?,?,1)", (t + "pt", u, "令牌", "hash-" + t)),
         "sessions": lambda u, t: ("INSERT INTO sessions (token, user_id, created_at, token_hash) VALUES (?,?,1,?)",
@@ -9384,7 +9483,8 @@ class TestRound55DeleteUserLeavesNothing(_R51Case):
     }
     # 「转移给接收人」模式下跟着内容走的表；其余个人凭据 / 配置不迁移、当场清
     MOVED = ("notes", "notebooks", "note_revisions", "links", "shares", "note_vectors", "conversations",
-             "messages", "attachments", "templates", "weekly_reports", "import_fingerprints", "agent_ops")
+             "messages", "attachments", "templates", "weekly_reports", "import_fingerprints", "agent_ops",
+             "open_write_log")
 
     def _user_tables(self):
         conn = main.get_db()
@@ -9796,6 +9896,681 @@ class TestRound55RequestStallTimeout(unittest.TestCase):
         p.cycle = Cycle()
         fire(p)
         self.assertEqual((p.transport.closes, len(p.loop.queue)), (0, 0))
+
+
+class TestRound63PracticalAndGovernance(unittest.TestCase):
+    """Round63 实用度与治理回归：语义检索治理、笔记本级不参与 AI、令牌有效期、AI 连通测试、
+    反链稳定排序、flomo HTML/ZIP 导入。"""
+
+    import io as _io
+    import urllib.error as _urllib_error
+    import uuid as _uuid
+    import zipfile as _zipfile
+
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(main.app)
+        if ADMIN_H:
+            cls.H = dict(ADMIN_H)
+            r = cls.client.get("/api/me", headers=cls.H)
+            assert r.status_code == 200, r.text
+            cls.admin_id = r.json()["user"]["id"]
+        else:
+            r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            if r.status_code != 200:
+                cls.client.post("/api/auth/register", json={"name": "周可", "pass": "pass1234"})
+                r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            tok = r.json()["token"]
+            cls.H = {"X-Auth-Token": tok}
+            cls.admin_id = r.json()["user"]["id"]
+            cls._logout_admin_tok = tok
+
+    @classmethod
+    def tearDownClass(cls):
+        tok = getattr(cls, "_logout_admin_tok", "")
+        if tok:
+            cls.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+
+    def _mk_user(self, prefix: str):
+        name = f"{prefix}-{self._uuid.uuid4().hex[:6]}"
+        r = self.client.post("/api/auth/register", json={"name": name, "pass": "User12345!"}, headers=self.H)
+        self.assertEqual(r.status_code, 200, r.text)
+        lr = self.client.post("/api/auth/login", json={"name": name, "pass": "User12345!", "mode": "token"})
+        self.assertEqual(lr.status_code, 200, lr.text)
+        tok = lr.json()["token"]
+        uid = lr.json()["user"]["id"]
+        h = {"X-Auth-Token": tok}
+        return h, uid, name, tok
+
+    def _cleanup_user(self, uid: str, name: str, tok: str = ""):
+        if tok:
+            self.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+        self.client.delete(f"/api/users/{uid}?mode=purge", headers=self.H)
+
+    def test_01_semantic_status_per_user_isolation_and_safe_error(self):
+        """语义索引重建进度与失败状态只对所属用户可见，且不泄漏密钥/原始上游 URL。"""
+        ha, uida, _, toka = self._mk_user("r63-emb-a")
+        hb, uidb, _, tokb = self._mk_user("r63-emb-b")
+        real_state = dict(main._embed_rebuild_state)
+        try:
+            # 模拟用户 A 重建失败（异常含敏感假 Key 与内网地址）
+            err = self._urllib_error.HTTPError(
+                "http://10.0.0.5:9999/v1/embeddings?key=sk-secret", 401, "Unauthorized", {}, None
+            )
+            safe = main._safe_embed_error(err)
+            self.assertIn("认证失败", safe)
+            self.assertNotIn("sk-secret", safe)
+            self.assertNotIn("10.0.0.5", safe)
+
+            main._embed_rebuild_state.update(
+                running=False, total=8, done=3, user_id=uida, at=main.now_ms(),
+                error=safe, error_at=main.now_ms(),
+            )
+            sa = self.client.get("/api/ai/embeddings/status", headers=ha).json()
+            sb = self.client.get("/api/ai/embeddings/status", headers=hb).json()
+            self.assertEqual((sa["rebuildTotal"], sa["rebuildDone"], sa["lastError"]), (8, 3, safe))
+            self.assertEqual((sb["rebuildTotal"], sb["rebuildDone"], sb["lastError"]), (0, 0, ""))
+        finally:
+            main._embed_rebuild_state.update(**real_state)
+            self._cleanup_user(uida, "", toka)
+            self._cleanup_user(uidb, "", tokb)
+
+    def test_02_notebook_ai_excluded_end_to_end(self):
+        """笔记本级「不参与 AI」：整本从检索/开放接口/MCP/标签统计/AI 助手/语义状态中隔离，且同步不覆盖。"""
+        ha, uida, _, toka = self._mk_user("r63-nbex")
+        nb_secret = "nbsec" + self._uuid.uuid4().hex[:6]
+        nb_open = "nbopn" + self._uuid.uuid4().hex[:6]
+        n_sec = "nsec" + self._uuid.uuid4().hex[:6]
+        n_open = "nopn" + self._uuid.uuid4().hex[:6]
+        try:
+            # 通过 sync 创建 2 个笔记本与 2 篇笔记（各自带独特标签）
+            r = self.client.post("/api/notes/sync", headers=ha, json={
+                "clientId": "test-r63",
+                "upsertNotebooks": [
+                    {"id": nb_secret, "name": "机密本", "createdAt": 1000},
+                    {"id": nb_open, "name": "公开本", "createdAt": 2000},
+                ],
+                "upsertNotes": [
+                    {"id": n_sec, "notebookId": nb_secret, "title": "私密方案", "content": "绝密火凤凰方案正文内容超过十个字",
+                     "tags": ["火凤凰私密标签"], "createdAt": 3000, "updatedAt": 3000},
+                    {"id": n_open, "notebookId": nb_open, "title": "公开方案", "content": "普通白皮书内容超过十个字",
+                     "tags": ["白皮书公开标签"], "createdAt": 4000, "updatedAt": 4000},
+                ],
+            })
+            self.assertEqual(r.status_code, 200, r.text)
+
+            # 给两篇都塞入向量，确认关闭笔记本开关后会清掉机密本向量且状态计数同步排除
+            conn = main.get_db()
+            try:
+                main._embed_store(conn, uida, n_sec, [1.0, 0.0], "m-test")
+                main._embed_store(conn, uida, n_open, [1.0, 0.0], "m-test")
+                conn.commit()
+            finally:
+                conn.close()
+
+            # 打开机密本的「不参与 AI」
+            ex = self.client.put(f"/api/notebooks/{nb_secret}/ai-excluded", headers=ha, json={"excluded": True})
+            self.assertEqual(ex.status_code, 200, ex.text)
+            self.assertTrue(ex.json()["aiExcluded"])
+
+            # 向量应已清除；另一篇仍在
+            conn = main.get_db()
+            try:
+                self.assertIsNone(conn.execute("SELECT 1 FROM note_vectors WHERE note_id = ?", (n_sec,)).fetchone())
+                self.assertIsNotNone(conn.execute("SELECT 1 FROM note_vectors WHERE note_id = ?", (n_open,)).fetchone())
+            finally:
+                conn.close()
+
+            # 再次 sync 同名/更新笔记本名，不得清掉 ai_excluded
+            r2 = self.client.post("/api/notes/sync", headers=ha, json={
+                "clientId": "test-r63",
+                "upsertNotebooks": [{"id": nb_secret, "name": "机密本改名", "createdAt": 1000}],
+                "upsertNotes": [],
+            })
+            self.assertEqual(r2.status_code, 200, r2.text)
+            nbs = {b["id"]: b for b in self.client.get("/api/notes", headers=ha).json()["notebooks"]}
+            self.assertTrue(nbs[nb_secret]["aiExcluded"], "客户端 sync 不得覆盖笔记本的 ai_excluded")
+            self.assertEqual(nbs[nb_secret]["name"], "机密本改名")
+
+            # 开放接口 / MCP 侧：看不到机密本、看不到机密笔记、看不到机密标签、按 id 读回 404
+            pat = self.client.post("/api/tokens", headers=ha, json={"name": "nb-test"}).json()["token"]
+            ph = {"X-Access-Token": pat}
+            open_nbs = [x["id"] for x in self.client.get("/api/open/v1/notebooks", headers=ph).json()["items"]]
+            self.assertIn(nb_open, open_nbs)
+            self.assertNotIn(nb_secret, open_nbs, "不参与 AI 的笔记本不得出现在开放接口/MCP 笔记本列表")
+
+            open_notes = [x["id"] for x in self.client.get("/api/open/v1/notes", headers=ph).json()["items"]]
+            self.assertIn(n_open, open_notes)
+            self.assertNotIn(n_sec, open_notes)
+
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{n_sec}", headers=ph).status_code, 404)
+
+            open_tags = [x["tag"] for x in self.client.get("/api/open/v1/tags", headers=ph).json()["items"]]
+            self.assertIn("白皮书公开标签", open_tags)
+            self.assertNotIn("火凤凰私密标签", open_tags)
+
+            # 开放接口往机密笔记追加内容时，回包不得回传标题与正文
+            ap = self.client.post(f"/api/open/v1/notes/{n_sec}/append", headers=ph, json={"text": "追加一行"})
+            self.assertEqual(ap.status_code, 200, ap.text)
+            self.assertNotIn("title", ap.json()["note"])
+            self.assertNotIn("content", ap.json()["note"])
+
+            # 个人检索（PAT 通道 = for_ai）搜不到，AI 摘要/助手也拒掉
+            self.assertEqual(
+                [x["id"] for x in self.client.get("/api/search", params={"q": "火凤凰"}, headers=ph).json()["hits"]],
+                [],
+            )
+            # AI 标签建议候选也不得包含私密笔记本里的标签
+            conn = main.get_db()
+            try:
+                self.assertNotIn("火凤凰私密标签", main._known_tags_for_assist(conn, uida))
+            finally:
+                conn.close()
+
+            # 关闭笔记本级开关 → 恢复可见
+            un = self.client.put(f"/api/notebooks/{nb_secret}/ai-excluded", headers=ha, json={"excluded": False})
+            self.assertEqual(un.status_code, 200)
+            self.assertFalse(un.json()["aiExcluded"])
+            open_nbs2 = [x["id"] for x in self.client.get("/api/open/v1/notebooks", headers=ph).json()["items"]]
+            self.assertIn(nb_secret, open_nbs2)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{n_sec}", headers=ph).status_code, 200)
+        finally:
+            self._cleanup_user(uida, "", toka)
+
+    def test_03_personal_token_expiry(self):
+        """短期个人令牌：支持 expiresInDays（1..3650），过期后开放 API 与 MCP 入口统一 401。"""
+        ha, uida, _, toka = self._mk_user("r63-pat")
+        try:
+            # 非法天数 → 400
+            self.assertEqual(self.client.post("/api/tokens", headers=ha, json={"name": "bad", "expiresInDays": -1}).status_code, 400)
+            self.assertEqual(self.client.post("/api/tokens", headers=ha, json={"name": "bad", "expiresInDays": 3651}).status_code, 400)
+
+            # 7 天短期令牌
+            r7 = self.client.post("/api/tokens", headers=ha, json={"name": "7天短期", "expiresInDays": 7})
+            self.assertEqual(r7.status_code, 200, r7.text)
+            d7 = r7.json()
+            self.assertIsNotNone(d7["expiresAt"])
+            self.assertGreater(d7["expiresAt"], main.now_ms() + 6 * 86400 * 1000)
+            self.assertEqual(self.client.get("/api/open/v1/notes", headers={"X-Access-Token": d7["token"]}).status_code, 200)
+
+            # 长期令牌（不传或传 0）
+            r0 = self.client.post("/api/tokens", headers=ha, json={"name": "长期令牌", "expiresInDays": 0})
+            self.assertEqual(r0.status_code, 200)
+            self.assertIsNone(r0.json()["expiresAt"])
+
+            # 把 7 天令牌改成已过期 → 列表标 expired=True，调用开放接口回 401
+            conn = main.get_db()
+            try:
+                conn.execute("UPDATE personal_tokens SET expires_at = ? WHERE id = ?",
+                             (main.now_ms() - 60_000, d7["id"]))
+                conn.commit()
+            finally:
+                conn.close()
+            items = {x["id"]: x for x in self.client.get("/api/tokens", headers=ha).json()["items"]}
+            self.assertTrue(items[d7["id"]]["expired"])
+            self.assertFalse(items[r0.json()["id"]]["expired"])
+            self.assertEqual(
+                self.client.get("/api/open/v1/notes", headers={"X-Access-Token": d7["token"]}).status_code,
+                401,
+            )
+            self.assertEqual(
+                self.client.get("/api/open/v1/notes", headers={"X-Access-Token": r0.json()["token"]}).status_code,
+                200,
+            )
+        finally:
+            self._cleanup_user(uida, "", toka)
+
+    def test_04_ai_test_connectivity_and_ssrf_guard(self):
+        """AI 连通测试：管理员全局测试可用；普通用户禁止 target=global 且个人地址必过 SSRF 闸。"""
+        ha, uida, _, toka = self._mk_user("r63-aitest")
+        orig_models = main._list_upstream_models
+        orig_stream = main._ai_stream_upstream
+        orig_cfg = dict(main.AI_CFG)
+        try:
+            # 普通用户禁止借 target=global 测全局配置
+            r_forbid = self.client.post("/api/ai/test", headers=ha, json={"target": "global"})
+            self.assertEqual(r_forbid.status_code, 403)
+
+            # 普通用户填内网/回环地址 → 被个人上游地址闸拦下（400）
+            r_ssrf = self.client.post("/api/ai/test", headers=ha, json={
+                "baseUrl": "http://127.0.0.1:11434/v1", "apiKey": "k", "model": "llama3",
+            })
+            self.assertEqual(r_ssrf.status_code, 400)
+
+            # 合法公网个人地址（mock 上游）→ 返回 latencyMs 与模型列表
+            main._list_upstream_models = lambda cfg: ["demo-chat", "demo-pro"]
+            class _FakeResp:
+                def __enter__(self): return self
+                def __exit__(self, *a): pass
+                def read(self): return b'{"choices":[{"message":{"content":"pong"}}]}'
+            main._ai_stream_upstream = lambda cfg, payload: _FakeResp()
+
+            # 绕过真实 DNS 解析：直接用公网 IP 字面量 1.1.1.1（过 _assert_personal_upstream 的公网校验）
+            r_ok = self.client.post("/api/ai/test", headers=ha, json={
+                "baseUrl": "https://1.1.1.1/v1", "apiKey": "sk-test", "model": "demo-chat",
+            })
+            self.assertEqual(r_ok.status_code, 200, r_ok.text)
+            body = r_ok.json()
+            self.assertTrue(body["ok"])
+            self.assertIn("demo-chat", body["models"])
+            self.assertEqual(body["model"], "demo-chat")
+
+            # 上游返回 401 → 安全文案（不泄漏内部信息）
+            def _boom_401(cfg):
+                raise self._urllib_error.HTTPError("https://1.1.1.1/v1/models", 401, "Unauthorized", {}, None)
+            main._list_upstream_models = _boom_401
+            r_bad = self.client.post("/api/ai/test", headers=ha, json={
+                "baseUrl": "https://1.1.1.1/v1", "apiKey": "sk-bad", "model": "",
+            })
+            self.assertEqual(r_bad.status_code, 502)
+            self.assertIn("认证失败", r_bad.json()["detail"])
+        finally:
+            main._list_upstream_models = orig_models
+            main._ai_stream_upstream = orig_stream
+            main.AI_CFG.clear()
+            main.AI_CFG.update(orig_cfg)
+            self._cleanup_user(uida, "", toka)
+
+    def test_05_backlinks_deterministic_order(self):
+        """反链接口按 updated_at DESC, id ASC 稳定排序。"""
+        ha, uida, _, toka = self._mk_user("r63-bl")
+        try:
+            target_id = "bltgt" + self._uuid.uuid4().hex[:6]
+            s1 = "blsrc1" + self._uuid.uuid4().hex[:6]
+            s2 = "blsrc2" + self._uuid.uuid4().hex[:6]
+            s3 = "blsrc3" + self._uuid.uuid4().hex[:6]
+            r = self.client.post("/api/notes/sync", headers=ha, json={
+                "clientId": "test-bl",
+                "upsertNotebooks": [{"id": "nbbl" + uida[:6], "name": "双链本", "createdAt": 1000}],
+                "upsertNotes": [
+                    {"id": target_id, "notebookId": "nbbl" + uida[:6], "title": "目标页", "content": "正文",
+                     "createdAt": 1000, "updatedAt": 1000},
+                    {"id": s1, "notebookId": "nbbl" + uida[:6], "title": "来源旧", "content": "引用 [[目标页]]",
+                     "createdAt": 2000, "updatedAt": 2000},
+                    {"id": s2, "notebookId": "nbbl" + uida[:6], "title": "来源新B", "content": "引用 [[目标页]]",
+                     "createdAt": 5000, "updatedAt": 5000},
+                    {"id": s3, "notebookId": "nbbl" + uida[:6], "title": "来源新A", "content": "引用 [[目标页]]",
+                     "createdAt": 5000, "updatedAt": 5000},
+                ],
+            })
+            self.assertEqual(r.status_code, 200, r.text)
+            bl = self.client.get(f"/api/notes/{target_id}/backlinks", headers=ha).json()["items"]
+            got_ids = [x["id"] for x in bl]
+            self.assertEqual(got_ids, sorted([s2, s3]) + [s1], f"反链必须按 updated_at DESC, id ASC 排序，实得 {got_ids}")
+        finally:
+            self._cleanup_user(uida, "", toka)
+
+    def test_06_flomo_importer_html_and_zip(self):
+        """flomo 导入器：支持单 HTML 与 ZIP 附件包自动识别，保留时间、行内 #标签 与图片附件。"""
+        import importers
+        html = """<!doctype html>
+        <html><head><title>flomo export</title></head><body>
+          <div class="memo">
+            <div class="time">2025-11-02 09:15:30</div>
+            <div class="content">
+              <p>今天整理了产品灵感 #产品/灵感 #简记</p>
+              <p>参考 https://example.com/page#section 不要误提锚点
+              <p>附一张截图 <img src="file/pic1.png" alt="草图"></p>
+            </div>
+            <div class="files"></div>
+          </div>
+          <div class="memo">
+            <div class="time">2025-11-03 18:00:00</div>
+            <div class="content"><p>第二条纯文字想法 #复盘</p></div>
+          </div>
+        </body></html>"""
+        bundle = importers.parse_import(html.encode("utf-8"), "flomo@demo.html", source="auto")
+        self.assertEqual(bundle["source"], "flomo")
+        self.assertEqual(len(bundle["notes"]), 2)
+        n0, n1 = bundle["notes"]
+        self.assertIn("产品/灵感", n0["tags"])
+        self.assertIn("简记", n0["tags"])
+        self.assertNotIn("section", n0["tags"])
+        self.assertIn("file/pic1.png", n0["content"])
+        self.assertEqual(n1["tags"], ["复盘"])
+
+        # ZIP 包带附件
+        buf = self._io.BytesIO()
+        with self._zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("flomo/flomo@demo.html", html)
+            zf.writestr("flomo/file/pic1.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 16)
+        zbundle = importers.parse_import(buf.getvalue(), "flomo-export.zip", source="auto")
+        self.assertEqual(zbundle["source"], "flomo")
+        self.assertEqual(len(zbundle["notes"]), 2)
+        self.assertIn("jianji-asset://flomo/file/pic1.png", zbundle["notes"][0]["content"])
+        self.assertEqual(len(zbundle["attachments"]), 1)
+
+
+class TestRound64SafetyAndImporters(unittest.TestCase):
+    """Round64：PAT 笔记本范围授权、MCP 写操作日志与一键还原、思源/Joplin 导入器、零 AGPL 依赖守卫。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import io as _io
+        import tarfile as _tarfile
+        import uuid as _uuid
+        import zipfile as _zipfile
+        cls._io = _io
+        cls._tarfile = _tarfile
+        cls._uuid = _uuid
+        cls._zipfile = _zipfile
+        cls._root = Path(__file__).resolve().parents[2]
+        cls.client = TestClient(main.app)
+        if ADMIN_H:
+            cls.H = dict(ADMIN_H)
+            r = cls.client.get("/api/me", headers=cls.H)
+            assert r.status_code == 200, r.text
+        else:
+            r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            if r.status_code != 200:
+                cls.client.post("/api/auth/register", json={"name": "周可", "pass": "pass1234"})
+                r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            tok = r.json()["token"]
+            cls.H = {"X-Auth-Token": tok}
+            cls._logout_admin_tok = tok
+
+    @classmethod
+    def tearDownClass(cls):
+        tok = getattr(cls, "_logout_admin_tok", "")
+        if tok:
+            cls.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+
+    def _mk_user(self, prefix: str):
+        name = f"{prefix}_{self._uuid.uuid4().hex[:8]}"
+        r = self.client.post("/api/auth/register", headers=self.H,
+                             json={"name": name, "pass": "User12345!"})
+        self.assertEqual(r.status_code, 200, r.text)
+        r2 = self.client.post("/api/auth/login", json={"name": name, "pass": "User12345!", "mode": "token"})
+        self.assertEqual(r2.status_code, 200, r2.text)
+        return {"X-Auth-Token": r2.json()["token"]}, r2.json()["user"]["id"], r2.json()["token"]
+
+    def _cleanup(self, uid: str, tok: str):
+        if tok:
+            self.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+        self.client.delete(f"/api/users/{uid}?mode=purge", headers=self.H)
+
+    def test_01_pat_notebook_scope_enforced_across_open_api_and_mcp(self):
+        """按笔记本范围授权的 PAT：授权本内可读写/搜索/标签/建/改/删/恢复，越界本一律 403。"""
+        h, uid, tok = self._mk_user("r64_nb")
+        try:
+            nb_a = "nba" + uid[:8]
+            nb_b = "nbb" + uid[:8]
+            n_a = "na" + self._uuid.uuid4().hex[:8]
+            n_b = "nb" + self._uuid.uuid4().hex[:8]
+            rs = self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "r64-nb",
+                "upsertNotebooks": [
+                    {"id": nb_a, "name": "AI协作区", "createdAt": 1000},
+                    {"id": nb_b, "name": "个人隐私区", "createdAt": 2000},
+                ],
+                "upsertNotes": [
+                    {"id": n_a, "notebookId": nb_a, "title": "协作文档", "content": "协作关键词 alpha",
+                     "tags": ["协作标签"], "createdAt": 1000, "updatedAt": 1000},
+                    {"id": n_b, "notebookId": nb_b, "title": "私人日记", "content": "私密关键词 alpha",
+                     "tags": ["私密标签"], "createdAt": 2000, "updatedAt": 2000},
+                ],
+            })
+            self.assertEqual(rs.status_code, 200, rs.text)
+
+            # 不存在的笔记本拒绝创建
+            bad = self.client.post("/api/tokens", headers=h, json={"name": "bad", "notebookId": "nonexistent"})
+            self.assertEqual(bad.status_code, 400)
+
+            # 创建仅限 nb_a 的令牌
+            tr = self.client.post("/api/tokens", headers=h, json={
+                "name": "协作专用", "scope": "full", "expiresInDays": 30, "notebookId": nb_a,
+            })
+            self.assertEqual(tr.status_code, 200, tr.text)
+            td = tr.json()
+            self.assertEqual(td["notebookId"], nb_a)
+            self.assertEqual(td["notebookName"], "AI协作区")
+            ph = {"X-Access-Token": td["token"]}
+
+            # 列表返回 notebookId / notebookName
+            tl = self.client.get("/api/tokens", headers=h).json()["items"]
+            hit_t = next(x for x in tl if x["id"] == td["id"])
+            self.assertEqual(hit_t["notebookId"], nb_a)
+            self.assertEqual(hit_t["notebookName"], "AI协作区")
+            self.assertFalse(hit_t["notebookMissing"])
+
+            # 1) 笔记本列表 / 笔记列表 / 标签 / 搜索均只看到 nb_a
+            nbs = self.client.get("/api/open/v1/notebooks", headers=ph).json()["items"]
+            self.assertEqual([x["id"] for x in nbs], [nb_a])
+            all_notes = self.client.get("/api/open/v1/notes", headers=ph).json()["items"]
+            self.assertEqual([x["id"] for x in all_notes], [n_a])
+            self.assertEqual(self.client.get(f"/api/open/v1/notes?notebook_id={nb_b}", headers=ph).status_code, 403)
+            tags = [x["tag"] for x in self.client.get("/api/open/v1/tags", headers=ph).json()["items"]]
+            self.assertEqual(tags, ["协作标签"])
+            hits = self.client.get("/api/search?q=alpha", headers=ph).json()["hits"]
+            self.assertEqual([x["id"] for x in hits], [n_a])
+            self.assertEqual(self.client.get(f"/api/search?q=alpha&notebookId={nb_b}", headers=ph).status_code, 403)
+
+            # 2) 越界读/大纲/版本/改/局部替换/追加/回滚/删均返回 403
+            for method, path, payload in [
+                ("GET", f"/api/open/v1/notes/{n_b}", None),
+                ("GET", f"/api/open/v1/notes/{n_b}/outline", None),
+                ("GET", f"/api/open/v1/notes/{n_b}/revisions", None),
+                ("PUT", f"/api/open/v1/notes/{n_b}", {"title": "篡改"}),
+                ("POST", f"/api/open/v1/notes/{n_b}/replace", {"oldText": "私密", "newText": "x"}),
+                ("POST", f"/api/open/v1/notes/{n_b}/append", {"text": "x"}),
+                ("POST", f"/api/open/v1/notes/{n_b}/revert", {}),
+                ("DELETE", f"/api/open/v1/notes/{n_b}", None),
+            ]:
+                resp = self.client.request(method, path, headers=ph, json=payload)
+                self.assertEqual(resp.status_code, 403, f"{method} {path} 越界必须 403，实得 {resp.status_code}")
+
+            # 3) 授权本内：新建不传 notebookId 自动落在 nb_a；尝试移动到 nb_b 被 403 拒绝
+            cr = self.client.post("/api/open/v1/notes", headers=ph, json={"title": "AI草稿", "content": "初稿"})
+            self.assertEqual(cr.status_code, 200, cr.text)
+            self.assertEqual(cr.json()["note"]["notebookId"], nb_a)
+            cr_id = cr.json()["note"]["id"]
+            mv = self.client.put(f"/api/open/v1/notes/{cr_id}", headers=ph, json={"notebookId": nb_b})
+            self.assertEqual(mv.status_code, 403)
+            cr_other = self.client.post("/api/open/v1/notes", headers=ph,
+                                        json={"title": "越界新建", "content": "x", "notebookId": nb_b})
+            self.assertEqual(cr_other.status_code, 403)
+        finally:
+            self._cleanup(uid, tok)
+
+    def test_02_mcp_write_log_and_one_click_undo_with_conflict_guard(self):
+        """外部/MCP 写操作日志与一键还原：覆盖增/改/局部替换/追加/删/恢复、冲突保护与强制还原。"""
+        h, uid, tok = self._mk_user("r64_undo")
+        try:
+            nb = "nbu" + uid[:8]
+            self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "r64-undo",
+                "upsertNotebooks": [{"id": nb, "name": "协作本", "createdAt": 1000}],
+                "upsertNotes": [],
+            })
+            pat = self.client.post("/api/tokens", headers=h, json={"name": "Claude", "notebookId": nb}).json()["token"]
+            ph = {"X-Access-Token": pat}
+
+            # 1) 新建 → 一键撤销（移入回收站）
+            c = self.client.post("/api/open/v1/notes", headers=ph, json={"title": "AI新建", "content": "原文", "tags": ["t1"]})
+            self.assertEqual(c.status_code, 200)
+            nid = c.json()["note"]["id"]
+            c_log = c.json()["writeLogId"]
+
+            # 2) 局部替换 → 记录日志
+            rep = self.client.post(f"/api/open/v1/notes/{nid}/replace", headers=ph,
+                                   json={"oldText": "原文", "newText": "改后内容"})
+            self.assertEqual(rep.status_code, 200)
+            rep_log = rep.json()["writeLogId"]
+            self.assertEqual(rep.json()["note"]["content"], "改后内容")
+
+            # 一键撤销局部替换 → 恢复「原文」
+            u1 = self.client.post(f"/api/tokens/write-log/{rep_log}/undo", headers=h)
+            self.assertEqual(u1.status_code, 200, u1.text)
+            g1 = self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).json()["note"]
+            self.assertEqual(g1["content"], "原文")
+
+            # 重复撤销被拒 400
+            self.assertEqual(self.client.post(f"/api/tokens/write-log/{rep_log}/undo", headers=h).status_code, 400)
+
+            # 3) 冲突保护：AI 更新后，用户在应用内手工修改了这篇笔记 → 普通 undo 返回 409，force=True 可还原
+            upd = self.client.put(f"/api/open/v1/notes/{nid}", headers=ph, json={"title": "AI改名", "content": "AI覆盖"})
+            self.assertEqual(upd.status_code, 200)
+            upd_log = upd.json()["writeLogId"]
+            # 模拟用户手工再改一次
+            self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "manual",
+                "upsertNotes": [{"id": nid, "notebookId": nb, "title": "用户手改标题", "content": "用户手改内容",
+                                 "tags": ["手工"], "createdAt": 1000, "updatedAt": upd.json()["note"]["updatedAt"] + 5000}],
+            })
+            conflict = self.client.post(f"/api/tokens/write-log/{upd_log}/undo", headers=h)
+            self.assertEqual(conflict.status_code, 409)
+            forced = self.client.post(f"/api/tokens/write-log/{upd_log}/undo", headers=h, json={"force": True})
+            self.assertEqual(forced.status_code, 200, forced.text)
+            g2 = self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).json()["note"]
+            self.assertEqual(g2["title"], "AI新建")
+            self.assertEqual(g2["content"], "原文")
+
+            # 4) 删除 → 撤销删除（恢复回存活状态）；撤销新建 → 移入回收站
+            dl = self.client.delete(f"/api/open/v1/notes/{nid}", headers=ph)
+            self.assertEqual(dl.status_code, 200)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).status_code, 404)
+            self.assertEqual(self.client.post(f"/api/tokens/write-log/{dl.json()['writeLogId']}/undo", headers=h).status_code, 200)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).status_code, 200)
+
+            self.assertEqual(self.client.post(f"/api/tokens/write-log/{c_log}/undo", headers=h).status_code, 200)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).status_code, 404)
+
+            # 日志列表状态准确
+            logs = self.client.get("/api/tokens/write-log", headers=h).json()["items"]
+            self.assertGreaterEqual(len(logs), 4)
+            by_id = {x["id"]: x for x in logs}
+            self.assertIsNotNone(by_id[c_log]["undoneAt"])
+            self.assertEqual(by_id[c_log]["actionText"], "新建笔记")
+        finally:
+            self._cleanup(uid, tok)
+
+    def test_03_siyuan_zip_importer(self):
+        """思源笔记 .sy.zip 自动识别与导入：保留标题、Markdown 结构、标签、时间、块引用与图片附件。"""
+        import importers
+        doc1 = {
+            "ID": "20251201102030-abcdef1",
+            "Type": "NodeDocument",
+            "Properties": {
+                "title": "思源项目周报",
+                "created": "20251201102030",
+                "updated": "20251202153000",
+                "tags": "工作, 周报",
+            },
+            "Children": [
+                {"Type": "NodeHeading", "HeadingLevel": 2, "Children": [{"Type": "NodeText", "Data": "本周进展"}]},
+                {"Type": "NodeParagraph", "Children": [
+                    {"Type": "NodeTextMark", "TextMarkType": "strong", "Data": "重点"},
+                    {"Type": "NodeText", "Data": " 见 "},
+                    {"Type": "NodeTextMark", "TextMarkType": "block-ref", "TextMarkBlockRefID": "20251201090000-abcdef2", "Data": "架构设计"},
+                    {"Type": "NodeText", "Data": " #复盘 "},
+                    {"Type": "NodeImage", "Children": [
+                        {"Type": "NodeLinkText", "Data": "架构图"},
+                        {"Type": "NodeLinkDest", "Data": "assets/arch.png"},
+                    ]},
+                ]},
+                {"Type": "NodeCodeBlock", "CodeBlockInfo": "python", "Children": [
+                    {"Type": "NodeCodeBlockCode", "Data": "print('siyuan')\n"},
+                ]},
+                {"Type": "NodeTable", "Children": [
+                    {"Type": "NodeTableHead", "Children": [{"Type": "NodeTableRow", "Children": [
+                        {"Type": "NodeTableCell", "Children": [{"Type": "NodeText", "Data": "项"}]},
+                        {"Type": "NodeTableCell", "Children": [{"Type": "NodeText", "Data": "状态"}]},
+                    ]}]},
+                    {"Type": "NodeTableRow", "Children": [
+                        {"Type": "NodeTableCell", "Children": [{"Type": "NodeText", "Data": "导入器"}]},
+                        {"Type": "NodeTableCell", "Children": [{"Type": "NodeText", "Data": "完成"}]},
+                    ]},
+                ]},
+            ],
+        }
+        doc2 = {
+            "ID": "20251201090000-abcdef2",
+            "Type": "NodeDocument",
+            "Properties": {"title": "架构设计"},
+            "Children": [{"Type": "NodeParagraph", "Children": [{"Type": "NodeText", "Data": "模块化设计"}]}],
+        }
+        buf = self._io.BytesIO()
+        with self._zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("工作空间/20251201102030-abcdef1.sy", json.dumps(doc1, ensure_ascii=False))
+            zf.writestr("工作空间/20251201090000-abcdef2.sy", json.dumps(doc2, ensure_ascii=False))
+            zf.writestr("assets/arch.png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 16)
+        bundle = importers.parse_import(buf.getvalue(), "siyuan-export.sy.zip", source="auto")
+        self.assertEqual(bundle["source"], "siyuan")
+        self.assertEqual(len(bundle["notes"]), 2)
+        by_t = {n["title"]: n for n in bundle["notes"]}
+        n1 = by_t["思源项目周报"]
+        self.assertEqual(n1["notebook"], "工作空间")
+        self.assertIn("工作", n1["tags"])
+        self.assertIn("复盘", n1["tags"])
+        self.assertIn("## 本周进展", n1["content"])
+        self.assertIn("**重点**", n1["content"])
+        self.assertIn("[[架构设计]]", n1["content"])
+        self.assertIn("```python\nprint('siyuan')\n```", n1["content"])
+        self.assertIn("| 项 | 状态 |", n1["content"])
+        self.assertIn("jianji-asset://assets/arch.png", n1["content"])
+        self.assertEqual(n1["created_at"], "2025-12-01T10:20:30Z")
+
+    def test_04_joplin_jex_and_zip_importer(self):
+        """Joplin .jex（tar）与 RAW Markdown ZIP 双格式自动识别：嵌套笔记本、标签、资源链接与去冲突。"""
+        import importers
+        rid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        n1_id = "11111111111111111111111111111111"
+        f1_id = "22222222222222222222222222222222"
+        f2_id = "33333333333333333333333333333333"
+        t_id = "44444444444444444444444444444444"
+        nt_id = "55555555555555555555555555555555"
+        files = {
+            f"{f1_id}.md": f"工作\n\nid: {f1_id}\ntype_: 2\n",
+            f"{f2_id}.md": f"子项目\n\nid: {f2_id}\nparent_id: {f1_id}\ntype_: 2\n",
+            f"{n1_id}.md": (
+                f"Joplin 会议纪要\n\n正文内容\n\n![白板](:/{rid})\n\n"
+                f"id: {n1_id}\nparent_id: {f2_id}\n"
+                f"created_time: 2025-10-01T08:00:00Z\nupdated_time: 2025-10-02T09:30:00Z\n"
+                f"source_url: https://example.com/spec\nis_conflict: 0\ntype_: 1\n"
+            ),
+            f"{t_id}.md": f"会议\n\nid: {t_id}\ntype_: 4\n",
+            f"{nt_id}.md": f"id: {nt_id}\nnote_id: {n1_id}\ntag_id: {t_id}\ntype_: 6\n",
+            f"resources/{rid}.png": b"\x89PNG\r\n\x1a\n" + b"\x00" * 16,
+        }
+        # 1) JEX tar 格式
+        tbuf = self._io.BytesIO()
+        with self._tarfile.open(fileobj=tbuf, mode="w:gz") as tf:
+            for nm, txt in files.items():
+                raw = txt if isinstance(txt, bytes) else txt.encode("utf-8")
+                ti = self._tarfile.TarInfo(name=nm)
+                ti.size = len(raw)
+                tf.addfile(ti, self._io.BytesIO(raw))
+        jex = importers.parse_import(tbuf.getvalue(), "my-notes.jex", source="auto")
+        self.assertEqual(jex["source"], "joplin")
+        self.assertEqual(len(jex["notes"]), 1)
+        note = jex["notes"][0]
+        self.assertEqual(note["title"], "Joplin 会议纪要")
+        self.assertEqual(note["notebook"], "工作/子项目")
+        self.assertEqual(note["tags"], ["会议"])
+        self.assertNotIn("type_: 1", note["content"])
+        self.assertIn(f"jianji-asset://joplin:{rid}.png", note["content"])
+        self.assertIn("https://example.com/spec", note["content"])
+        self.assertEqual(len(jex["attachments"]), 1)
+
+        # 2) RAW Markdown ZIP 格式
+        zbuf = self._io.BytesIO()
+        with self._zipfile.ZipFile(zbuf, "w") as zf:
+            for nm, txt in files.items():
+                zf.writestr(nm, txt)
+        jzip = importers.parse_import(zbuf.getvalue(), "joplin-raw.zip", source="auto")
+        self.assertEqual(jzip["source"], "joplin")
+        self.assertEqual(len(jzip["notes"]), 1)
+        self.assertEqual(jzip["notes"][0]["notebook"], "工作/子项目")
+        self.assertEqual(jzip["notes"][0]["tags"], ["会议"])
+
+    def test_05_no_agpl_pymupdf_in_runtime_deps(self):
+        """合规守卫：后端运行时依赖锁不含 AGPL 的 pymupdf，已切至 Apache-2.0/BSD-3 的 pypdfium2。"""
+        svc = (self._root / "backend" / "requirements-service.txt").read_text(encoding="utf-8").lower()
+        lock = (self._root / "backend" / "requirements-locked.txt").read_text(encoding="utf-8").lower()
+        self.assertNotIn("pymupdf", svc)
+        self.assertNotIn("pymupdf", lock)
+        self.assertIn("pypdfium2==", svc)
+        self.assertIn("pypdfium2==", lock)
 
 
 if __name__ == "__main__":

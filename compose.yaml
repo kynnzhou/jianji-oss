@@ -5,11 +5,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: jianji:1.0.42
+    image: jianji:1.0.45
     container_name: jianji
     user: "10001:10001"
     restart: unless-stopped
-    # 资源限制（审计 R4）：PDF 解析（pymupdf）内存尖峰不拖垮 NAS 上共存的服务
+    # 资源限制（审计 R4）：PDF 解析内存尖峰不拖垮 NAS 上共存的服务
     mem_limit: 768m
     cpus: 1.0
     ports:

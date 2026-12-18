@@ -2,7 +2,7 @@
   "name": "jianji-quality-gates",
   "private": true,
   "scripts": {
-    "test:frontend": "node tests/frontend/recovery.test.cjs",
+    "test:frontend": "node tests/frontend/recovery.test.cjs && node tests/frontend/sync-panel.test.cjs",
     "test:e2e": "node tests/e2e/smoke.test.cjs"
   },
   "devDependencies": {

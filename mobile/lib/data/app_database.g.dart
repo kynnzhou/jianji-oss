@@ -104,6 +104,18 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _aiExcludedMeta = const VerificationMeta(
+    'aiExcluded',
+  );
+  @override
+  late final GeneratedColumn<int> aiExcluded = GeneratedColumn<int>(
+    'ai_excluded',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<int> dirty = GeneratedColumn<int>(
@@ -148,6 +160,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     createdAt,
     updatedAt,
     pinned,
+    aiExcluded,
     dirty,
     deleted,
     deleteVersion,
@@ -226,6 +239,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
         pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
       );
     }
+    if (data.containsKey('ai_excluded')) {
+      context.handle(
+        _aiExcludedMeta,
+        aiExcluded.isAcceptableOrUnknown(data['ai_excluded']!, _aiExcludedMeta),
+      );
+    }
     if (data.containsKey('dirty')) {
       context.handle(
         _dirtyMeta,
@@ -292,6 +311,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
         DriftSqlType.int,
         data['${effectivePrefix}pinned'],
       )!,
+      aiExcluded: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ai_excluded'],
+      )!,
       dirty: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}dirty'],
@@ -326,6 +349,9 @@ class Note extends DataClass implements Insertable<Note> {
   final int updatedAt;
   final int pinned;
 
+  /// Round63：单篇「不参与 AI」本地镜像标记
+  final int aiExcluded;
+
   /// 1=本地有未回写改动；0=与服务端一致
   final int dirty;
 
@@ -344,6 +370,7 @@ class Note extends DataClass implements Insertable<Note> {
     required this.createdAt,
     required this.updatedAt,
     required this.pinned,
+    required this.aiExcluded,
     required this.dirty,
     required this.deleted,
     this.deleteVersion,
@@ -360,6 +387,7 @@ class Note extends DataClass implements Insertable<Note> {
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     map['pinned'] = Variable<int>(pinned);
+    map['ai_excluded'] = Variable<int>(aiExcluded);
     map['dirty'] = Variable<int>(dirty);
     map['deleted'] = Variable<int>(deleted);
     if (!nullToAbsent || deleteVersion != null) {
@@ -379,6 +407,7 @@ class Note extends DataClass implements Insertable<Note> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       pinned: Value(pinned),
+      aiExcluded: Value(aiExcluded),
       dirty: Value(dirty),
       deleted: Value(deleted),
       deleteVersion: deleteVersion == null && nullToAbsent
@@ -402,6 +431,7 @@ class Note extends DataClass implements Insertable<Note> {
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       pinned: serializer.fromJson<int>(json['pinned']),
+      aiExcluded: serializer.fromJson<int>(json['aiExcluded']),
       dirty: serializer.fromJson<int>(json['dirty']),
       deleted: serializer.fromJson<int>(json['deleted']),
       deleteVersion: serializer.fromJson<int?>(json['deleteVersion']),
@@ -420,6 +450,7 @@ class Note extends DataClass implements Insertable<Note> {
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'pinned': serializer.toJson<int>(pinned),
+      'aiExcluded': serializer.toJson<int>(aiExcluded),
       'dirty': serializer.toJson<int>(dirty),
       'deleted': serializer.toJson<int>(deleted),
       'deleteVersion': serializer.toJson<int?>(deleteVersion),
@@ -436,6 +467,7 @@ class Note extends DataClass implements Insertable<Note> {
     int? createdAt,
     int? updatedAt,
     int? pinned,
+    int? aiExcluded,
     int? dirty,
     int? deleted,
     Value<int?> deleteVersion = const Value.absent(),
@@ -449,6 +481,7 @@ class Note extends DataClass implements Insertable<Note> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     pinned: pinned ?? this.pinned,
+    aiExcluded: aiExcluded ?? this.aiExcluded,
     dirty: dirty ?? this.dirty,
     deleted: deleted ?? this.deleted,
     deleteVersion: deleteVersion.present
@@ -470,6 +503,9 @@ class Note extends DataClass implements Insertable<Note> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
+      aiExcluded: data.aiExcluded.present
+          ? data.aiExcluded.value
+          : this.aiExcluded,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
       deleteVersion: data.deleteVersion.present
@@ -490,6 +526,7 @@ class Note extends DataClass implements Insertable<Note> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('pinned: $pinned, ')
+          ..write('aiExcluded: $aiExcluded, ')
           ..write('dirty: $dirty, ')
           ..write('deleted: $deleted, ')
           ..write('deleteVersion: $deleteVersion')
@@ -508,6 +545,7 @@ class Note extends DataClass implements Insertable<Note> {
     createdAt,
     updatedAt,
     pinned,
+    aiExcluded,
     dirty,
     deleted,
     deleteVersion,
@@ -525,6 +563,7 @@ class Note extends DataClass implements Insertable<Note> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.pinned == this.pinned &&
+          other.aiExcluded == this.aiExcluded &&
           other.dirty == this.dirty &&
           other.deleted == this.deleted &&
           other.deleteVersion == this.deleteVersion);
@@ -540,6 +579,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> pinned;
+  final Value<int> aiExcluded;
   final Value<int> dirty;
   final Value<int> deleted;
   final Value<int?> deleteVersion;
@@ -554,6 +594,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.aiExcluded = const Value.absent(),
     this.dirty = const Value.absent(),
     this.deleted = const Value.absent(),
     this.deleteVersion = const Value.absent(),
@@ -569,6 +610,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     required int createdAt,
     required int updatedAt,
     this.pinned = const Value.absent(),
+    this.aiExcluded = const Value.absent(),
     this.dirty = const Value.absent(),
     this.deleted = const Value.absent(),
     this.deleteVersion = const Value.absent(),
@@ -587,6 +629,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? pinned,
+    Expression<int>? aiExcluded,
     Expression<int>? dirty,
     Expression<int>? deleted,
     Expression<int>? deleteVersion,
@@ -602,6 +645,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (pinned != null) 'pinned': pinned,
+      if (aiExcluded != null) 'ai_excluded': aiExcluded,
       if (dirty != null) 'dirty': dirty,
       if (deleted != null) 'deleted': deleted,
       if (deleteVersion != null) 'delete_version': deleteVersion,
@@ -619,6 +663,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? pinned,
+    Value<int>? aiExcluded,
     Value<int>? dirty,
     Value<int>? deleted,
     Value<int?>? deleteVersion,
@@ -634,6 +679,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       pinned: pinned ?? this.pinned,
+      aiExcluded: aiExcluded ?? this.aiExcluded,
       dirty: dirty ?? this.dirty,
       deleted: deleted ?? this.deleted,
       deleteVersion: deleteVersion ?? this.deleteVersion,
@@ -671,6 +717,9 @@ class NotesCompanion extends UpdateCompanion<Note> {
     if (pinned.present) {
       map['pinned'] = Variable<int>(pinned.value);
     }
+    if (aiExcluded.present) {
+      map['ai_excluded'] = Variable<int>(aiExcluded.value);
+    }
     if (dirty.present) {
       map['dirty'] = Variable<int>(dirty.value);
     }
@@ -698,6 +747,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('pinned: $pinned, ')
+          ..write('aiExcluded: $aiExcluded, ')
           ..write('dirty: $dirty, ')
           ..write('deleted: $deleted, ')
           ..write('deleteVersion: $deleteVersion, ')
@@ -742,6 +792,18 @@ class $NotebooksTable extends Notebooks
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _aiExcludedMeta = const VerificationMeta(
+    'aiExcluded',
+  );
+  @override
+  late final GeneratedColumn<int> aiExcluded = GeneratedColumn<int>(
+    'ai_excluded',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
   @override
   late final GeneratedColumn<int> dirty = GeneratedColumn<int>(
@@ -765,7 +827,14 @@ class $NotebooksTable extends Notebooks
     defaultValue: const Constant(0),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, createdAt, dirty, deleted];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    createdAt,
+    aiExcluded,
+    dirty,
+    deleted,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -798,6 +867,12 @@ class $NotebooksTable extends Notebooks
       );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('ai_excluded')) {
+      context.handle(
+        _aiExcludedMeta,
+        aiExcluded.isAcceptableOrUnknown(data['ai_excluded']!, _aiExcludedMeta),
+      );
     }
     if (data.containsKey('dirty')) {
       context.handle(
@@ -832,6 +907,10 @@ class $NotebooksTable extends Notebooks
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      aiExcluded: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ai_excluded'],
+      )!,
       dirty: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}dirty'],
@@ -853,12 +932,14 @@ class Notebook extends DataClass implements Insertable<Notebook> {
   final String id;
   final String name;
   final int createdAt;
+  final int aiExcluded;
   final int dirty;
   final int deleted;
   const Notebook({
     required this.id,
     required this.name,
     required this.createdAt,
+    required this.aiExcluded,
     required this.dirty,
     required this.deleted,
   });
@@ -868,6 +949,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['created_at'] = Variable<int>(createdAt);
+    map['ai_excluded'] = Variable<int>(aiExcluded);
     map['dirty'] = Variable<int>(dirty);
     map['deleted'] = Variable<int>(deleted);
     return map;
@@ -878,6 +960,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       id: Value(id),
       name: Value(name),
       createdAt: Value(createdAt),
+      aiExcluded: Value(aiExcluded),
       dirty: Value(dirty),
       deleted: Value(deleted),
     );
@@ -892,6 +975,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      aiExcluded: serializer.fromJson<int>(json['aiExcluded']),
       dirty: serializer.fromJson<int>(json['dirty']),
       deleted: serializer.fromJson<int>(json['deleted']),
     );
@@ -903,6 +987,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'createdAt': serializer.toJson<int>(createdAt),
+      'aiExcluded': serializer.toJson<int>(aiExcluded),
       'dirty': serializer.toJson<int>(dirty),
       'deleted': serializer.toJson<int>(deleted),
     };
@@ -912,12 +997,14 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     String? id,
     String? name,
     int? createdAt,
+    int? aiExcluded,
     int? dirty,
     int? deleted,
   }) => Notebook(
     id: id ?? this.id,
     name: name ?? this.name,
     createdAt: createdAt ?? this.createdAt,
+    aiExcluded: aiExcluded ?? this.aiExcluded,
     dirty: dirty ?? this.dirty,
     deleted: deleted ?? this.deleted,
   );
@@ -926,6 +1013,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      aiExcluded: data.aiExcluded.present
+          ? data.aiExcluded.value
+          : this.aiExcluded,
       dirty: data.dirty.present ? data.dirty.value : this.dirty,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
@@ -937,6 +1027,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('createdAt: $createdAt, ')
+          ..write('aiExcluded: $aiExcluded, ')
           ..write('dirty: $dirty, ')
           ..write('deleted: $deleted')
           ..write(')'))
@@ -944,7 +1035,8 @@ class Notebook extends DataClass implements Insertable<Notebook> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, createdAt, dirty, deleted);
+  int get hashCode =>
+      Object.hash(id, name, createdAt, aiExcluded, dirty, deleted);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -952,6 +1044,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           other.id == this.id &&
           other.name == this.name &&
           other.createdAt == this.createdAt &&
+          other.aiExcluded == this.aiExcluded &&
           other.dirty == this.dirty &&
           other.deleted == this.deleted);
 }
@@ -960,6 +1053,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
   final Value<String> id;
   final Value<String> name;
   final Value<int> createdAt;
+  final Value<int> aiExcluded;
   final Value<int> dirty;
   final Value<int> deleted;
   final Value<int> rowid;
@@ -967,6 +1061,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.aiExcluded = const Value.absent(),
     this.dirty = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -975,6 +1070,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     required String id,
     required String name,
     required int createdAt,
+    this.aiExcluded = const Value.absent(),
     this.dirty = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -985,6 +1081,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? createdAt,
+    Expression<int>? aiExcluded,
     Expression<int>? dirty,
     Expression<int>? deleted,
     Expression<int>? rowid,
@@ -993,6 +1090,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (createdAt != null) 'created_at': createdAt,
+      if (aiExcluded != null) 'ai_excluded': aiExcluded,
       if (dirty != null) 'dirty': dirty,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
@@ -1003,6 +1101,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Value<String>? id,
     Value<String>? name,
     Value<int>? createdAt,
+    Value<int>? aiExcluded,
     Value<int>? dirty,
     Value<int>? deleted,
     Value<int>? rowid,
@@ -1011,6 +1110,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       id: id ?? this.id,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      aiExcluded: aiExcluded ?? this.aiExcluded,
       dirty: dirty ?? this.dirty,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
@@ -1028,6 +1128,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (aiExcluded.present) {
+      map['ai_excluded'] = Variable<int>(aiExcluded.value);
     }
     if (dirty.present) {
       map['dirty'] = Variable<int>(dirty.value);
@@ -1047,6 +1150,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('createdAt: $createdAt, ')
+          ..write('aiExcluded: $aiExcluded, ')
           ..write('dirty: $dirty, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
@@ -1801,6 +1905,7 @@ typedef $$NotesTableCreateCompanionBuilder = NotesCompanion Function({
   required int createdAt,
   required int updatedAt,
   Value<int> pinned,
+  Value<int> aiExcluded,
   Value<int> dirty,
   Value<int> deleted,
   Value<int?> deleteVersion,
@@ -1816,6 +1921,7 @@ typedef $$NotesTableUpdateCompanionBuilder = NotesCompanion Function({
   Value<int> createdAt,
   Value<int> updatedAt,
   Value<int> pinned,
+  Value<int> aiExcluded,
   Value<int> dirty,
   Value<int> deleted,
   Value<int?> deleteVersion,
@@ -1872,6 +1978,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<int> get pinned => $composableBuilder(
     column: $table.pinned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1945,6 +2056,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get dirty => $composableBuilder(
     column: $table.dirty,
     builder: (column) => ColumnOrderings(column),
@@ -2001,6 +2117,11 @@ class $$NotesTableAnnotationComposer
   GeneratedColumn<int> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
 
+  GeneratedColumn<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get dirty =>
       $composableBuilder(column: $table.dirty, builder: (column) => column);
 
@@ -2050,6 +2171,7 @@ class $$NotesTableTableManager
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> pinned = const Value.absent(),
+                Value<int> aiExcluded = const Value.absent(),
                 Value<int> dirty = const Value.absent(),
                 Value<int> deleted = const Value.absent(),
                 Value<int?> deleteVersion = const Value.absent(),
@@ -2064,6 +2186,7 @@ class $$NotesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 pinned: pinned,
+                aiExcluded: aiExcluded,
                 dirty: dirty,
                 deleted: deleted,
                 deleteVersion: deleteVersion,
@@ -2080,6 +2203,7 @@ class $$NotesTableTableManager
                 required int createdAt,
                 required int updatedAt,
                 Value<int> pinned = const Value.absent(),
+                Value<int> aiExcluded = const Value.absent(),
                 Value<int> dirty = const Value.absent(),
                 Value<int> deleted = const Value.absent(),
                 Value<int?> deleteVersion = const Value.absent(),
@@ -2094,6 +2218,7 @@ class $$NotesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 pinned: pinned,
+                aiExcluded: aiExcluded,
                 dirty: dirty,
                 deleted: deleted,
                 deleteVersion: deleteVersion,
@@ -2134,6 +2259,7 @@ typedef $$NotebooksTableCreateCompanionBuilder = NotebooksCompanion Function({
   required String id,
   required String name,
   required int createdAt,
+  Value<int> aiExcluded,
   Value<int> dirty,
   Value<int> deleted,
   Value<int> rowid,
@@ -2142,6 +2268,7 @@ typedef $$NotebooksTableUpdateCompanionBuilder = NotebooksCompanion Function({
   Value<String> id,
   Value<String> name,
   Value<int> createdAt,
+  Value<int> aiExcluded,
   Value<int> dirty,
   Value<int> deleted,
   Value<int> rowid,
@@ -2168,6 +2295,11 @@ class $$NotebooksTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2206,6 +2338,11 @@ class $$NotebooksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get dirty => $composableBuilder(
     column: $table.dirty,
     builder: (column) => ColumnOrderings(column),
@@ -2234,6 +2371,11 @@ class $$NotebooksTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get aiExcluded => $composableBuilder(
+    column: $table.aiExcluded,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get dirty =>
       $composableBuilder(column: $table.dirty, builder: (column) => column);
@@ -2273,6 +2415,7 @@ class $$NotebooksTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int> aiExcluded = const Value.absent(),
                 Value<int> dirty = const Value.absent(),
                 Value<int> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2280,6 +2423,7 @@ class $$NotebooksTableTableManager
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                aiExcluded: aiExcluded,
                 dirty: dirty,
                 deleted: deleted,
                 rowid: rowid,
@@ -2289,6 +2433,7 @@ class $$NotebooksTableTableManager
                 required String id,
                 required String name,
                 required int createdAt,
+                Value<int> aiExcluded = const Value.absent(),
                 Value<int> dirty = const Value.absent(),
                 Value<int> deleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2296,6 +2441,7 @@ class $$NotebooksTableTableManager
                 id: id,
                 name: name,
                 createdAt: createdAt,
+                aiExcluded: aiExcluded,
                 dirty: dirty,
                 deleted: deleted,
                 rowid: rowid,

@@ -298,6 +298,7 @@ function renderNotebooks() {
     el.innerHTML =
       '<span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>' +
       '<span class="nb-name">' + esc(item.name) + '</span>' +
+      (typeof notebookAiExcludedMarkHtml === 'function' ? notebookAiExcludedMarkHtml(item) : '') +
       '<span class="nb-count">' + count + '</span>' +
       '<span class="nb-edit" title="重命名笔记本"><svg class="ic ic-ctl"><use href="#i-edit"/></svg></span>' +
       '<span class="nb-del" title="删除笔记本"><svg class="ic ic-ctl"><use href="#i-x"/></svg></span>';

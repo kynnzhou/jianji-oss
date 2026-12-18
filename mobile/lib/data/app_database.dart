@@ -17,6 +17,8 @@ class Notes extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
   IntColumn get pinned => integer().withDefault(const Constant(0))();
+  /// Round63：单篇「不参与 AI」本地镜像标记
+  IntColumn get aiExcluded => integer().withDefault(const Constant(0))();
   /// 1=本地有未回写改动；0=与服务端一致
   IntColumn get dirty => integer().withDefault(const Constant(0))();
   /// 1=本地已删除待回写墓碑；0=正常
@@ -33,6 +35,7 @@ class Notebooks extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   IntColumn get createdAt => integer()();
+  IntColumn get aiExcluded => integer().withDefault(const Constant(0))();
   IntColumn get dirty => integer().withDefault(const Constant(0))();
   IntColumn get deleted => integer().withDefault(const Constant(0))();
 
@@ -72,7 +75,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'jianji_mirror'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +83,10 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) await m.create(appMeta); // v1 老库补建元数据表
           if (from < 3) await m.addColumn(notes, notes.deleteVersion);
+          if (from < 4) {
+            await m.addColumn(notes, notes.aiExcluded);
+            await m.addColumn(notebooks, notebooks.aiExcluded);
+          }
         },
       );
 }

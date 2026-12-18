@@ -30,15 +30,34 @@ function renderCaptureFeedback() {
   clearTimeout(captureResultTimer);
   const result = $('#qcResult');
   const original = $('#qcOriginal');
+  const syncDetails = $('#qcSyncDetails');
   const entries = [...captureReceipts.values()];
   const item = captureReceipts.get(captureShown) || entries[0];
-  result.hidden = !item;
   if (!item) {
+    const panel = $('#syncPanel');
+    const ownsPanel = syncTriggerId === syncDetails.id && !panel.hidden;
+    const focusWasInCaptureFlow = document.activeElement === syncDetails || ownsPanel && panel.contains(document.activeElement);
+    result.hidden = true;
+    if (ownsPanel) closeSyncPanel(false);
+    syncDetails.hidden = true;
+    syncDetails.setAttribute('aria-expanded', 'false');
+    if (focusWasInCaptureFlow) $('#qcText').focus({ preventScroll: true });
     original.querySelector('pre').textContent = '';
     $('#qcResultText').textContent = '';
     return;
   }
+  result.hidden = false;
   captureShown = item.id;
+  if (item.status === 'saved') {
+    const panel = $('#syncPanel');
+    const ownsPanel = syncTriggerId === syncDetails.id && !panel.hidden;
+    const focusWasInCaptureFlow = document.activeElement === syncDetails || ownsPanel && panel.contains(document.activeElement);
+    if (ownsPanel) closeSyncPanel(false);
+    syncDetails.hidden = true;
+    if (focusWasInCaptureFlow) $('#qcContinue').focus({ preventScroll: true });
+  } else {
+    syncDetails.hidden = false;
+  }
   const recover = item.status === 'error' || (!item.local && item.status !== 'saved');
   result.dataset.state = recover ? 'error' : item.status;
   const position = entries.length > 1 ? (entries.indexOf(item) + 1) + '/' + entries.length + ' · ' : '';
@@ -130,6 +149,7 @@ function bindQuickCaptureFeedback() {
     renderCaptureFeedback();
   });
   $('#qcRetry').addEventListener('click', () => retryCapture(captureReceipts.get(captureShown)));
+  $('#qcSyncDetails').addEventListener('click', e => toggleSyncPanel(e.currentTarget));
   $('#qcExport').addEventListener('click', () => {
     const item = captureReceipts.get(captureShown);
     if (item) exportMarkdownNote(item);

@@ -11,6 +11,7 @@ class NoteDto {
     required this.updatedAt,
     this.titleEdited = 0,
     this.pinned = false,
+    this.aiExcluded = false,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class NoteDto {
   final int updatedAt;
   final int titleEdited;
   final bool pinned;
+  final bool aiExcluded;
 
   factory NoteDto.fromJson(Map<String, dynamic> j) => NoteDto(
         id: j['id'] as String,
@@ -33,6 +35,7 @@ class NoteDto {
         updatedAt: (j['updatedAt'] as num?)?.toInt() ?? 0,
         titleEdited: (j['titleEdited'] as num?)?.toInt() ?? 0,
         pinned: j['pinned'] == true || j['pinned'] == 1,
+        aiExcluded: j['aiExcluded'] == true || j['aiExcluded'] == 1,
       );
 
   /// 回写给 /api/notes/sync 的 upsertNotes 元素（pinned 不在服务端 upsert 列，故不带）。
@@ -49,16 +52,18 @@ class NoteDto {
 }
 
 class NotebookDto {
-  NotebookDto({required this.id, required this.name, required this.createdAt});
+  NotebookDto({required this.id, required this.name, required this.createdAt, this.aiExcluded = false});
 
   final String id;
   final String name;
   final int createdAt;
+  final bool aiExcluded;
 
   factory NotebookDto.fromJson(Map<String, dynamic> j) => NotebookDto(
         id: j['id'] as String,
         name: (j['name'] ?? '未分类') as String,
         createdAt: (j['createdAt'] as num?)?.toInt() ?? 0,
+        aiExcluded: j['aiExcluded'] == true || j['aiExcluded'] == 1,
       );
 
   Map<String, dynamic> toUpsertJson() => {

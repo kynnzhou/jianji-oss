@@ -2,8 +2,8 @@
 /* Round54 守卫（纯 Node + 真实浏览器）：令牌权限（可读写 / 只读）与技能包在界面上的呈现。
  * 钉住的不变量：
  *  1. 文案单一数据源：mcp-safety.js 的 SAFETY_COPY、admin.js 的停用 / 启用提示、两个「只读」按钮与技能包两个
- *     按钮的悬停说明、MCP 区简介与令牌区说明，与测试夹具逐字一致；
- *     其中 skillHint 的预期值取自测试夹具；
+ *     按钮的悬停说明、MCP 区简介与令牌区说明，与设计稿 tests/fixtures/design/round54-mcp-write-safety.html 逐字一致；
+ *     其中 skillHint 自 Round55 起以 tests/fixtures/design/round55-mcp-copy.html 为准（Claude Code 2.1.331 起连上即得）；
  *  2. 权限显示：没有 scope 字段按可读写算（升级前建的令牌不受影响）；标记 / 下拉选项 / 创建成功第一行
  *     只有 mcp-safety.js 一处定义；
  *  3. 接线：index.html 的元素 id 与脚本入列顺序、SW 预缓存含新模块、events-settings.js 的绑定；
@@ -39,7 +39,7 @@ function wiringChecks() {
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]),
     `mcp-safety.js 必须在 users.js / mcp-remote.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-safety.js'"), 'SW 预缓存清单必须含 mcp-safety.js');
-  assert.ok(sw.includes('jianji-static-v86'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v88'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.tok-scope') && fe('style.css').includes('.tok-scope.ro') &&
     fe('style.css').includes('.mcp-ro') && fe('style.css').includes('.mcp-skill-head'),
     'style.css 必须合入权限标记 / 只读提示 / 技能包子块的样式');
@@ -111,7 +111,7 @@ function designChecks(design) {
   const { SAFETY_COPY, mcpTokenOptionText } = pureApi();
   assert.deepEqual(Object.keys(designCopy).sort(), ['createdRo', 'flow', 'roTip', 'skillDesc', 'skillHint'],
     '设计稿 COPY 的五项文案');
-  // skillHint 的预期值来自固定测试夹具，不依赖产品设计文档
+  // skillHint 自 Round55 起以 tests/fixtures/design/round55-mcp-copy.html 为准（Claude Code 2.1.331 起连上即得，不必手动装）
   const skill55 = src('tests/fixtures/design/round55-mcp-copy.html').match(/var SKILL_AFTER = '([^']*)';/);
   assert.ok(skill55, 'Round55 设计稿里的 SKILL_AFTER');
   const expected = Object.assign({}, designCopy, { skillHint: skill55[1] });

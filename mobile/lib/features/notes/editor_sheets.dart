@@ -28,6 +28,8 @@ Future<void> showEditorMoreSheet(
   required VoidCallback onHistory,
   required VoidCallback onDelete,
   bool aiAllowed = true, // Round36：按用户 AI 授权——false 时隐藏两行 AI 入口
+  bool aiExcluded = false,
+  VoidCallback? onToggleAiExclude,
 }) {
   final scheme = Theme.of(context).colorScheme;
   final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -136,6 +138,14 @@ Future<void> showEditorMoreSheet(
               title: '问这篇笔记',
               desc: '跳转 AI 问答，带上本篇标题作检索锚点',
               onTap: onAsk,
+            ),
+          if (aiAllowed && onToggleAiExclude != null)
+            row(
+              icon: Icons.shield_outlined,
+              title: aiExcluded ? '恢复参与 AI' : '不参与 AI',
+              desc: aiExcluded ? '恢复后 AI 问答、摘要与外部应用可重新读取' : '设为不参与 AI 后，模型与开放接口不会读取本篇',
+              stateBadge: aiExcluded ? '已排除' : null,
+              onTap: canServerOps ? onToggleAiExclude : null,
             ),
           row(
             icon: Icons.history,

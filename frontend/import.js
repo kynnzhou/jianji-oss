@@ -9,7 +9,7 @@ let importSelectedSource = 'auto';
 let importPreviewReports = [];
 let importCenterBusy = false;
 
-const IMPORT_ACCEPTED = /\.(zip|md|markdown|txt|docx|html?|pdf|csv|enex)$/i;
+const IMPORT_ACCEPTED = /\.(zip|jex|md|markdown|txt|docx|html?|pdf|csv|enex)$/i;
 const IMPORT_TOTAL_MAX = 100 * 1024 * 1024;
 
 function importSetBusy(busy, text) {

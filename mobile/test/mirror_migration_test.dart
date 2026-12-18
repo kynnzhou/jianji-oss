@@ -14,6 +14,12 @@ void main() {
       await before.customStatement(
         'ALTER TABLE notes DROP COLUMN delete_version',
       );
+      await before.customStatement(
+        'ALTER TABLE notes DROP COLUMN ai_excluded',
+      );
+      await before.customStatement(
+        'ALTER TABLE notebooks DROP COLUMN ai_excluded',
+      );
       await before.customStatement('''
         INSERT INTO notes (id, notebook_id, content, created_at, updated_at, dirty, deleted)
         VALUES ('draft', 'book', '离线稿', 1, 2, 1, 0), ('old', 'book', '旧笔记', 1, 3, 1, 1)
@@ -31,12 +37,13 @@ void main() {
     final old = rows.singleWhere((n) => n.id == 'old');
     expect(old.deleted, 1);
     expect(old.deleteVersion, isNull);
+    expect(old.aiExcluded, 0);
     expect(
       (await after.customSelect('PRAGMA user_version').getSingle())
           .data
           .values
           .single,
-      3,
+      4,
     );
   });
 }

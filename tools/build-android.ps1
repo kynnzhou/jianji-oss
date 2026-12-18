@@ -65,13 +65,12 @@ try {
     $btVer = Get-ChildItem -LiteralPath $buildTools -Directory | Sort-Object Name -Descending | Select-Object -First 1
     $apksigner = Join-Path $btVer.FullName 'apksigner.bat'
     if (-not (Test-Path -LiteralPath $apksigner -PathType Leaf)) { throw "未找到 apksigner：$($btVer.FullName)" }
-    # apksigner.bat 依赖 JAVA_HOME 或 PATH 上的 Java，不回退到开发机专属路径。
-    if ($env:JAVA_HOME) {
-        if (-not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe') -PathType Leaf)) {
-            throw 'JAVA_HOME 未指向有效 JDK。请修正 JAVA_HOME 后重试。'
-        }
-    } elseif (-not (Get-Command java -ErrorAction SilentlyContinue)) {
-        throw '未找到 Java。请安装 JDK，并配置 JAVA_HOME 或将 java 加入 PATH。'
+    # apksigner.bat 依赖 JAVA_HOME/java：未配时从 Flutter doctor 惯例 JDK 位推导
+    if (-not $env:JAVA_HOME) {
+        $jdk = Get-ChildItem 'D:\dev\jdk*', 'C:\Program Files\Java\jdk*', 'C:\Program Files\Android\Android Studio\jbr' -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName 'bin\java.exe') } |
+            Sort-Object Name -Descending | Select-Object -First 1
+        if ($jdk) { $env:JAVA_HOME = $jdk.FullName; Write-Host "JAVA_HOME 推导为 $($jdk.FullName)" }
     }
     $certs = & $apksigner verify --print-certs $apk 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0 -or $certs -notmatch "CN\s*=\s*Jianji") {

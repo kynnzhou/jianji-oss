@@ -37,9 +37,6 @@ New-Item -ItemType Directory -Path (Join-Path $image 'backend') -Force | Out-Nul
 New-Item -ItemType Directory -Path (Join-Path $image 'frontend') -Force | Out-Null
 Copy-Item (Join-Path $root 'Dockerfile') (Join-Path $image 'Dockerfile')
 Copy-Item (Join-Path $root 'VERSION') (Join-Path $image 'VERSION')
-Copy-Item (Join-Path $root 'LICENSE') (Join-Path $image 'LICENSE')
-Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') (Join-Path $image 'THIRD-PARTY-NOTICES.md')
-Copy-Item -LiteralPath (Join-Path $root 'licenses') -Destination $image -Recurse -Force
 Copy-Item (Join-Path $root 'backend\*.py') (Join-Path $image 'backend')
 Copy-Item (Join-Path $root 'backend\requirements.txt') (Join-Path $image 'backend\requirements.txt')
 Copy-Item (Join-Path $root 'backend\requirements-service.txt') (Join-Path $image 'backend\requirements-service.txt')
@@ -71,7 +68,21 @@ if ($SkipFnpack) {
 $fnpackCommand = Get-Command fnpack -ErrorAction SilentlyContinue
 $fnpackPath = if ($fnpackCommand) { $fnpackCommand.Source } else { $null }
 if (-not $fnpackPath) {
-    throw "未找到 fnpack。打包目录已经生成；请从 fnOS 官方渠道安装 fnpack 并加入 PATH 后重新运行。"
+    $bundledFnpack = Join-Path $root '.build\tools\fnpack.exe'
+    if (Test-Path -LiteralPath $bundledFnpack -PathType Leaf) {
+        $fnpackPath = $bundledFnpack
+    }
+}
+if (-not $fnpackPath) {
+    # GitHub Actions 从私有仓 .ci\fnpack.exe 取（R7 更新系统）：fnpack 是 3.8MB 二进制，
+    # 超过 secrets 64KB 上限放不进 secrets，提交进**私有**源码仓 = 仅自己可见，非公开分发。
+    $ciFnpack = Join-Path $root '.ci\fnpack.exe'
+    if (Test-Path -LiteralPath $ciFnpack -PathType Leaf) {
+        $fnpackPath = $ciFnpack
+    }
+}
+if (-not $fnpackPath) {
+    throw "未找到 fnpack。打包目录已经生成；安装官方 fnpack 1.2.3 后重新运行本脚本。"
 }
 
 Push-Location $buildRoot

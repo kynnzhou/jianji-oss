@@ -32,8 +32,8 @@ function wiringChecks() {
     'chat.js 的「默认模型」输入框必须用 d.defaultModel 回填');
   assert.equal(chatJs.includes("dmodel.value = d.modelIsDefault ? '' : (d.model || '')"), false,
     'chat.js 不得再用本人生效模型 d.model 回填「默认模型」输入框（会把个人模型名写进共享配置）');
-  // 安卓：同一个回填点，同一个字段
-  const dart = src('mobile/lib/features/settings/settings_screen.dart');
+  // 安卓：同一个回填点，同一个字段（Round63 自 settings_screen.dart 拆至 ai_config_page.dart）
+  const dart = src('mobile/lib/features/settings/ai_config_page.dart');
   assert.ok(dart.includes("_model.text = (cfg['defaultModel'] ?? '').toString();"),
     '安卓管理员 AI 设置页的模型输入框必须用 defaultModel 回填');
   assert.equal(dart.includes("_model.text = (cfg['model'] ?? '').toString();"), false,

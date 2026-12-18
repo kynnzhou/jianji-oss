@@ -15,7 +15,7 @@
 AppId={{D3B6E9A4-7C21-4F5D-8E90-2A6B1C4D5E6F}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppPublisher=JianJi
+AppPublisher=ZhouKe
 DefaultDirName=C:\Jianji
 DisableDirPage=no
 DisableProgramGroupPage=yes

@@ -16,9 +16,9 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-# 与根 VERSION 同步（当前 1.0.42）；tools/build-android.ps1 会用 --build-name/--build-number 覆盖，
-# 此处同步仅为绕过脚本直接 flutter build 时版本也不出错。versionCode = 1*10000+0*100+37。
-version: 1.0.42+10042
+# 与根 VERSION 同步（当前 1.0.45）；tools/build-android.ps1 会用 --build-name/--build-number 覆盖，
+# 此处同步仅为绕过脚本直接 flutter build 时版本也不出错。versionCode = 1*10000+0*100+45。
+version: 1.0.45+10045
 
 environment:
   sdk: ^3.13.4
@@ -75,8 +75,16 @@ dev_dependencies:
   drift_dev: ^2.35.0
   build_runner: ^2.4.13
 
-# sqlite3 3.x 默认下载锁定版本的预编译 SQLite，并由 hook 校验 SHA-256。
-# Android 使用上游预编译库，避免依赖 Android 未公开的系统 SQLite 库。
+# sqlite3 包的编译钩子默认从 GitHub Releases 下载预编译 libsqlite3.so，
+# 本机 GitHub 不可直连。Android 端改由 sqlite3_flutter_libs 随 APK 打包系统库，
+# 钩子只需按名查找、绝不下载（source: system）。
+hooks:
+  user_definables:
+    sqlite3:
+      source:
+        android: system
+      name:
+        android: sqlite3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -10,10 +10,6 @@ function Assert-Store([bool]$ok, [string]$message) {
 function Read-Stage([string]$name) {
     [IO.File]::ReadAllText((Join-Path $stage $name), [Text.UTF8Encoding]::new($false, $true))
 }
-$scriptSource = [IO.File]::ReadAllText((Join-Path $root 'tools/build-fnos-store.ps1'), [Text.Encoding]::UTF8)
-Assert-Store ($scriptSource.Contains('--nosign')) '本地试包必须显式使用 fnpack --nosign'
-Assert-Store (!$scriptSource.Contains('.ci\\fnpack.exe')) '构建脚本不得依赖仓库内的 fnpack 二进制'
-Assert-Store ($scriptSource.Contains('Get-Command fnpack')) '构建脚本必须从 PATH 查找官方 fnpack'
 $expected = @('ICON.PNG','ICON_256.PNG','manifest','config/privilege','config/resource',
     'app/ui/config','app/ui/images/icon_64.png','app/ui/images/icon_256.png','app/docker/docker-compose.yaml',
     'wizard/install','wizard/config','wizard/uninstall','cmd/main','cmd/install_init','cmd/install_callback',

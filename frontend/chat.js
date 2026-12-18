@@ -611,28 +611,7 @@ function renderAiSettingsMeta(d) {
   }
 }
 
-// 第四批：语义向量状态行 + 重建
-async function loadEmbStatus() {
-  const el = $('#embStatus');
-  if (!el) return;
-  try {
-    const d = await apiFetch('/api/ai/embeddings/status');
-    el.textContent = d.configured
-      ? '语义检索已启用（' + (d.model || '') + '）：已有向量 ' + d.withVectors + ' / ' + d.totalNotes + ' 篇'
-        + (d.rebuildRunning ? ' · 重建中…' : '')
-      : '语义检索未启用（当前为全文检索）';
-  } catch (e) { el.textContent = '语义检索状态读取失败：' + (e.message || '请稍后重试'); }
-}
-
-async function rebuildEmbeddings() {
-  try {
-    const d = await apiFetch('/api/ai/embeddings/rebuild', { method: 'POST' });
-    toast(d.msg || '重建已开始');
-    setTimeout(loadEmbStatus, 800);
-  } catch (e) {
-    toast(e.message || '重建失败');
-  }
-}
+// 第四批：语义向量状态行 + 重建（Round63 起实现在 ai-embeddings.js，含轮询进度、安全错误与数据去向）
 
 async function openChatSettings() {
   $('#userManageModal').hidden = false;

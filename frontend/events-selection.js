@@ -260,11 +260,13 @@ function bindContextMenus() {
     e.preventDefault();
     const nb = state.notebooks.find(x => x.id === row.dataset.id);
     if (!nb) return;
+    const nbOff = notebookAiExcluded(nb);
     ctxOpen([
       { label: '重命名', fn: async () => {
           const name = await uiPrompt({ title: '重命名笔记本', label: '新名称（原「' + nb.name + '」）', value: nb.name, confirmText: '重命名' });
           if (name) renameNotebook(nb.id, name);
         } },
+      { label: nbOff ? '恢复整本参与 AI' : '整本不参与 AI', fn: () => setNotebookAiExcluded(nb.id, !nbOff) },
       '-',
       { label: '删除笔记本', danger: true, fn: () => deleteNotebook(nb.id) },
     ], e.clientX, e.clientY);

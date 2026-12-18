@@ -53,7 +53,7 @@ def check(root):
             assert digest(root / name) == license_file["sha256"], name
 
     android = json.loads((root / "licenses/android/SOURCES.json").read_text(encoding="utf-8"))
-    assert android["scope"]["lockfile_sha256"] == digest(root / LOCKFILES[2])
+    assert android["scope"]["lockfile_sha256"] == digest(root / LOCKFILES[2], normalize_newlines=True)
     packages = android["packages"]
     assert len(packages) == android["scope"]["hosted_package_count"]
     assert len({package["name"] for package in packages}) == len(packages)

@@ -1,15 +1,14 @@
 # -*- coding: utf-8 -*-
-"""生成 updates.json 清单签名的 Ed25519 密钥对。
+"""生成 updates.json 清单签名的 ed25519 密钥对（R7 更新系统一期）。
 
-私钥必须显式指定到仓库外的安全路径；公钥写入仓库根，客户端用它验证更新清单。
-请确保私钥路径仅本人可访问，并单独完成安全备份。
+私钥 → 仓库根 update-signing.key（.gitignore 已排除；内容粘贴进 GitHub 私有仓
+secrets 的 UPDATE_SIGN_KEY，同时并入 keystore 备份 zip 流程离机保存）。
+公钥 → update-signing.public.key（可入库；三端客户端内置它验签清单）。
 
-用法（不污染项目 venv）：
-  uvx --with pynacl python tools/gen-update-keys.py --private-key <仓库外的安全路径>
-
-密钥轮换时还需更新客户端内置公钥并安排旧公钥兼容过渡期。
+用法（不污染项目 venv）：uvx --with pynacl python tools\\gen-update-keys.py
+重跑会覆盖生成新密钥——密钥轮换就是这么做的，但轮换后需同步更新 secrets 与
+客户端内置公钥（随下一次客户端更新下发），并让旧公钥兼容一个过渡期。
 """
-import argparse
 import base64
 from pathlib import Path
 
@@ -17,19 +16,15 @@ from nacl.signing import SigningKey
 
 ROOT = Path(__file__).resolve().parent.parent
 
-parser = argparse.ArgumentParser(description="生成更新清单签名密钥")
-parser.add_argument("--private-key", required=True, help="仓库外保存私钥的文件路径")
-args = parser.parse_args()
-private_path = Path(args.private_key).expanduser().resolve()
-if private_path == ROOT or ROOT in private_path.parents:
-    raise SystemExit("拒绝将私钥写入源码仓库目录")
-if private_path.exists():
-    raise SystemExit("私钥目标已存在；为避免覆盖，请另选路径")
-
 sk = SigningKey.generate()
-seed = sk.encode()
-verify_key = sk.verify_key.encode()
-private_path.parent.mkdir(parents=True, exist_ok=True)
-private_path.write_text(base64.b64encode(seed).decode("ascii") + "\n", encoding="ascii")
-(ROOT / "update-signing.public.key").write_text(verify_key.hex() + "\n", encoding="ascii")
-print("公钥已写入仓库根目录；私钥已写入所指定的仓库外路径。")
+seed = sk.encode()                      # 32 字节种子即私钥本体
+verify_key = sk.verify_key.encode()     # 32 字节公钥
+
+priv_b64 = base64.b64encode(seed).decode("ascii")
+pub_hex = verify_key.hex()
+
+(ROOT / "update-signing.key").write_text(priv_b64 + "\n", encoding="ascii")
+(ROOT / "update-signing.public.key").write_text(pub_hex + "\n", encoding="ascii")
+print("UPDATE_SIGN_KEY（secrets 用，base64）:", priv_b64)
+print("公钥（客户端内置，hex）    :", pub_hex)
+print("已写入 update-signing.key / update-signing.public.key（仓库根，前者已 gitignore）")

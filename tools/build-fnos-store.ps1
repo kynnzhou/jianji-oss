@@ -49,16 +49,16 @@ Add-StoreFile $template 'cmd/noop' 'cmd/uninstall_init'
 Write-Host "fnOS 商店暂存：$stage"
 if ($SkipFnpack) { return }
 
-$fnpackCommand = Get-Command fnpack -ErrorAction SilentlyContinue
-if (-not $fnpackCommand) {
-    throw '未找到 fnpack。商店暂存目录已经生成；请从 fnOS 官方渠道安装 fnpack 并加入 PATH 后重试。'
+# 仅本地无签名试包。旧版不支持 --nosign，限定为仓库已核对的无签名版本。
+$fnpack = Join-Path $root '.ci\fnpack.exe'
+if ((Get-FileHash -LiteralPath $fnpack -Algorithm SHA256).Hash -ne 'd7af4bd716b009c58f5bcd931615f39db121e7d4b75dc759e575c4fb2879b6ee') {
+    throw '本地 fnpack 已变更。请用 -SkipFnpack 生成暂存，再用支持 --nosign 的 fnpack 手动试包。'
 }
-$fnpack = $fnpackCommand.Source
 $out = Join-Path $build "JianJi-fnOS-Store-$version.fpk"
 $work = New-Item -ItemType Directory -Path (Join-Path $build ([guid]::NewGuid().ToString('N')))
 Push-Location -LiteralPath $work.FullName
 try {
-    & $fnpack build --directory $stage --nosign
+    & $fnpack build --directory $stage
     if ($LASTEXITCODE -ne 0) { throw "fnpack 构建失败：$LASTEXITCODE" }
     $files = @(Get-ChildItem -LiteralPath $work.FullName -File -Filter '*.fpk')
     if ($files.Count -ne 1 -or !$files[0].Length) { throw '未生成唯一有效的 FPK。' }

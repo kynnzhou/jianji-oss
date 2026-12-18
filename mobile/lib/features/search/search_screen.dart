@@ -137,6 +137,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 /// 搜索结果卡（v2）：命中类型徽标 + 关键词高亮（accent 10% 底）+ 笔记本·时间元信息。
+/// 搜索命中类型徽标映射（纯函数单一数据源，供界面与单测共用）。
+(String, Color, Color) searchHitBadge(String hitType, ColorScheme scheme) => switch (hitType) {
+      '标题' => ('标题命中', const Color(0xFF1F7A38), const Color(0x2434C759)),
+      '标签' => ('标签命中', JianjiTokens.warn, const Color(0x1FB45309)),
+      '语义' => ('语义命中', scheme.primary, scheme.primary.withValues(alpha: 0.14)),
+      _ => ('正文命中', scheme.primary, scheme.primary.withValues(alpha: 0.10)),
+    };
+
 class _HitCard extends ConsumerWidget {
   const _HitCard({required this.hit, required this.query, required this.onOpen});
 
@@ -147,11 +155,7 @@ class _HitCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final badge = switch (hit.hitType) {
-      '标题' => ('标题命中', const Color(0xFF1F7A38), const Color(0x2434C759)),
-      '标签' => ('标签命中', JianjiTokens.warn, const Color(0x1FB45309)),
-      _ => ('正文命中', scheme.primary, scheme.primary.withValues(alpha: 0.10)),
-    };
+    final badge = searchHitBadge(hit.hitType, scheme);
     final notebooks = ref.watch(notebooksStreamProvider).value ?? const [];
     final nb = notebooks.where((n) => n.id == hit.notebookId).firstOrNull;
     // Round52：查询串按空白拆成词，每个词各亮各的（与服务端逐词匹配同口径）

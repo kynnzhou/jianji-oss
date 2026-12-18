@@ -65,12 +65,14 @@ import os
 import re
 import secrets
 import queue
+import socket
 import sqlite3
 import struct
 import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -688,7 +690,8 @@ def init_db():
                 id TEXT PRIMARY KEY,
                 user_id TEXT,
                 name TEXT,
-                created_at INTEGER
+                created_at INTEGER,
+                ai_excluded INTEGER DEFAULT 0
             );
             CREATE TABLE IF NOT EXISTS notes (
                 id TEXT PRIMARY KEY,
@@ -790,8 +793,25 @@ def init_db():
                 created_at INTEGER,
                 last_used_at INTEGER,
                 pass_stamp TEXT,
-                scope TEXT
+                scope TEXT,
+                expires_at INTEGER,
+                notebook_id TEXT DEFAULT ''
             );
+            CREATE TABLE IF NOT EXISTS open_write_log (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                token_id TEXT DEFAULT '',
+                token_name TEXT DEFAULT '',
+                action TEXT NOT NULL,
+                note_id TEXT NOT NULL,
+                note_title TEXT DEFAULT '',
+                notebook_id TEXT DEFAULT '',
+                before_json TEXT DEFAULT '',
+                after_updated_at INTEGER,
+                undone_at INTEGER,
+                created_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_open_write_log_user ON open_write_log(user_id, created_at DESC);
             CREATE TABLE IF NOT EXISTS webhooks (
                 user_id TEXT PRIMARY KEY,
                 url TEXT,
@@ -951,6 +971,18 @@ def init_db():
         # Round54：令牌权限。NULL / 'full' = 可读写；'readonly' = 只读。存量令牌不动，按可读写算。
         if "scope" not in patcols:
             conn.execute("ALTER TABLE personal_tokens ADD COLUMN scope TEXT")
+        # Round63：令牌有效期（毫秒时间戳；NULL = 长期有效，存量令牌保持不变）。
+        if "expires_at" not in patcols:
+            conn.execute("ALTER TABLE personal_tokens ADD COLUMN expires_at INTEGER")
+        # Round64：令牌笔记本范围授权（空串 = 全部笔记本；非空 = 仅限该笔记本读写）。
+        if "notebook_id" not in patcols:
+            _backup_before_migration(conn)
+            conn.execute("ALTER TABLE personal_tokens ADD COLUMN notebook_id TEXT DEFAULT ''")
+        # Round63：笔记本级「不参与 AI」开关（0 = 正常参与，1 = 整本不参与 AI / 开放接口 / 向量）。
+        nbcols = {r["name"] for r in conn.execute("PRAGMA table_info(notebooks)").fetchall()}
+        if "ai_excluded" not in nbcols:
+            _backup_before_migration(conn)
+            conn.execute("ALTER TABLE notebooks ADD COLUMN ai_excluded INTEGER DEFAULT 0")
         for _col, _ddl in (("user_agent", "TEXT"), ("ip", "TEXT"), ("last_used_at", "INTEGER"),
                            # 审计 R5-F8：会话令牌改为「只存 SHA-256 摘要」。备份文件会离机
                            # 同步到 NAS，库里留明文令牌等于「谁拿到备份谁就能冒充全部活跃会话」
@@ -1178,6 +1210,7 @@ def purge_stale_rows(conn):
                      " OR conversation_id NOT IN (SELECT id FROM conversations)"),
         ("weekly_reports", "DELETE FROM weekly_reports WHERE user_id NOT IN (SELECT id FROM users)"),
         ("agent_ops", "DELETE FROM agent_ops WHERE user_id NOT IN (SELECT id FROM users)"),
+        ("open_write_log", "DELETE FROM open_write_log WHERE user_id NOT IN (SELECT id FROM users)"),
     ):
         orphan_counts[_label] = conn.execute(_sql).rowcount
     # 分享口令失败计数是进程内字典，只被再次查询时惰性过期；不周期清扫会随爆破尝试单调增内存
@@ -1367,7 +1400,13 @@ def row_to_user(r) -> dict:
 
 
 def row_to_notebook(r) -> dict:
-    return {"id": r["id"], "userId": r["user_id"], "name": r["name"], "createdAt": r["created_at"]}
+    return {
+        "id": r["id"],
+        "userId": r["user_id"],
+        "name": r["name"],
+        "createdAt": r["created_at"],
+        "aiExcluded": bool(r["ai_excluded"]) if "ai_excluded" in r.keys() else False,
+    }
 
 
 def row_to_note(r) -> dict:
@@ -2262,6 +2301,8 @@ def delete_user(user_id: str, request: Request, mode: str = "purge", transfer_to
                       "note_vectors", "conversations", "messages", "attachments",
                       "templates", "agent_ops"):
                 conn.execute("UPDATE " + t + " SET user_id = ? WHERE user_id = ?", (transfer_to, user_id))
+            conn.execute("UPDATE open_write_log SET user_id = ?, token_id = '' WHERE user_id = ?",
+                         (transfer_to, user_id))
             # 主键里带用户的两张表：接收人已有同一周 / 同一枚指纹时保留接收人的（否则唯一约束会让整个删号失败）
             _reassign_rows(conn, "weekly_reports", "week", user_id, transfer_to)
             _reassign_rows(conn, "import_fingerprints", "fingerprint", user_id, transfer_to)
@@ -2282,7 +2323,7 @@ def delete_user(user_id: str, request: Request, mode: str = "purge", transfer_to
             for t in ("notes", "notebooks", "note_revisions", "links", "shares",
                       "note_vectors", "conversations", "messages", "attachments",
                       "templates", "ai_prefs", "weekly_reports", "ai_usage",
-                      "import_fingerprints", "agent_ops"):
+                      "import_fingerprints", "agent_ops", "open_write_log"):
                 conn.execute("DELETE FROM " + t + " WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM personal_tokens WHERE user_id = ?", (user_id,))
@@ -2940,10 +2981,15 @@ def sync_notes(req: NotesDelta, user: dict = Depends(get_current_user)):
 
 # ==================== 阶段一：全文搜索 / 回收站 / 版本历史 / 附件 / AI（2026-09-11） ====================
 
-def _user_tag_counts(conn, user_id: str) -> dict:
-    """本人存活笔记的标签计数 {标签: 笔记数}。开放 API 的标签聚合与 AI 标签建议共用这一个取数口。"""
+def _user_tag_counts(conn, user_id: str, notebook_id: str = "") -> dict:
+    """本人可见存活笔记的标签计数 {标签: 笔记数}。开放 API 与 AI 标签建议共用。"""
     counter = {}
-    for r in conn.execute("SELECT tags FROM notes WHERE user_id = ? AND deleted_at IS NULL", (user_id,)):
+    sql = f"SELECT tags FROM notes WHERE user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}"
+    args: list = [user_id]
+    if notebook_id:
+        sql += " AND notebook_id = ?"
+        args.append(notebook_id)
+    for r in conn.execute(sql, args):
         for t in _tags_of(r["tags"]):
             counter[t] = counter.get(t, 0) + 1
     return counter
@@ -3057,7 +3103,7 @@ def _search_notes_db(conn, user_id: str, q: str, tag: str = "", notebook_id: str
     where = "user_id = ? AND deleted_at IS NULL"
     args = [user_id]
     if for_ai:
-        where += f" AND {AI_VISIBLE_SQL}"
+        where += f" AND {_ai_visible_sql()}"
     if notebook_id:
         where += " AND notebook_id = ?"
         args.append(notebook_id)
@@ -3175,6 +3221,13 @@ def search_notes(q: str = "", tag: str = "", notebookId: str = "", limit: int = 
             lim = 50
         # Round51「不参与 AI」：没带登录会话、凭访问令牌进来的（MCP / 快捷指令等外部应用）
         # 读不到设了开关的笔记；用户自己在网页/安卓搜索框里搜，照常搜得到。
+        is_pat = not _session_token_of(request)
+        if is_pat:
+            pat_nb = _pat_nb_id(user)
+            if pat_nb:
+                if notebookId and notebookId != pat_nb:
+                    raise HTTPException(status_code=403, detail=PAT_NB_SCOPE_MSG)
+                notebookId = pat_nb
         hits = _search_notes_db(conn, user["id"], q, tag=tag, notebook_id=notebookId,
                                 limit=lim, scope=scope, for_ai=not _session_token_of(request))
         # 命中项里的 content 只服务于 AI 上下文，列表接口不下发（正文可能很长）
@@ -3204,15 +3257,17 @@ def _overwrite_note(conn, note, user_id: str, *, content: str, source: str, titl
     R6 审计 P2：写语句带 user_id 守卫——归属只在入口 SELECT 查过一次，
     与 delete_user transfer 并发时不至于把别家笔记改写（对齐 _purge_one/note_pin 口径）。"""
     _snapshot_revision_if_changed(conn, note, user_id)
+    ts = next_note_timestamp(note)
     c = conn.execute(
         "UPDATE notes SET title = ?, content = ?, tags = ?, updated_at = ?, content_source = ?"
         " WHERE id = ? AND user_id = ?",
         (note["title"] if title is None else title, content, note["tags"] if tags is None else tags,
-         next_note_timestamp(note), source, note["id"], user_id),
+         ts, source, note["id"], user_id),
     )
     if not c.rowcount:
         raise HTTPException(status_code=404, detail="笔记不存在")
     _rebuild_links(conn, user_id, note["id"], content)
+    return ts
 
 
 def _snapshot_revision_if_changed(conn, cur, user_id: str):
@@ -3258,18 +3313,38 @@ AI_VISIBLE_SQL = "ai_excluded = 0"
 AI_EXCLUDED_MSG = "这篇笔记已设为「不参与 AI」，AI 助手不会读取它"
 
 
+def _ai_visible_sql(alias: str = "") -> str:
+    """笔记本身与所在笔记本均未设为「不参与 AI」的 SQL 条件（规则 12 单一数据源）。"""
+    p = (alias + ".") if alias else ""
+    return (
+        f"({p}ai_excluded = 0 AND NOT EXISTS ("
+        f"SELECT 1 FROM notebooks _nb_ai WHERE _nb_ai.id = {p}notebook_id"
+        f" AND _nb_ai.user_id = {p}user_id AND COALESCE(_nb_ai.ai_excluded, 0) = 1))"
+    )
+
+
 def _ai_readable_note(conn, note_id: str, user_id: str):
-    """AI 场景按 id 取笔记。不存在/已删/不属于本人/不参与 AI 一律 400（与 agent 的口径一致）。"""
+    """AI 场景按 id 取笔记。不存在/已删/不属于本人/不参与 AI（含所在笔记本）一律 400（与 agent 口径一致）。"""
     row = conn.execute(
-        f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}",
+        f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
         (note_id, user_id)).fetchone()
     if not row:
         raise HTTPException(status_code=400, detail=AI_EXCLUDED_MSG)
     return row
 
 
-def _is_ai_excluded(row) -> bool:
-    return bool(row["ai_excluded"]) if "ai_excluded" in row.keys() else False
+def _is_ai_excluded(row, conn=None) -> bool:
+    """单篇笔记或其所在笔记本是否设为「不参与 AI」。传 conn 时一并核对笔记本开关。"""
+    if bool(row["ai_excluded"]) if "ai_excluded" in row.keys() else False:
+        return True
+    if conn is not None and "notebook_id" in row.keys() and row["notebook_id"]:
+        nb = conn.execute(
+            "SELECT ai_excluded FROM notebooks WHERE id = ? AND user_id = ?",
+            (row["notebook_id"], row["user_id"]),
+        ).fetchone()
+        if nb and nb["ai_excluded"]:
+            return True
+    return False
 
 
 def _revision_list_data(conn, note) -> dict:
@@ -3907,7 +3982,7 @@ def _parse_import_http(path: str, filename: str, source: str) -> dict:
     except ImportFormatError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except (ValueError, OSError, zipfile.BadZipFile) as exc:
-        # 审计 R5-F5：内部异常原文常带服务器绝对路径/临时文件名/盘符布局（PyMuPDF、
+        # 审计 R5-F5：内部异常原文常带服务器绝对路径/临时文件名/盘符布局（PDF 解析器、
         # 标准库都是），不得回显给客户端——与既有「上游异常只进日志不出 detail」同口径。
         LOGGER.warning("导入解析失败 %s: %r", filename, exc)
         raise HTTPException(status_code=400, detail="文件解析失败：格式不受支持或文件已损坏") from exc
@@ -4772,6 +4847,156 @@ async def ai_models(user: dict = Depends(get_current_user)):
     return {"ok": True, "items": ids}
 
 
+class AiTestRequest(BaseModel):
+    baseUrl: Optional[str] = None
+    apiKey: Optional[str] = None
+    model: Optional[str] = None
+    protocol: Optional[str] = None
+    target: str = "auto"  # auto | global（仅管理员）| personal
+
+
+def _ai_test_error_text(exc: Exception) -> tuple[int, str]:
+    """把上游连通异常归一成 (HTTP 状态码, 不泄漏敏感信息的用户可读提示)。"""
+    if isinstance(exc, HTTPException):
+        return int(exc.status_code), str(exc.detail)
+    if isinstance(exc, ValueError) and "个人 AI 服务地址" in str(exc):
+        return 400, "个人 AI 服务地址不允许访问（禁止本机/链路本地/云元数据地址）"
+    if isinstance(exc, urllib.error.HTTPError):
+        if exc.code in (401, 403):
+            return 502, "认证失败：API Key 无效或没有权限"
+        if exc.code == 404:
+            return 502, "接口地址或模型不存在（404），请检查地址与模型名"
+        if exc.code == 429:
+            return 502, "上游返回频率或额度限制（429），请检查配额"
+        return 502, f"上游服务返回错误（HTTP {exc.code}）"
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return 502, "连接超时，请检查服务地址或网络"
+    text = str(exc or "")
+    if "返回数量/形状异常" in text:
+        return 502, "向量服务返回格式异常，请检查模型是否支持 Embeddings"
+    if any(k in text.lower() for k in ("refused", "unreachable", "name or service", "getaddrinfo", "timed out")):
+        return 502, "无法连接到 AI 服务地址，请检查地址是否可达"
+    return 502, "连接测试失败，请检查服务地址、API Key 与模型名称"
+
+
+def _resolve_ai_test_cfg(req: AiTestRequest, user: dict) -> tuple[dict, bool]:
+    """组装连通测试配置，防止普通用户借全局 Key 探测任意地址。返回 (cfg, is_personal)。"""
+    target = (req.target or "auto").strip().lower()
+    if target not in ("auto", "global", "personal"):
+        raise HTTPException(status_code=400, detail="不支持的测试目标")
+    if target == "global" and user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="只有管理员可以测试全局共享 AI 服务")
+    is_personal = (target == "personal") or (target == "auto" and user.get("role") != "admin")
+    base_in = str(req.baseUrl or "").strip().rstrip("/")
+    key_in = str(req.apiKey or "").strip()
+    model_in = str(req.model or "").strip()
+    proto_in = str(req.protocol or "").strip().lower()
+    if base_in and not re.match(r"^https?://", base_in, re.I):
+        raise HTTPException(status_code=400, detail="接口地址必须以 http:// 或 https:// 开头")
+    if proto_in and proto_in not in ("openai", "anthropic"):
+        raise HTTPException(status_code=400, detail="协议仅支持 openai 或 anthropic")
+    key_placeholder = (not key_in) or ("..." in key_in) or ("***" in key_in)
+
+    if not is_personal and user.get("role") == "admin":
+        cfg = ai_cfg()
+        base_changed = bool(base_in and base_in != str(cfg.get("base_url") or "").rstrip("/"))
+        if base_in:
+            cfg["base_url"] = base_in
+        if not key_placeholder:
+            cfg["api_key"] = key_in
+        elif base_changed:
+            cfg["api_key"] = ""  # 地址换了就不能把已存全局 Key 发往新地址
+        if model_in:
+            cfg["model"] = model_in
+        if proto_in:
+            cfg["protocol"] = proto_in
+        return cfg, False
+
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT chat_base_url, chat_api_key, chat_model, chat_protocol FROM ai_prefs WHERE user_id = ?",
+            (user["id"],),
+        ).fetchone()
+    finally:
+        conn.close()
+    stored_base = str(row["chat_base_url"] or "").strip().rstrip("/") if row else ""
+    stored_key = str(row["chat_api_key"] or "").strip() if row else ""
+    stored_model = str(row["chat_model"] or "").strip() if row else ""
+    stored_proto = (str(row["chat_protocol"] or "").strip() or "openai") if row else "openai"
+    eff_base = base_in or stored_base
+    if not eff_base:
+        raise HTTPException(status_code=400, detail="请先填写接口地址")
+    base_changed = bool(stored_base and eff_base != stored_base)
+    eff_key = stored_key if (key_placeholder and not base_changed) else ("" if key_placeholder else key_in)
+    eff_model = model_in or stored_model
+    eff_proto = proto_in or stored_proto
+    cfg = {
+        "base_url": eff_base, "api_key": eff_key, "model": eff_model,
+        "protocol": eff_proto, "source": "personal",
+    }
+    try:
+        _assert_personal_upstream(cfg)  # 个人上游出网前必须过 SSRF / 本机地址闸
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return cfg, True
+
+
+def _probe_ai_upstream(cfg: dict, check_model: bool = True) -> dict:
+    """测试对话上游连通性：先拉 /models 验证地址与鉴权，指定模型时再做一次最小对话探测。"""
+    if not str(cfg.get("base_url") or "").strip():
+        raise HTTPException(status_code=400, detail="请先填写接口地址")
+    t0 = time.monotonic()
+    models, models_err = [], ""
+    try:
+        models = _list_upstream_models(cfg)
+    except Exception as e:
+        code, models_err = _ai_test_error_text(e)
+        if code == 400:
+            raise HTTPException(status_code=400, detail=models_err)
+        if not (check_model and str(cfg.get("model") or "").strip()):
+            raise HTTPException(status_code=502, detail=models_err)
+    if check_model and str(cfg.get("model") or "").strip():
+        payload = {
+            "model": cfg["model"],
+            "stream": False,
+            "temperature": 0,
+            "max_tokens": 8,
+            "messages": [{"role": "user", "content": "ping"}],
+        }
+        with _ai_stream_upstream(cfg, payload) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+            try:
+                obj = json.loads(raw)
+            except Exception:
+                obj = {}
+            if not isinstance(obj, dict) or (not obj.get("choices") and not obj.get("content")):
+                raise HTTPException(status_code=502, detail="接口有响应，但返回格式不符合对话协议")
+    elif models_err:
+        raise HTTPException(status_code=502, detail=models_err)
+    latency_ms = int((time.monotonic() - t0) * 1000)
+    return {"ok": True, "latencyMs": latency_ms, "models": models[:50], "model": str(cfg.get("model") or "")}
+
+
+@app.post("/api/ai/test")
+async def ai_test(req: AiTestRequest, user: dict = Depends(get_current_user)):
+    """测试 AI 对话服务连通性（支持未保存的表单参数；个人配置强制走本机/内网地址闸）。"""
+    if not _ai_user_allowed(user):
+        raise HTTPException(status_code=403, detail="管理员未为你开通 AI")
+    cfg, is_personal = _resolve_ai_test_cfg(req, user)
+    try:
+        res = await asyncio.get_running_loop().run_in_executor(
+            AI_EXECUTOR, _probe_ai_upstream, cfg, bool(cfg.get("model"))
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        LOGGER.warning("AI 连通测试失败 personal=%s：%r", is_personal, e)
+        code, msg = _ai_test_error_text(e)
+        raise HTTPException(status_code=code, detail=msg)
+    return res
+
+
 # ---------- AI 动手模式（Round44：提案制 agent——模型只出提案，执行/撤销在服务端治理） ----------
 # 设计（design/round44-ai-agent.html 确认稿）：模型产出结构化操作提案（六件套：标签/移动/
 # 新建/追加/改正文/进回收站），用户在前端逐条勾选后 /apply 才真执行；执行前状态全部落入
@@ -4832,7 +5057,7 @@ def _agent_owned_note(conn, user_id: str, note_id: str):
     ).fetchone()
     if not note:
         raise HTTPException(status_code=400, detail=f"笔记不存在或不属于你: {str(note_id)[:24]}")
-    if _is_ai_excluded(note):
+    if _is_ai_excluded(note, conn):
         raise HTTPException(status_code=400, detail=AI_EXCLUDED_MSG)
     return note
 
@@ -4853,7 +5078,7 @@ def _agent_source_notes(conn, user_id: str, raw) -> list:
         if not nid or nid in seen:
             continue
         row = conn.execute(
-            f"SELECT id, title FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}",
+            f"SELECT id, title FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
             (nid, user_id)).fetchone()
         if not row:
             continue
@@ -4905,7 +5130,7 @@ def _agent_validate_action(a: dict, conn, user_id: str) -> dict:
         if not ids:
             raise HTTPException(status_code=400, detail="move 操作缺少 noteIds")
         nb = str(a.get("notebookId") or "")
-        if not conn.execute("SELECT id FROM notebooks WHERE id = ? AND user_id = ?",
+        if not conn.execute("SELECT id FROM notebooks WHERE id = ? AND user_id = ? AND COALESCE(ai_excluded, 0) = 0",
                             (nb, user_id)).fetchone():
             raise HTTPException(status_code=400, detail="目标笔记本不存在")
         for nid in ids:
@@ -5149,8 +5374,10 @@ def _agent_loop_events(cfg: dict, user_id: str, question: str, history: list, to
     try:
         conn = get_db()
         try:
-            nbs = conn.execute("SELECT id, name FROM notebooks WHERE user_id = ? ORDER BY created_at",
-                               (user_id,)).fetchall()
+            nbs = conn.execute(
+                "SELECT id, name FROM notebooks WHERE user_id = ? AND COALESCE(ai_excluded, 0) = 0 ORDER BY created_at",
+                (user_id,),
+            ).fetchall()
         finally:
             conn.close()
         nb_text = "\n".join(f'- {n["id"]} | {n["name"]}' for n in nbs) or "（暂无笔记本）"
@@ -5617,8 +5844,30 @@ def _lp_store(url: str, d: dict):
 # ---------- 混合语义检索（第四批：FTS + 向量余弦，配置了 embedding 才启用） ----------
 
 EMBED_MIN_SCORE = 0.20   # 低于此相似度不当作命中（防语义垃圾）
-_embed_rebuild_state = {"running": False, "total": 0, "done": 0, "user_id": "", "at": 0}
+_embed_rebuild_state = {
+    "running": False, "total": 0, "done": 0, "user_id": "", "at": 0,
+    "error": "", "error_at": 0,
+}
 _EMBED_REBUILD_LOCK = threading.Lock()  # 审计 R5-L10：检查与置位必须同锁，堵双击双发
+
+
+def _safe_embed_error(exc: Exception) -> str:
+    """把语义向量重建失败归类为简短、不泄漏密钥与上游地址的用户提示。"""
+    if isinstance(exc, urllib.error.HTTPError):
+        if exc.code in (401, 403):
+            return "向量服务认证失败，请检查 API Key 或模型配置"
+        if exc.code == 429:
+            return "向量服务触发频率或额度限制，请稍后重试"
+        if exc.code == 404:
+            return "向量模型或接口地址不可用，请检查配置"
+        return f"向量服务返回异常（HTTP {exc.code}），请稍后重试"
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "连接向量服务超时，请稍后重试"
+    if "返回数量/形状异常" in str(exc or ""):
+        return "向量服务返回格式异常，请确认模型支持 Embeddings"
+    if isinstance(exc, (urllib.error.URLError, ConnectionError)):
+        return "无法连接向量服务，请检查服务地址或网络"
+    return "向量索引重建失败，请检查服务配置后重试"
 
 
 def _embed_configured() -> bool:
@@ -5682,7 +5931,7 @@ def _embed_note_async(user_id: str, note_id: str):
         conn = get_db()
         try:
             note = conn.execute(
-                f"SELECT title, content FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}",
+                f"SELECT title, content FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
                 (note_id, user_id)).fetchone()
             if not note or len(str(note["content"] or "")) < 10:
                 return
@@ -5719,7 +5968,7 @@ def _semantic_search(conn, user_id: str, q: str, limit: int, exclude_ids: set, f
     rows = conn.execute(
         "SELECT nv.note_id, nv.dim, nv.vec, n.* FROM note_vectors nv"
         " JOIN notes n ON n.id = nv.note_id AND n.user_id = ? AND n.deleted_at IS NULL"
-        + (f" AND n.{AI_VISIBLE_SQL}" if for_ai else "") +
+        + (f" AND {_ai_visible_sql('n')}" if for_ai else "") +
         " WHERE nv.user_id = ?",
         (user_id, user_id),
     ).fetchall()
@@ -5738,22 +5987,33 @@ def embeddings_status(user: dict = Depends(get_current_user)):
     conn = get_db()
     try:
         total_notes = conn.execute(
-            "SELECT COUNT(*) AS c FROM notes WHERE user_id = ? AND deleted_at IS NULL",
+            f"SELECT COUNT(*) AS c FROM notes WHERE user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
             (user["id"],)).fetchone()["c"]
         with_vec = conn.execute(
-            "SELECT COUNT(*) AS c FROM note_vectors WHERE user_id = ? AND model = ?",
+            "SELECT COUNT(*) AS c FROM note_vectors nv JOIN notes n ON n.id = nv.note_id AND n.deleted_at IS NULL"
+            " WHERE nv.user_id = ? AND nv.model = ? AND " + _ai_visible_sql("n"),
             (user["id"], str(AI_CFG.get("embedding_model") or ""))).fetchone()["c"]
-        return {"ok": True, "configured": _embed_configured(),
-                "model": str(AI_CFG.get("embedding_model") or ""),
-                "totalNotes": total_notes, "withVectors": with_vec,
-                "rebuildRunning": _embed_rebuild_state["running"] and _embed_rebuild_state["user_id"] == user["id"]}
+        is_mine = (_embed_rebuild_state["user_id"] == user["id"])
+        running = bool(_embed_rebuild_state["running"] and is_mine)
+        return {
+            "ok": True,
+            "configured": _embed_configured(),
+            "model": str(AI_CFG.get("embedding_model") or ""),
+            "totalNotes": total_notes,
+            "withVectors": with_vec,
+            "rebuildRunning": running,
+            "rebuildTotal": int(_embed_rebuild_state["total"]) if is_mine else 0,
+            "rebuildDone": int(_embed_rebuild_state["done"]) if is_mine else 0,
+            "lastError": str(_embed_rebuild_state["error"]) if is_mine else "",
+            "lastErrorAt": int(_embed_rebuild_state["error_at"]) if is_mine else 0,
+        }
     finally:
         conn.close()
 
 
 @app.post("/api/ai/embeddings/rebuild")
 def embeddings_rebuild(user: dict = Depends(get_current_user)):
-    """后台重建缺失/换模型的向量（单用户单飞行；进度看 status）。"""
+    """后台重建缺失/换模型的向量（单用户单飞行；进度与失败状态看 status）。"""
     if not _embed_configured():
         raise HTTPException(status_code=400, detail="管理员尚未配置 embedding 服务")
     # 审计 R5-L10：旧守卫对「别的用户正在重建」也回「已在进行中」，B 收到的是自己
@@ -5765,7 +6025,9 @@ def embeddings_rebuild(user: dict = Depends(get_current_user)):
             return {"ok": True, "msg": "重建已在进行中", "total": _embed_rebuild_state["total"], "done": _embed_rebuild_state["done"]}
         # 先在端点内同步置位再起线程：旧代码置位发生在子线程首轮 SELECT 之后，
         # check-then-act 窗口极大，双击会起两个重建线程并行外呼（审计 #23）
-        _embed_rebuild_state.update(running=True, total=0, done=0, user_id=user["id"], at=now_ms())
+        _embed_rebuild_state.update(
+            running=True, total=0, done=0, user_id=user["id"], at=now_ms(), error="", error_at=0
+        )
 
     def job():
         try:
@@ -5775,13 +6037,15 @@ def embeddings_rebuild(user: dict = Depends(get_current_user)):
                 rows = conn.execute(
                     "SELECT n.id, n.title, n.content FROM notes n"
                     " LEFT JOIN note_vectors nv ON nv.note_id = n.id AND nv.model = ?"
-                    " WHERE n.user_id = ? AND n.deleted_at IS NULL AND n." + AI_VISIBLE_SQL +
+                    " WHERE n.user_id = ? AND n.deleted_at IS NULL AND " + _ai_visible_sql("n") +
                     "   AND nv.note_id IS NULL AND LENGTH(n.content) >= 10",
                     (str(cfg["embedding_model"]), user["id"]),
                 ).fetchall()
             finally:
                 conn.close()
-            _embed_rebuild_state.update(running=True, total=len(rows), done=0, user_id=user["id"], at=now_ms())
+            _embed_rebuild_state.update(
+                running=True, total=len(rows), done=0, user_id=user["id"], at=now_ms(), error="", error_at=0
+            )
             batch = 16
             for i in range(0, len(rows), batch):
                 chunk = rows[i:i + batch]
@@ -5796,6 +6060,8 @@ def embeddings_rebuild(user: dict = Depends(get_current_user)):
                 _embed_rebuild_state["done"] = min(_embed_rebuild_state["done"] + len(chunk), _embed_rebuild_state["total"])
         except Exception as e:
             _quiet_log(f"向量重建失败（下次可重新触发，FTS 不受影响）：{e!r}")
+            _embed_rebuild_state["error"] = _safe_embed_error(e)
+            _embed_rebuild_state["error_at"] = now_ms()
         finally:
             _embed_rebuild_state["running"] = False
 
@@ -6077,7 +6343,7 @@ def _auto_assist_async(user_id: str, note_id: str):
             if not auto_summary:
                 return  # 总开关关闭：标签模式依附于总开关
             note = conn.execute(
-                f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}",
+                f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
                 (note_id, user_id),
             ).fetchone()
             if not note:
@@ -6110,7 +6376,7 @@ def _auto_assist_async(user_id: str, note_id: str):
             _begin_write(conn)
             fresh = conn.execute("SELECT * FROM notes WHERE id = ? AND user_id = ?",
                                  (note_id, user_id)).fetchone()
-            if not fresh or _is_ai_excluded(fresh) or note_guard.state(fresh) != note_guard.state(note):
+            if not fresh or _is_ai_excluded(fresh, conn) or note_guard.state(fresh) != note_guard.state(note):
                 receipt.refund(conn)
                 return  # 调模型期间笔记已变更，不能用旧结果覆盖新编辑
             sets, args = [], []
@@ -6629,7 +6895,7 @@ def ai_chat(req: AiChatRequest, user: dict = Depends(get_current_user)):
             # Round51：设了「不参与 AI」的笔记同样静默忽略（前端已隐藏 chip，这里是服务端的硬保证）
             if req.noteId:
                 note = conn.execute(
-                    f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}",
+                    f"SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}",
                     (req.noteId, user["id"]),
                 ).fetchone()
                 if note:
@@ -6787,10 +7053,11 @@ def note_backlinks(note_id: str, user: dict = Depends(get_current_user)):
         note = _owned_alive_note(conn, note_id, user["id"])
         # 已解析的按 target_note_id 命中；悬链（建链时目标还不存在）按标题动态兜底
         rows = conn.execute(
-            "SELECT DISTINCT n.id, n.title, n.content FROM links l"
+            "SELECT DISTINCT n.id, n.title, n.content, n.updated_at FROM links l"
             " JOIN notes n ON n.id = l.note_id AND n.deleted_at IS NULL"
             " WHERE l.user_id = ? AND n.id <> ?"
-            " AND (l.target_note_id = ? OR (l.target_note_id IS NULL AND l.target_title = ?))",
+            " AND (l.target_note_id = ? OR (l.target_note_id IS NULL AND l.target_title = ?))"
+            " ORDER BY n.updated_at DESC, n.id ASC",
             (user["id"], note_id, note_id, note["title"]),
         ).fetchall()
         needle = "[[" + (note["title"] or "") + "]]"
@@ -6885,6 +7152,43 @@ def note_ai_excluded(note_id: str, req: AiExcludeUpdate, user: dict = Depends(ge
         except queue.Full:
             pass
     _touch()  # 标记与 AI 入口状态要在其他设备上实时跟着变
+    return {"ok": True, "aiExcluded": bool(req.excluded)}
+
+
+@app.put("/api/notebooks/{nb_id}/ai-excluded")
+def notebook_ai_excluded(nb_id: str, req: AiExcludeUpdate, user: dict = Depends(get_current_user)):
+    """笔记本级「不参与 AI」开关（Round63）：元数据操作，不动笔记内容与更新时间。
+    打开时立即清掉整本笔记的已有向量；恢复参与时仅对本身未单独排除的笔记补建向量。"""
+    conn = get_db()
+    try:
+        cur = conn.execute("SELECT id FROM notebooks WHERE id = ? AND user_id = ?", (nb_id, user["id"])).fetchone()
+        if not cur:
+            raise HTTPException(status_code=404, detail="笔记本不存在")
+        on = 1 if req.excluded else 0
+        conn.execute("UPDATE notebooks SET ai_excluded = ? WHERE id = ? AND user_id = ?", (on, nb_id, user["id"]))
+        requeue_ids = []
+        if req.excluded:
+            conn.execute(
+                "DELETE FROM note_vectors WHERE user_id = ? AND note_id IN"
+                " (SELECT id FROM notes WHERE notebook_id = ? AND user_id = ?)",
+                (user["id"], nb_id, user["id"]),
+            )
+        elif _embed_configured():
+            rows = conn.execute(
+                "SELECT id FROM notes WHERE notebook_id = ? AND user_id = ? AND deleted_at IS NULL"
+                " AND ai_excluded = 0 AND LENGTH(content) >= 10",
+                (nb_id, user["id"]),
+            ).fetchall()
+            requeue_ids = [r["id"] for r in rows]
+        conn.commit()
+    finally:
+        conn.close()
+    for nid in requeue_ids:
+        try:
+            _BG_QUEUE.put_nowait(("embed", user["id"], nid))
+        except queue.Full:
+            break
+    _touch()
     return {"ok": True, "aiExcluded": bool(req.excluded)}
 
 
@@ -7373,7 +7677,7 @@ def ai_assist(req: AiAssistRequest, user: dict = Depends(get_current_user)):
     try:
         # Round51：「不参与 AI」的笔记不调模型（前端已把按钮置灰并写明原因，这里是服务端的硬保证）
         note = _owned_alive_note(conn, req.noteId, user["id"])
-        if _is_ai_excluded(note):
+        if _is_ai_excluded(note, conn):
             raise HTTPException(status_code=400, detail=AI_EXCLUDED_MSG)
         known = _known_tags_for_assist(conn, user["id"])  # Round51：建议优先落在已有标签上
     finally:
@@ -7537,11 +7841,177 @@ PAT_SCOPES = ("full", "readonly")
 PAT_SCOPE_TEXT = {"full": "可读写", "readonly": "只读"}
 PAT_READONLY_MSG = ("该令牌是只读令牌，只能查询和读取；需要修改笔记，"
                     "请在「设置 → 开发者工具 → 开放 API 令牌」新建一个可读写的令牌")
+PAT_NB_SCOPE_MSG = "该令牌仅限访问指定笔记本，不能操作授权范围外的笔记"
+PAT_NB_TARGET_MSG = "目标笔记本不在该令牌的授权范围内"
+OPEN_WRITE_LOG_KEEP = 100
+OPEN_WRITE_ACTION_TEXT = {
+    "create": "新建笔记",
+    "update": "更新笔记",
+    "replace": "局部替换",
+    "append": "文末追加",
+    "tag": "修改标签",
+    "revert": "回到历史版",
+    "delete": "移入回收站",
+    "restore": "从回收站恢复",
+}
 
 
 def _pat_scope(value) -> str:
     """令牌权限的唯一定义：'readonly' = 只读；其余（NULL / 'full' / 库里的任何旧值）一律按可读写算。"""
     return "readonly" if value == "readonly" else "full"
+
+
+def _pat_nb_id(user: dict) -> str:
+    """令牌授权的笔记本范围（AGENTS 12 收口，全仓唯一）：空串 = 全部笔记本；非空 = 仅限该笔记本。"""
+    return (user.get("patNotebookId") or "").strip() if isinstance(user, dict) else ""
+
+
+def _require_pat_nb(user: dict, notebook_id: str, *, target: bool = False) -> None:
+    """笔记本范围守卫：令牌限定了笔记本时，任何越界读/写/移动/搜索/还原一律 403。"""
+    allowed = _pat_nb_id(user)
+    if allowed and (notebook_id or "").strip() != allowed:
+        raise HTTPException(status_code=403, detail=PAT_NB_TARGET_MSG if target else PAT_NB_SCOPE_MSG)
+
+
+def _note_before_snapshot(note) -> dict:
+    """开放 API / MCP 写操作前的完整可还原快照。"""
+    return {
+        "title": note["title"] or "",
+        "content": note["content"] or "",
+        "tags": _tags_of(note["tags"]),
+        "notebookId": note["notebook_id"] or "",
+    }
+
+
+def _record_open_write(conn, user: dict, action: str, note_id: str, note_title: str,
+                       notebook_id: str, before: dict, after_updated_at: int | None) -> str:
+    """在当前写事务内记录一条开放 API / MCP 写操作日志（每用户保留最近 100 条，供一键还原）。"""
+    log_id = uuid.uuid4().hex
+    conn.execute(
+        "INSERT INTO open_write_log"
+        " (id, user_id, token_id, token_name, action, note_id, note_title, notebook_id, before_json, after_updated_at, created_at)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            log_id, user["id"],
+            (user.get("patId") or "") if isinstance(user, dict) else "",
+            (user.get("patName") or "") if isinstance(user, dict) else "",
+            action, note_id, str(note_title or "")[:120], str(notebook_id or ""),
+            json.dumps(before or {}, ensure_ascii=False),
+            after_updated_at, now_ms(),
+        ),
+    )
+    conn.execute(
+        "DELETE FROM open_write_log WHERE user_id = ? AND id NOT IN "
+        "(SELECT id FROM open_write_log WHERE user_id = ? ORDER BY created_at DESC LIMIT ?)",
+        (user["id"], user["id"], OPEN_WRITE_LOG_KEEP),
+    )
+    return log_id
+
+
+def _list_open_write_log(user: dict, limit: int = 50) -> dict:
+    """列出最近的开放 API / MCP 写操作记录（PAT 受笔记本范围约束）。"""
+    lim = max(1, min(int(limit or 50), 100))
+    pat_nb = _pat_nb_id(user)
+    conn = get_db()
+    try:
+        sql = (
+            "SELECT l.*, nb.name AS notebook_name FROM open_write_log l"
+            " LEFT JOIN notebooks nb ON nb.id = l.notebook_id AND nb.user_id = l.user_id"
+            " WHERE l.user_id = ?"
+        )
+        args: list = [user["id"]]
+        if pat_nb:
+            sql += " AND l.notebook_id = ?"
+            args.append(pat_nb)
+        sql += " ORDER BY l.created_at DESC LIMIT ?"
+        args.append(lim)
+        rows = conn.execute(sql, args).fetchall()
+        return {"ok": True, "items": [
+            {
+                "id": r["id"],
+                "action": r["action"],
+                "actionText": OPEN_WRITE_ACTION_TEXT.get(r["action"], r["action"]),
+                "noteId": r["note_id"],
+                "noteTitle": r["note_title"],
+                "notebookId": r["notebook_id"],
+                "notebookName": r["notebook_name"] or "",
+                "tokenId": r["token_id"],
+                "tokenName": r["token_name"],
+                "afterUpdatedAt": r["after_updated_at"],
+                "undoneAt": r["undone_at"],
+                "createdAt": r["created_at"],
+            }
+            for r in rows
+        ]}
+    finally:
+        conn.close()
+
+
+def _undo_open_write(user: dict, log_id: str, force: bool = False) -> dict:
+    """一键撤销一条开放 API / MCP 写操作。若笔记在操作之后又被手工改过，默认 409 阻止覆盖（可传 force=True）。"""
+    conn = get_db()
+    try:
+        _begin_write(conn)
+        row = conn.execute(
+            "SELECT * FROM open_write_log WHERE id = ? AND user_id = ?",
+            (log_id, user["id"]),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="操作记录不存在")
+        pat_nb = _pat_nb_id(user)
+        if pat_nb and row["notebook_id"] != pat_nb:
+            raise HTTPException(status_code=403, detail=PAT_NB_SCOPE_MSG)
+        if row["undone_at"] is not None:
+            raise HTTPException(status_code=400, detail="这条改动已经撤销过了")
+        action = row["action"]
+        note_id = row["note_id"]
+        ts = now_ms()
+        if action == "create":
+            conn.execute(
+                "UPDATE notes SET deleted_at = ? WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
+                (ts, note_id, user["id"]),
+            )
+        elif action == "delete":
+            _restore_trashed_note(conn, note_id, user["id"])
+        elif action == "restore":
+            conn.execute(
+                "UPDATE notes SET deleted_at = ? WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
+                (ts, note_id, user["id"]),
+            )
+        elif action in ("update", "replace", "append", "tag", "revert"):
+            note = _owned_alive_note(conn, note_id, user["id"])
+            if not force and row["after_updated_at"] is not None and int(note["updated_at"]) > int(row["after_updated_at"]):
+                raise HTTPException(
+                    status_code=409,
+                    detail="这篇笔记在这之后又被修改过，直接还原会覆盖后续编辑（可传 force=true 强制还原）",
+                )
+            try:
+                before = json.loads(row["before_json"] or "{}")
+            except Exception:
+                before = {}
+            target_nb = str(before.get("notebookId") or note["notebook_id"] or "")
+            if target_nb and not conn.execute(
+                "SELECT id FROM notebooks WHERE id = ? AND user_id = ?", (target_nb, user["id"])
+            ).fetchone():
+                target_nb = note["notebook_id"]
+            _snapshot_revision_if_changed(conn, note, user["id"])
+            new_title = before.get("title", note["title"])
+            new_content = before.get("content", note["content"])
+            new_tags = json.dumps(before.get("tags", _tags_of(note["tags"])), ensure_ascii=False)
+            conn.execute(
+                "UPDATE notes SET title = ?, content = ?, tags = ?, notebook_id = ?, updated_at = ?, content_source = ?"
+                " WHERE id = ? AND user_id = ?",
+                (new_title, new_content, new_tags, target_nb, next_note_timestamp(note), NOTE_SRC_API, note_id, user["id"]),
+            )
+            _rebuild_links(conn, user["id"], note_id, new_content)
+        else:
+            raise HTTPException(status_code=400, detail="不支持撤销该类型的操作")
+        conn.execute("UPDATE open_write_log SET undone_at = ? WHERE id = ? AND user_id = ?", (ts, log_id, user["id"]))
+        conn.commit()
+    finally:
+        conn.close()
+    _touch()
+    return {"ok": True, "id": log_id, "action": action, "noteId": note_id, "undoneAt": ts}
 
 
 def _pat_is_readonly(user: dict) -> bool:
@@ -7577,12 +8047,18 @@ def _user_from_token(raw: str) -> dict:
     conn = get_db()
     try:
         row = conn.execute(
-            "SELECT u.*, t.pass_stamp AS token_pass_stamp, t.scope AS token_scope FROM personal_tokens t"
+            "SELECT u.*, t.id AS token_id, t.name AS token_name, t.pass_stamp AS token_pass_stamp,"
+            " t.scope AS token_scope, t.expires_at AS token_expires_at,"
+            " t.notebook_id AS token_notebook_id FROM personal_tokens t"
             " JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?",
             (_pat_hash(raw),),
         ).fetchone()
         if not row:
             raise HTTPException(status_code=401, detail="令牌无效或已删除")
+        # Round63：短期令牌到期即拒（401，与管理员删除同口径；开放 API 与远程 MCP 共用此入口）
+        exp = row["token_expires_at"] if "token_expires_at" in row.keys() else None
+        if exp is not None and int(exp) <= now_ms():
+            raise HTTPException(status_code=401, detail="令牌已过期，请在「设置 → 访问令牌」重新生成")
         # 批1 热修（P1）：禁用用户即令牌全线 403（重新启用自动恢复）。
         if (row["status"] or "active") == "disabled":
             raise HTTPException(status_code=403, detail="账号已被禁用，令牌随之失效")
@@ -7599,8 +8075,11 @@ def _user_from_token(raw: str) -> dict:
         except Exception as e:
             _quiet_log(f"令牌 last_used_at 更新失败：{e!r}")
         user = row_to_user(row)
-        # Round54：令牌权限随用户字典一起走（patScope）——这是「这次请求凭的是不是只读令牌」的载体
+        # Round54/63/64：令牌权限、标识与笔记本授权范围随用户字典一起走（全仓单源）
+        user["patId"] = row["token_id"] if "token_id" in row.keys() else ""
+        user["patName"] = row["token_name"] if "token_name" in row.keys() else ""
         user["patScope"] = _pat_scope(row["token_scope"] if "token_scope" in row.keys() else None)
+        user["patNotebookId"] = (row["token_notebook_id"] or "").strip() if "token_notebook_id" in row.keys() else ""
         return user
     finally:
         conn.close()
@@ -7619,6 +8098,11 @@ def _user_from_pat(request: Request) -> dict:
 class TokenCreate(BaseModel):
     name: str = ""
     scope: str = "full"  # Round54：full = 可读写（默认）；readonly = 只读
+    expiresInDays: Optional[int] = None  # Round63：有效期（天），不传/0 = 长期有效，范围 1..3650
+    notebookId: str = ""  # Round64：空 = 全部笔记本；非空 = 仅限该指定笔记本读写
+
+
+PAT_MAX_EXPIRE_DAYS = 3650
 
 
 @app.post("/api/tokens")
@@ -7627,42 +8111,87 @@ def token_create(req: TokenCreate, user: dict = Depends(get_current_user)):
     scope = (req.scope or "full").strip() or "full"
     if scope not in PAT_SCOPES:
         raise HTTPException(status_code=400, detail="令牌权限仅支持 full（可读写）或 readonly（只读）")
+    if req.expiresInDays is not None:
+        if req.expiresInDays < 0 or req.expiresInDays > PAT_MAX_EXPIRE_DAYS:
+            raise HTTPException(status_code=400, detail=f"令牌有效期需在 1 到 {PAT_MAX_EXPIRE_DAYS} 天之间（0 或留空为长期）")
+    nb_id = (req.notebookId or "").strip()
+    created = now_ms()
+    expires_at = (created + int(req.expiresInDays) * 86400 * 1000) if req.expiresInDays else None
     token = "jk8_" + secrets.token_urlsafe(24)
     tid = uuid.uuid4().hex
     name = (req.name or "").strip()[:40] or "未命名令牌"
     conn = get_db()
     try:
+        nb_name = ""
+        if nb_id:
+            nb_row = conn.execute(
+                "SELECT id, name FROM notebooks WHERE id = ? AND user_id = ?",
+                (nb_id, user["id"]),
+            ).fetchone()
+            if not nb_row:
+                raise HTTPException(status_code=400, detail="指定的笔记本不存在")
+            nb_name = nb_row["name"] or ""
         # 签发时把当时的凭据指纹钉在令牌行上（B6）：此后本人改密或被管理员重置，指纹一变
         # 这条令牌即刻失效——不给攻击者留「会话杀得掉、PAT 杀不掉」的窗口。
         urow = conn.execute("SELECT salt, pass_hash FROM users WHERE id = ?", (user["id"],)).fetchone()
         conn.execute(
-            "INSERT INTO personal_tokens (id, user_id, name, token_hash, created_at, last_used_at, pass_stamp, scope)"
-            " VALUES (?,?,?,?,?,NULL,?,?)",
-            (tid, user["id"], name, _pat_hash(token), now_ms(), _pat_cred_stamp(urow["salt"], urow["pass_hash"]), scope),
+            "INSERT INTO personal_tokens"
+            " (id, user_id, name, token_hash, created_at, last_used_at, pass_stamp, scope, expires_at, notebook_id)"
+            " VALUES (?,?,?,?,?,NULL,?,?,?,?)",
+            (tid, user["id"], name, _pat_hash(token), created, _pat_cred_stamp(urow["salt"], urow["pass_hash"]),
+             scope, expires_at, nb_id),
         )
-        audit(conn, user, "pat.create", "token", tid, f"{name}（{PAT_SCOPE_TEXT[scope]}）")
+        exp_note = f"，有效期 {int(req.expiresInDays)} 天" if req.expiresInDays else ""
+        nb_note = f"，仅限笔记本「{nb_name}」" if nb_id else ""
+        audit(conn, user, "pat.create", "token", tid, f"{name}（{PAT_SCOPE_TEXT[scope]}{exp_note}{nb_note}）")
         conn.commit()
     finally:
         conn.close()
-    return {"ok": True, "id": tid, "name": name, "token": token, "scope": scope}
+    return {"ok": True, "id": tid, "name": name, "token": token, "scope": scope,
+            "expiresAt": expires_at, "notebookId": nb_id, "notebookName": nb_name}
 
 
 @app.get("/api/tokens")
 def token_list(user: dict = Depends(get_current_user)):
     conn = get_db()
     try:
+        ts = now_ms()
         rows = conn.execute(
-            "SELECT id, name, created_at, last_used_at, scope FROM personal_tokens WHERE user_id = ?"
-            " ORDER BY created_at DESC",
+            "SELECT t.id, t.name, t.created_at, t.last_used_at, t.scope, t.expires_at, t.notebook_id,"
+            " nb.name AS notebook_name FROM personal_tokens t"
+            " LEFT JOIN notebooks nb ON nb.id = t.notebook_id AND nb.user_id = t.user_id"
+            " WHERE t.user_id = ? ORDER BY t.created_at DESC",
             (user["id"],),
         ).fetchall()
         return {"ok": True, "items": [
             {"id": r["id"], "name": r["name"], "createdAt": r["created_at"], "lastUsedAt": r["last_used_at"],
-             "scope": _pat_scope(r["scope"])}
+             "scope": _pat_scope(r["scope"]),
+             "expiresAt": r["expires_at"],
+             "expired": bool(r["expires_at"] is not None and int(r["expires_at"]) <= ts),
+             "notebookId": (r["notebook_id"] or "").strip(),
+             "notebookName": (r["notebook_name"] or "") if (r["notebook_id"] or "").strip() else "",
+             "notebookMissing": bool((r["notebook_id"] or "").strip() and r["notebook_name"] is None)}
             for r in rows
         ]}
     finally:
         conn.close()
+
+
+@app.get("/api/tokens/write-log")
+def session_open_write_log(limit: int = 50, user: dict = Depends(get_current_user)):
+    """设置页「外部 / MCP 最近改动与还原」列表。"""
+    return _list_open_write_log(user, limit)
+
+
+class OpenWriteUndoRequest(BaseModel):
+    force: bool = False
+
+
+@app.post("/api/tokens/write-log/{log_id}/undo")
+def session_open_write_undo(log_id: str, req: OpenWriteUndoRequest = OpenWriteUndoRequest(),
+                            user: dict = Depends(get_current_user)):
+    """设置页一键还原一条开放 API / MCP 写操作。"""
+    return _undo_open_write(user, log_id, force=bool(req.force))
 
 
 @app.delete("/api/tokens/{token_id}")
@@ -7710,11 +8239,16 @@ class OpenNoteRevert(BaseModel):
 
 @app.get("/api/open/v1/notes")
 def open_list(limit: int = 50, notebook_id: str = "", user: dict = Depends(_user_from_pat)):
+    pat_nb = _pat_nb_id(user)
+    if pat_nb:
+        if notebook_id and notebook_id != pat_nb:
+            raise HTTPException(status_code=403, detail=PAT_NB_SCOPE_MSG)
+        notebook_id = pat_nb
     conn = get_db()
     try:
         rows = conn.execute(
             "SELECT id, title, tags, created_at, updated_at FROM notes"
-            f" WHERE user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}"
+            f" WHERE user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}"
             " AND (? = '' OR notebook_id = ?) ORDER BY updated_at DESC LIMIT ?",
             (user["id"], notebook_id, notebook_id, max(1, min(limit, 200))),
         ).fetchall()
@@ -7729,14 +8263,21 @@ def open_list(limit: int = 50, notebook_id: str = "", user: dict = Depends(_user
 @app.get("/api/open/v1/notebooks")
 def open_notebooks(user: dict = Depends(_user_from_pat)):
     """开放 API：笔记本列表（含各自存活笔记数），阶段2 供 MCP list_notebooks。"""
+    pat_nb = _pat_nb_id(user)
     conn = get_db()
     try:
-        rows = conn.execute(
+        sql = (
             "SELECT nb.id, nb.name, nb.created_at,"
-            " (SELECT COUNT(*) FROM notes n WHERE n.notebook_id = nb.id AND n.deleted_at IS NULL) AS cnt"
-            " FROM notebooks nb WHERE nb.user_id = ? ORDER BY nb.created_at",
-            (user["id"],),
-        ).fetchall()
+            " (SELECT COUNT(*) FROM notes n WHERE n.notebook_id = nb.id AND n.deleted_at IS NULL"
+            f" AND {_ai_visible_sql('n')}) AS cnt"
+            " FROM notebooks nb WHERE nb.user_id = ? AND COALESCE(nb.ai_excluded, 0) = 0"
+        )
+        args: list = [user["id"]]
+        if pat_nb:
+            sql += " AND nb.id = ?"
+            args.append(pat_nb)
+        sql += " ORDER BY nb.created_at"
+        rows = conn.execute(sql, args).fetchall()
         return {"ok": True, "items": [
             {"id": r["id"], "name": r["name"], "noteCount": r["cnt"], "createdAt": r["created_at"]}
             for r in rows
@@ -7750,26 +8291,30 @@ def open_tags(user: dict = Depends(_user_from_pat)):
     """开放 API：标签聚合（存活笔记的 tags JSON 汇总计数，按热度降序），阶段2 供 MCP list_tags。"""
     conn = get_db()
     try:
-        counter = _user_tag_counts(conn, user["id"])
+        counter = _user_tag_counts(conn, user["id"], notebook_id=_pat_nb_id(user))
         items = [{"tag": t, "count": c} for t, c in sorted(counter.items(), key=lambda kv: -kv[1])]
         return {"ok": True, "items": items}
     finally:
         conn.close()
 
 
-def _open_readable_note(conn, note_id: str, user_id: str):
-    """开放接口按 id 读笔记。设了「不参与 AI」的笔记对外部应用（MCP / 快捷指令等）视同不存在
-    ——与已删除同一个回包，不暴露「有一篇但你读不了」。"""
-    note = _owned_alive_note(conn, note_id, user_id)
-    if _is_ai_excluded(note):
+def _open_readable_note(conn, note_id: str, user_or_id):
+    """开放接口按 id 读笔记。设了「不参与 AI」（含所在笔记本）的笔记对外部应用视同不存在
+    ——与已删除同一个回包，不暴露「有一篇但你读不了」。若传入 user dict 且令牌限定了
+    笔记本范围，越界笔记本直接 403（AGENTS 12 收口）。"""
+    uid = user_or_id["id"] if isinstance(user_or_id, dict) else user_or_id
+    note = _owned_alive_note(conn, note_id, uid)
+    if isinstance(user_or_id, dict):
+        _require_pat_nb(user_or_id, note["notebook_id"])
+    if _is_ai_excluded(note, conn):
         raise HTTPException(status_code=404, detail="笔记不存在")
     return note
 
 
-def _open_note_view(note: dict) -> dict:
-    """开放接口回给调用方的笔记。「不参与 AI」的笔记不回标题与正文（摘要由正文生成，一并去掉）：
+def _open_note_view(note: dict, excluded: bool | None = None) -> dict:
+    """开放接口回给调用方的笔记。「不参与 AI」（含所在笔记本）的笔记不回标题与正文（摘要一并去掉）：
     外部应用可以往里写（快捷指令往私密笔记追加内容），但不能借着回包把它读出来。"""
-    if note.get("aiExcluded"):
+    if excluded or (excluded is None and note.get("aiExcluded")):
         return {k: v for k, v in note.items() if k not in ("title", "content", "aiSummary")}
     return note
 
@@ -7780,7 +8325,7 @@ def open_get(note_id: str, section: int = 0, user: dict = Depends(_user_from_pat
     单次钳 2000 字）——供 MCP 等外部 agent 大纲导航，避免长笔记整篇进对方上下文。"""
     conn = get_db()
     try:
-        note = _open_readable_note(conn, note_id, user["id"])
+        note = _open_readable_note(conn, note_id, user)
         data = row_to_note(note)
         if section:
             outline = _extract_outline(str(data.get("content") or ""))
@@ -7807,7 +8352,7 @@ def open_note_outline(note_id: str, user: dict = Depends(_user_from_pat)):
     与 /section 配套——外部 agent 先看目录再按节精读，token 花在刀刃上。"""
     conn = get_db()
     try:
-        note = _open_readable_note(conn, note_id, user["id"])
+        note = _open_readable_note(conn, note_id, user)
         content = str(note["content"] or "")
         lines = content.split("\n")
         outline = _extract_outline(content)
@@ -7849,39 +8394,52 @@ def _open_note_target_nb(conn, user_id: str, notebook_id: str = "") -> str:
 
 @app.post("/api/open/v1/notes")
 def open_create(req: OpenNoteCreate, user: dict = Depends(_user_from_pat)):
+    pat_nb = _pat_nb_id(user)
     conn = get_db()
     try:
-        nb_id = _open_note_target_nb(conn, user["id"], req.notebookId)
+        if pat_nb:
+            if req.notebookId and req.notebookId != pat_nb:
+                raise HTTPException(status_code=403, detail=PAT_NB_TARGET_MSG)
+            if not conn.execute("SELECT id FROM notebooks WHERE id = ? AND user_id = ?",
+                                (pat_nb, user["id"])).fetchone():
+                raise HTTPException(status_code=403, detail="该令牌授权的笔记本已不存在，请重新生成令牌")
+            nb_id = pat_nb
+        else:
+            nb_id = _open_note_target_nb(conn, user["id"], req.notebookId)
         nid = uuid.uuid4().hex
         ts = now_ms()
+        title = req.title or "无标题笔记"
         conn.execute(
             "INSERT INTO notes (id, user_id, notebook_id, title, content, tags, title_edited, created_at, updated_at,"
             " content_source) VALUES (?,?,?,?,?,?,?,?,?,?)",
-            (nid, user["id"], nb_id, req.title or "无标题笔记", req.content or "",
+            (nid, user["id"], nb_id, title, req.content or "",
              json.dumps(req.tags or [], ensure_ascii=False), 1, ts, ts, NOTE_SRC_API),
         )
         _rebuild_links(conn, user["id"], nid, req.content or "")
+        log_id = _record_open_write(conn, user, "create", nid, title, nb_id, {}, ts)
         conn.commit()
         note = row_to_note(conn.execute("SELECT * FROM notes WHERE id = ?", (nid,)).fetchone())
     finally:
         conn.close()
     _touch()  # 效率批：SSE 通知（open API 写入与其他设备同样需要实时刷新）
     fire_webhooks_for_user(user["id"], "note.created", note)
-    return {"ok": True, "note": note}
+    return {"ok": True, "note": note, "writeLogId": log_id}
 
 
 def _open_saved(conn, note_id: str, user: dict, **extra) -> dict:
     """在写锁内读回本次保存的内容和版本，再提交并通知。不能把下一位写入者的版本交给当前调用方。
     连接随之关闭（调用方的 finally 兜底出错路径；sqlite 重复关闭无害）。"""
     try:
-        updated = row_to_note(conn.execute("SELECT * FROM notes WHERE id = ? AND user_id = ?",
-                                          (note_id, user["id"])).fetchone())
+        raw_row = conn.execute("SELECT * FROM notes WHERE id = ? AND user_id = ?",
+                               (note_id, user["id"])).fetchone()
+        excluded = _is_ai_excluded(raw_row, conn) if raw_row else False
+        updated = row_to_note(raw_row)
         conn.commit()
     finally:
         conn.close()
     _touch()
     fire_webhooks_for_user(user["id"], "note.updated", updated)
-    return {"ok": True, "note": _open_note_view(updated), **extra}
+    return {"ok": True, "note": _open_note_view(updated, excluded=excluded), **extra}
 
 
 @app.put("/api/open/v1/notes/{note_id}")
@@ -7892,11 +8450,15 @@ def open_update(note_id: str, req: OpenNoteUpdate, user: dict = Depends(_user_fr
         # 旧实现归属/快照 SELECT 在任何 DML 之前不持锁，并发 sync 合法覆盖后本 UPDATE
         # 无条件顶掉新内容且被覆盖份永不进版本历史（与 sync/revision_restore 同型）。
         _begin_write(conn)
+        note = _owned_alive_note(conn, note_id, user["id"])
+        _require_pat_nb(user, note["notebook_id"])
         # 带版本更新以读到的笔记为前提，不能用冲突结果探测「不参与 AI」的笔记。
-        lookup = _owned_alive_note if req.expectedUpdatedAt is None else _open_readable_note
-        note = lookup(conn, note_id, user["id"])
-        if req.expectedUpdatedAt is not None and req.expectedUpdatedAt != note["updated_at"]:
-            raise HTTPException(status_code=409, detail="笔记已被修改，本次未保存。请重新读取最新内容，合并修改后再提交。")
+        if req.expectedUpdatedAt is not None:
+            if _is_ai_excluded(note, conn):
+                raise HTTPException(status_code=404, detail="笔记不存在")
+            if req.expectedUpdatedAt != note["updated_at"]:
+                raise HTTPException(status_code=409, detail="笔记已被修改，本次未保存。请重新读取最新内容，合并修改后再提交。")
+        before = _note_before_snapshot(note)
         if req.content is not None or req.title is not None or req.tags is not None:
             _snapshot_revision_if_changed(conn, note, user["id"])
         new_title = req.title if req.title is not None else note["title"]
@@ -7905,22 +8467,26 @@ def open_update(note_id: str, req: OpenNoteUpdate, user: dict = Depends(_user_fr
         # A2：notebookId 传了即移动笔记本（归属必须校验；MCP update_note 的 notebook_id 依赖）
         new_nb = note["notebook_id"]
         if req.notebookId is not None:
+            _require_pat_nb(user, req.notebookId, target=True)
             if not conn.execute("SELECT id FROM notebooks WHERE id = ? AND user_id = ?",
                                 (req.notebookId, user["id"])).fetchone():
                 raise HTTPException(status_code=400, detail="目标笔记本不存在")
             new_nb = req.notebookId
         # Round51：正文或标题真被这次请求改了才记「外部应用」；只动标签/笔记本保留原来源
-        src = (NOTE_SRC_API if (new_content != note["content"] or new_title != note["title"])
-               else note["content_source"])
+        content_changed = (new_content != note["content"] or new_title != note["title"])
+        src = NOTE_SRC_API if content_changed else note["content_source"]
+        next_ts = next_note_timestamp(note)
         c = conn.execute(
             "UPDATE notes SET title = ?, content = ?, tags = ?, notebook_id = ?, updated_at = ?, content_source = ?"
             " WHERE id = ? AND user_id = ?",
-            (new_title, new_content, new_tags, new_nb, next_note_timestamp(note), src, note_id, user["id"]),
+            (new_title, new_content, new_tags, new_nb, next_ts, src, note_id, user["id"]),
         )
         if not c.rowcount:
             raise HTTPException(status_code=404, detail="笔记不存在")
         _rebuild_links(conn, user["id"], note_id, new_content)
-        return _open_saved(conn, note_id, user)
+        log_action = "tag" if (not content_changed and new_nb == note["notebook_id"] and req.tags is not None) else "update"
+        log_id = _record_open_write(conn, user, log_action, note_id, new_title, new_nb, before, next_ts)
+        return _open_saved(conn, note_id, user, writeLogId=log_id)
     finally:
         conn.close()
 
@@ -7931,7 +8497,7 @@ def open_revisions(note_id: str, user: dict = Depends(_user_from_pat)):
     再用 revert 回到其中一版。"""
     conn = get_db()
     try:
-        return {"ok": True, **_revision_list_data(conn, _open_readable_note(conn, note_id, user["id"]))}
+        return {"ok": True, **_revision_list_data(conn, _open_readable_note(conn, note_id, user))}
     finally:
         conn.close()
 
@@ -7944,13 +8510,15 @@ def open_replace(note_id: str, req: OpenNoteReplace, user: dict = Depends(_user_
     try:
         _begin_write(conn)
         # 「不参与 AI」的笔记当作不存在：只改一段得先读原文才能匹配，不能让它成为读出正文的旁门
-        note = _open_readable_note(conn, note_id, user["id"])
+        note = _open_readable_note(conn, note_id, user)
+        before = _note_before_snapshot(note)
         try:
             new_content, count = note_edit.plan_replace(note["content"] or "", req.oldText, req.newText, req.replaceAll)
         except note_edit.ReplaceError as e:
             raise HTTPException(status_code=400, detail=str(e))
-        _overwrite_note(conn, note, user["id"], content=new_content, source=NOTE_SRC_API)
-        return _open_saved(conn, note_id, user, replaced=count)
+        written_ts = _overwrite_note(conn, note, user["id"], content=new_content, source=NOTE_SRC_API)
+        log_id = _record_open_write(conn, user, "replace", note_id, note["title"], note["notebook_id"], before, written_ts)
+        return _open_saved(conn, note_id, user, replaced=count, writeLogId=log_id)
     finally:
         conn.close()
 
@@ -7963,12 +8531,15 @@ def open_append(note_id: str, req: OpenNoteAppend, user: dict = Depends(_user_fr
     try:
         _begin_write(conn)
         note = _owned_alive_note(conn, note_id, user["id"])
+        _require_pat_nb(user, note["notebook_id"])
+        before = _note_before_snapshot(note)
         try:
             new_content = note_edit.plan_append(note["content"], req.text)
         except note_edit.ReplaceError as e:
             raise HTTPException(status_code=400, detail=str(e))
-        _overwrite_note(conn, note, user["id"], content=new_content, source=NOTE_SRC_API)
-        return _open_saved(conn, note_id, user)
+        written_ts = _overwrite_note(conn, note, user["id"], content=new_content, source=NOTE_SRC_API)
+        log_id = _record_open_write(conn, user, "append", note_id, note["title"], note["notebook_id"], before, written_ts)
+        return _open_saved(conn, note_id, user, writeLogId=log_id)
     finally:
         conn.close()
 
@@ -7980,9 +8551,17 @@ def open_revert(note_id: str, req: OpenNoteRevert, user: dict = Depends(_user_fr
     conn = get_db()
     try:
         _begin_write(conn)
-        note = _open_readable_note(conn, note_id, user["id"])
+        note = _open_readable_note(conn, note_id, user)
+        before = _note_before_snapshot(note)
         rev = _revision_restore(conn, note, req.revisionId, user["id"])
-        return _open_saved(conn, note_id, user,
+        after_row = conn.execute("SELECT title, notebook_id, updated_at FROM notes WHERE id = ?", (note_id,)).fetchone()
+        log_id = _record_open_write(
+            conn, user, "revert", note_id,
+            after_row["title"] if after_row else note["title"],
+            after_row["notebook_id"] if after_row else note["notebook_id"],
+            before, after_row["updated_at"] if after_row else None,
+        )
+        return _open_saved(conn, note_id, user, writeLogId=log_id,
                            restored={"id": rev["id"], "title": rev["title"], "createdAt": rev["created_at"]})
     finally:
         conn.close()
@@ -7992,32 +8571,60 @@ def open_revert(note_id: str, req: OpenNoteRevert, user: dict = Depends(_user_fr
 def open_delete(note_id: str, user: dict = Depends(_user_from_pat)):
     conn = get_db()
     try:
+        _begin_write(conn)
         note = _owned_alive_note(conn, note_id, user["id"])
+        _require_pat_nb(user, note["notebook_id"])
+        before = _note_before_snapshot(note)
         # R6 审计 P2：补 user_id 守卫（与 restore/update 同批收口）
         c = conn.execute(
             "UPDATE notes SET deleted_at = ? WHERE id = ? AND user_id = ?", (now_ms(), note_id, user["id"])
         )
         if not c.rowcount:
             raise HTTPException(status_code=404, detail="笔记不存在")
+        log_id = _record_open_write(conn, user, "delete", note_id, note["title"], note["notebook_id"], before, None)
         conn.commit()
     finally:
         conn.close()
     _touch()
     fire_webhooks_for_user(user["id"], "note.deleted", row_to_note(note))
-    return {"ok": True}
+    return {"ok": True, "writeLogId": log_id}
 
 
 @app.post("/api/open/v1/notes/{note_id}/restore")
 def open_restore(note_id: str, user: dict = Depends(_user_from_pat)):
     """回收站恢复（PAT 通道，A2）——与 open_delete 对称：delete_note 进回收站，
-    restore_note 出来（AI 误删可即时撤销）。实现与会话侧同一单一数据源 _trash_restore。"""
+    restore_note 出来（AI 误删可即时撤销）。实现与会话侧同一单一数据源 _restore_trashed_note。"""
     conn = get_db()
     try:
-        note = _trash_restore(conn, note_id, user["id"])
+        _begin_write(conn)
+        trashed = conn.execute(
+            "SELECT * FROM notes WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL",
+            (note_id, user["id"]),
+        ).fetchone()
+        if not trashed:
+            raise HTTPException(status_code=404, detail="回收站中没有这篇笔记")
+        _require_pat_nb(user, trashed["notebook_id"])
+        note = _restore_trashed_note(conn, note_id, user["id"])
+        excluded = _is_ai_excluded(note, conn)
+        log_id = _record_open_write(conn, user, "restore", note_id, note["title"], note["notebookId"], {}, note["updatedAt"])
+        conn.commit()
     finally:
         conn.close()
     _touch()
-    return {"ok": True, "note": _open_note_view(note)}
+    return {"ok": True, "note": _open_note_view(note, excluded=excluded), "writeLogId": log_id}
+
+
+@app.get("/api/open/v1/write-log")
+def open_write_log_list(limit: int = 50, user: dict = Depends(_user_from_pat)):
+    """开放 API：查看本令牌可见范围的最近外部/MCP 写操作日志。"""
+    return _list_open_write_log(user, limit)
+
+
+@app.post("/api/open/v1/write-log/{log_id}/undo")
+def open_write_log_undo(log_id: str, req: OpenWriteUndoRequest = OpenWriteUndoRequest(),
+                        user: dict = Depends(_user_from_pat)):
+    """开放 API：一键撤销一条外部/MCP 写操作（遵守只读与笔记本范围限制）。"""
+    return _undo_open_write(user, log_id, force=bool(req.force))
 
 
 # ---------- 远程 MCP（/mcp，2026-11-30）：官方 SDK 进程内，HTTP 层见 mcp_http.py ----------
@@ -8274,7 +8881,7 @@ def _generate_weekly_report(conn, user: dict, now: datetime.datetime | None = No
     start = _week_start_ms(now) - 7 * 24 * 3600 * 1000  # 上周一 00:00
     rows = conn.execute(
         "SELECT title, content, ai_summary, updated_at FROM notes"
-        f" WHERE user_id = ? AND deleted_at IS NULL AND {AI_VISIBLE_SQL}"  # Round51：不参与 AI 的不纳入
+        f" WHERE user_id = ? AND deleted_at IS NULL AND {_ai_visible_sql()}"  # Round51/63：不参与 AI 的笔记/笔记本不纳入
         " AND updated_at >= ? AND updated_at <= ?"
         " AND id NOT IN (SELECT note_id FROM weekly_reports WHERE user_id = ?)"
         " ORDER BY updated_at DESC LIMIT ?",

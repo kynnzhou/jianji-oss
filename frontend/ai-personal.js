@@ -15,7 +15,10 @@ function _aiPersonalMetaEl() { return document.getElementById('aiPersonalMeta');
 function _syncAiPersonalFields() {
   const mode = document.getElementById('aiPersonalMode');
   const fields = document.getElementById('aiPersonalFields');
-  if (fields && mode) fields.hidden = mode.value !== 'custom';
+  const custom = !!(mode && mode.value === 'custom');
+  if (fields) fields.hidden = !custom;
+  const testRow = document.getElementById('aiPersonalTestRow');
+  if (testRow) testRow.hidden = !custom;
 }
 
 async function renderAiPersonal() {

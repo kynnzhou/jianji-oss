@@ -136,7 +136,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 4),
                     Center(
-                      child: Text('三栏笔记 · 多用户 · AI 问答',
+                      child: Text('三栏笔记 · 多用户 · AI 助手',
                           style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
                     ),
                     const SizedBox(height: 24),
