@@ -1186,9 +1186,10 @@ select.modal-input { cursor: pointer; }
 .mobile-nav { display: none; }
 
 @media (max-width: 900px) {
-  .pane-notebooks { width: 200px; }
+  .pane-notebooks { width: 206px; }
   .pane-notes { width: 230px; }
-  /* 200px 侧栏仍需完整显示两字姓名；仅收窄按钮宽度，点击高度保持 30px。 */
+  /* ≤900px 侧栏仍需完整显示姓名与四个账号按钮；收窄内边距与按钮宽度，点击高度保持 30px。 */
+  .user-row { padding: var(--sp-1) 4px; }
   .user-row-tools .icon-btn { width: 26px; }
 }
 

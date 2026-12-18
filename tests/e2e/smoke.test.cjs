@@ -121,14 +121,13 @@ async function main() {
     }), { timeout: 15000, message: '顶栏入口：AI 钮应恒显示（未配置也可见），可见入口保持左右顺序' }).toMatchObject({ chatVisible: true, ordered: true });
 
     await page.setViewportSize({ width: 900, height: 800 });
-    const compactFooterFits = await page.evaluate(() => {
+    await expect.poll(async () => page.evaluate(() => {
       const row = document.querySelector('.user-row-tools').getBoundingClientRect();
       const name = document.getElementById('currentUserName');
       const buttons = ['btnTheme', 'btnHelp', 'btnUserManage', 'btnLogout']
         .map(id => document.getElementById(id).getBoundingClientRect());
       return name.clientWidth >= 24 && buttons.every(box => box.left >= row.left && box.right <= row.right);
-    });
-    assert.equal(compactFooterFits, true, '900px 宽度下姓名与四个账号入口仍应留在侧栏内');
+    }), { timeout: 5000, message: '900px 宽度下姓名与四个账号入口仍应留在侧栏内' }).toBe(true);
     await page.setViewportSize({ width: 1280, height: 800 });
 
     await page.locator('#btnCommandPalette').click();
