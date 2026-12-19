@@ -22,13 +22,19 @@ from nacl.signing import VerifyKey
 # 轮换路径见 docs/updates-json.md §五。
 PUBKEY_HEX = "48ccd9ac0449030c62cdbe9d04673682cb6ced8ba9d8e50851dc59fd23a69762"
 
-# 清单地址（公开仓 main 分支 latest/ 目录，走 jsDelivr CDN 国内可达；raw 为备用源）
+# 清单地址（公开仓 main 分支 latest/ 目录；国内无代理优先走短缓存加速镜像与多节点 jsDelivr，raw 垫底）
 MANIFEST_URLS = [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/kynnzhou/jianji-release/main/latest/updates.json",
+    "https://gh-proxy.org/https://raw.githubusercontent.com/kynnzhou/jianji-release/main/latest/updates.json",
+    "https://fastly.jsdelivr.net/gh/kynnzhou/jianji-release@main/latest/updates.json",
+    "https://gcore.jsdelivr.net/gh/kynnzhou/jianji-release@main/latest/updates.json",
+    "https://testingcf.jsdelivr.net/gh/kynnzhou/jianji-release@main/latest/updates.json",
     "https://cdn.jsdelivr.net/gh/kynnzhou/jianji-release@main/latest/updates.json",
     "https://raw.githubusercontent.com/kynnzhou/jianji-release/main/latest/updates.json",
 ]
 SIG_SUFFIX = ".sig"
-TIMEOUT_SEC = 8
+TIMEOUT_SEC = 5
+MAX_RESPONSE_BYTES = 256 * 1024
 OK_TTL_SEC = 3600
 FAIL_TTL_SEC = 300
 
@@ -44,7 +50,10 @@ def _fetch(url: str) -> bytes:
     with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
         if resp.status != 200:
             raise OSError(f"HTTP {resp.status}")
-        return resp.read()
+        data = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(data) > MAX_RESPONSE_BYTES:
+            raise OSError("响应体积异常")
+        return data
 
 
 def _semver_tuple(version: str):

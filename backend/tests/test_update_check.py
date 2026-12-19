@@ -72,8 +72,40 @@ class TestFetchVerified(unittest.TestCase):
         with mock.patch.object(update_check, "_fetch", side_effect=OSError("网络不可达")):
             with self.assertRaises(update_check.UpdateCheckError) as ctx:
                 update_check.fetch_verified_manifest()
-        self.assertIn("cdn.jsdelivr.net", str(ctx.exception))
-        self.assertIn("raw.githubusercontent.com", str(ctx.exception))
+        msg = str(ctx.exception)
+        for host in (
+            "gh-proxy.com",
+            "gh-proxy.org",
+            "fastly.jsdelivr.net",
+            "cdn.jsdelivr.net",
+            "raw.githubusercontent.com",
+        ):
+            self.assertIn(host, msg)
+
+    def test_manifest_sources_have_short_timeout_and_domestic_mirrors_first(self):
+        self.assertLessEqual(update_check.TIMEOUT_SEC, 6)
+        hosts = [u.split("/")[2] for u in update_check.MANIFEST_URLS]
+        self.assertGreaterEqual(len(hosts), 5)
+        self.assertEqual(len(hosts), len(set(hosts)))
+        self.assertLess(hosts.index("gh-proxy.org"), hosts.index("raw.githubusercontent.com"))
+        self.assertLess(hosts.index("fastly.jsdelivr.net"), hosts.index("raw.githubusercontent.com"))
+
+    def test_fetch_rejects_oversized_response(self):
+        class FakeResp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self, n=-1):
+                return b"x" * n
+
+        with mock.patch("urllib.request.urlopen", return_value=FakeResp()):
+            with self.assertRaises(OSError):
+                update_check._fetch("https://example.com/updates.json")
 
 
 @mock.patch.dict(os.environ, JIANJI_UPDATE_CHANNEL="")

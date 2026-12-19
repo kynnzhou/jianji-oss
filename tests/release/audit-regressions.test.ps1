@@ -301,8 +301,10 @@ $pubKey = (Get-Content (Join-Path $root 'update-signing.public.key') -Raw).Trim(
 Need ($pubKey.Length -eq 64) 'R7 回归：update-signing.public.key 应为 64 位 hex 公钥'
 $backendUpd = Get-Content (Join-Path $root 'backend\update_check.py') -Raw -Encoding UTF8
 Need ($backendUpd.Contains($pubKey)) 'R7 回归：后端更新验签公钥与 update-signing.public.key 不一致'
+Need ($backendUpd.Contains('gh-proxy.com') -and $backendUpd.Contains('gh-proxy.org') -and $backendUpd.Contains('TIMEOUT_SEC')) 'R7 回归：后端更新检查缺少国内镜像源或超时配置'
 $mobileUpd = Get-Content (Join-Path $root 'mobile\lib\features\update\update_check.dart') -Raw -Encoding UTF8
 Need ($mobileUpd.Contains($pubKey)) 'R7 回归：安卓更新验签公钥与 update-signing.public.key 不一致'
+Need ($mobileUpd.Contains('gh-proxy.com') -and $mobileUpd.Contains('gh-proxy.org') -and $mobileUpd.Contains('connectTimeout') -and $mobileUpd.Contains('receiveTimeout')) 'R7 回归：安卓更新检查缺少国内镜像源或硬超时配置（无代理会无限转圈）'
 Need ($backend.Contains('/api/update/check')) 'R7 回归：更新检查端点缺失'
 # 前端入口三件套：nav 按钮 / pane / 脚本挂载，且 SW 预缓存清单收录 update.js
 $indexRaw = Get-Content (Join-Path $root 'frontend\index.html') -Raw -Encoding UTF8

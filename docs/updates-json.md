@@ -36,10 +36,10 @@
 
 ## 三、客户端校验顺序（安全语义，任何一步失败必须可见并中止）
 
-1. **取清单**：按获取链逐源尝试，每源同时取 `updates.json` 与 `updates.json.sig`：
-   `jsDelivr(https://cdn.jsdelivr.net/gh/<owner>/jianji-release@main/…)` →
-   `GitHub raw(https://raw.githubusercontent.com/<owner>/jianji-release/main/…)` →
-   Release 附件直连 → （二期）NAS 快源
+1. **取清单**：按获取链逐源/分波并发尝试（单源硬超时 5～6 秒，避免无代理丢包时无限等待），每源同时取 `updates.json` 与 `updates.json.sig`：
+   `gh-proxy.com` / `gh-proxy.org`（国内直连加速，60 秒短缓存）→
+   多节点 jsDelivr（`fastly` / `gcore` / `testingcf` / `cdn.jsdelivr.net`）→
+   `GitHub raw(https://raw.githubusercontent.com/<owner>/jianji-release/main/…)`
 2. **验签**：`ed25519.verify(内置公钥, 清单原始字节, sig)`——公钥 hex 内置三端
    （当前公钥：`48ccd9ac0449030c62cdbe9d04673682cb6ced8ba9d8e50851dc59fd23a69762`，
    来自 `update-signing.public.key`）。验签失败 = 清单被篡改，弃用该源换下一源
