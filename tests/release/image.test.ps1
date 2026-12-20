@@ -7,15 +7,21 @@ $script:checks = 0
 function Pass([bool]$condition, [string]$message) { $script:checks++; Need $condition $message }
 
 $deploy = Get-Content (Join-Path $root 'deploy\docker-compose.yml') -Raw -Encoding UTF8
-Pass ((Count-Of $deploy 'user: "10001:10001"') -eq 2) '两个容器都必须以非 root 用户运行'
-Pass ((Count-Of $deploy 'read_only: true') -eq 2) '两个容器都必须使用只读根文件系统'
-Pass ((Count-Of $deploy '- ALL') -eq 2) '两个容器都必须移除全部额外 Linux capabilities'
-Pass ((Count-Of $deploy 'no-new-privileges:true') -eq 2) '两个容器都必须禁止进程提权'
-Pass ((Count-Of $deploy 'image: ${JIANJI_IMAGE:-ghcr.io/kynnzhou/jianji:latest') -eq 2) '主服务和备份容器必须使用同一个默认镜像'
+Pass ((Count-Of $deploy 'user: "10001:10001"') -eq 2) '主服务和备份容器都必须以非 root 用户运行（更新器挂 docker.sock 以 root 运行）'
+Pass ((Count-Of $deploy 'read_only: true') -eq 3) '三个容器（含更新器）都必须使用只读根文件系统'
+Pass ((Count-Of $deploy '- ALL') -eq 3) '三个容器（含更新器）都必须移除全部额外 Linux capabilities'
+Pass ((Count-Of $deploy 'no-new-privileges:true') -eq 3) '三个容器（含更新器）都必须禁止进程提权'
+Pass ((Count-Of $deploy 'image: ${JIANJI_IMAGE:-docker.io/kynnzhou/jianji:latest') -eq 3) '三个容器必须使用同一个 Docker Hub 公开默认镜像'
+Pass (-not $deploy.Contains('ghcr.io/kynnzhou/jianji:latest')) '部署文件默认镜像不得指向私有 ghcr.io'
+Pass ($deploy.Contains('container_name: jianji-updater') -and $deploy.Contains('updater_sidecar.py')) '部署文件必须包含一键更新器容器'
+Pass ($deploy.Contains('/var/run/docker.sock:/var/run/docker.sock:ro')) '更新器必须以只读方式挂载 docker.sock'
+Pass ($deploy.Contains('JIANJI_UPDATER_URL: http://updater:8082')) '主容器必须声明一键更新器内网地址'
 Pass ($deploy.Contains('JIANJI_DEPLOY: docker')) '部署文件必须声明 Docker 部署形态'
 Pass ($deploy.Contains('/opt/jianji/backend/backup_loop.py')) '部署文件必须包含每日备份容器'
 Pass ($deploy.Contains('mem_limit: 768m')) '主服务必须设置内存上限'
 Pass ((Count-Of $deploy 'disable: true') -eq 1) '备份容器必须关闭只适用于 Web 服务的健康检查'
+Pass ($deploy.Contains('http://127.0.0.1:8082/ping')) '更新器必须配置指向 8082/ping 的健康检查'
+Pass ($deploy.Contains('- DAC_OVERRIDE')) '更新器必须仅加回 DAC_OVERRIDE 以读写共享密钥与状态文件'
 
 $dockerfile = Get-Content (Join-Path $root 'Dockerfile') -Raw -Encoding UTF8
 Pass ($dockerfile -match '(?m)^ARG BASE_IMAGE=.*@sha256:[0-9a-f]{64}\r?$') '基础镜像必须按摘要固定'
