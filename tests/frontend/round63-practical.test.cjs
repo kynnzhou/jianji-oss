@@ -104,7 +104,7 @@ test('mcp-safety tokenExpiryState & badge html', () => {
 
 test('SW v88 precache and 300-line ceiling on touched UI modules', () => {
   const sw = fe('sw.js');
-  assert.ok(sw.includes('jianji-static-v88'));
+  assert.ok(sw.includes('jianji-static-v90'));
   for (const asset of ['/ai-embeddings.js', '/ai-test.js', '/update-safety.js', '/smart-view-editor.js']) {
     assert.ok(sw.includes(`'${asset}'`), `sw.js ASSETS 缺少 ${asset}`);
   }

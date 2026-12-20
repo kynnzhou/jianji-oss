@@ -226,13 +226,16 @@ function initEditorBindings() {
   // 标签输入快捷键 + chip 点击
   $('#editorBody').addEventListener('keydown', handleTagKeydown);
   $('#editorBody').addEventListener('click', handleTagClick);
-  // 阶段一：粘贴图片/文件直接上传（纯文本粘贴不受影响，走默认行为）
+  // 阶段一：粘贴图片/文件直接上传；粘贴表格自动转 Markdown（纯文本粘贴不受影响）
   $('#editorBody').addEventListener('paste', (e) => {
     if (!e.target.closest || !e.target.closest('#noteEditor')) return;
     const files = (e.clipboardData && e.clipboardData.files) || [];
-    if (!files.length) return;
-    e.preventDefault();
-    handleDroppedFiles(files);
+    if (files.length) {
+      e.preventDefault();
+      handleDroppedFiles(files);
+      return;
+    }
+    if (typeof handleEditorTablePaste === 'function') handleEditorTablePaste(e);
   });
   // 批3-③：拖拽上传热区从编辑区扩到整个编辑栏——笔记打开时拖到工具栏/预览/空白处都能落
   const editorPane = document.querySelector('.pane-editor');

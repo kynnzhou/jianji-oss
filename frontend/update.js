@@ -60,10 +60,12 @@ function updRender(r) {
     return;
   }
 
-  // 商店不提供版本查询接口，不能把「没有安装包」当作「已是最新」。
+  // 商店渠道（Round58）：更新由飞牛应用中心托管（后端 store 渠道不查公开清单），
+  // 软件内不给下载/自动升级入口，只给「去应用中心」的角色分视角指引。
   if (delivery === 'store') {
+    const canManage = typeof currentUser !== 'undefined' && !!currentUser && currentUser.role === 'admin';
     updSetBadge('', '');
-    body.replaceChildren();
+    body.innerHTML = updStoreHint(canManage, r.current);
     return;
   }
   const files = r.files || {};
@@ -76,9 +78,10 @@ function updRender(r) {
     const description = '<div style="font-size:13px;line-height:1.7;white-space:pre-line">' + updEsc(notes) + '</div>';
     const date = '<div class="upd-dl-list" style="margin-top:4px">发布于 ' + updEsc((r.publishedAt || '').replace('T', ' ').replace('Z', ''));
     if (!installer) {
-      body.innerHTML = description + updDeployHint(delivery, canManage) + date + '</div>';
+      body.innerHTML = description + updDeployHint(delivery, canManage, r) + date + '</div>';
       updBindCopy(body);
       if (typeof updRenderSafetyNote === 'function') updRenderSafetyNote(body, delivery);
+      if (typeof updBindApplyCard === 'function') updBindApplyCard(body, r);
       return;
     }
     const autoKey = updAutoKey(delivery, files, canManage);

@@ -33,6 +33,14 @@ chown "${TRIM_UID}:${TRIM_GID}" "${TRIM_PKGETC}/config.yaml" \
     "${TRIM_PKGVAR}/jianji" "${TRIM_PKGVAR}/jianji/data" 2>/dev/null || true
 chmod 0700 "${TRIM_PKGVAR}/jianji" "${TRIM_PKGVAR}/jianji/data"
 
+# Round66：备份区属主归位（与 upgrade/config 回调同源）——备份容器以应用用户跑，
+# root 创建的 backup/、backup.log 会令每日备份 [Errno 13] 静默断供（2026-12-19 实机）。
+for _bk in "${TRIM_PKGETC}/backup" "${TRIM_PKGETC}/backup.log" "${TRIM_PKGVAR}/jianji/data/backup"; do
+    [ -e "$_bk" ] && chown -R "${TRIM_UID}:${TRIM_GID}" "$_bk" 2>/dev/null || true
+done
+chmod 0700 "${TRIM_PKGETC}/backup" 2>/dev/null || true
+chmod 0600 "${TRIM_PKGETC}/backup.log" 2>/dev/null || true
+
 # 定位真实路径：安装回调 TRIM_* 全量注入（1.0.25 env dump 实锤，推翻 1.0.15「不注入」旧论；
 # config/upgrade 场景未证实注入情况，保留容器反查与固定路径兜底，门禁断言防漂移）：
 # ① 容器 Mounts 反查 etc 真实路径（运行中/已停止均可用）② TRIM_* 直读 ③ 固定路径 /var/apps/jianji

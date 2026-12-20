@@ -10573,5 +10573,352 @@ class TestRound64SafetyAndImporters(unittest.TestCase):
         self.assertIn("pypdfium2==", lock)
 
 
+class TestRound65ShutdownAndMcpCas(unittest.TestCase):
+    """Round65（2026-12-20，方案 A）：
+    1. 容器 SIGTERM 优雅停机（主服务 SSE 立即唤醒 + timeout_graceful_shutdown + backup_loop 可中断等待）；
+    2. 开放 API / MCP 全写工具 expectedUpdatedAt CAS 单源收口（规则 12）+ restore_note 非破坏注解。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(main.app)
+        if ADMIN_H:
+            cls.H = dict(ADMIN_H)
+            r = cls.client.get("/api/me", headers=cls.H)
+            assert r.status_code == 200, r.text
+        else:
+            r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            if r.status_code != 200:
+                cls.client.post("/api/auth/register", json={"name": "周可", "pass": "pass1234"})
+                r = cls.client.post("/api/auth/login", json={"name": "周可", "pass": "pass1234", "mode": "token"})
+            cls.H = {"X-Auth-Token": r.json()["token"]}
+            cls._logout_admin_tok = r.json()["token"]
+
+    @classmethod
+    def tearDownClass(cls):
+        tok = getattr(cls, "_logout_admin_tok", "")
+        if tok:
+            cls.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+
+    def _mk_user(self, prefix: str):
+        import uuid
+        name = f"{prefix}-{uuid.uuid4().hex[:6]}"
+        r = self.client.post("/api/auth/register", headers=self.H, json={"name": name, "pass": "User12345!"})
+        self.assertEqual(r.status_code, 200, r.text)
+        r2 = self.client.post("/api/auth/login", json={"name": name, "pass": "User12345!", "mode": "token"})
+        self.assertEqual(r2.status_code, 200, r2.text)
+        return {"X-Auth-Token": r2.json()["token"]}, r2.json()["user"]["id"], r2.json()["token"]
+
+    def _cleanup(self, uid: str, tok: str):
+        if tok:
+            self.client.post("/api/auth/logout", headers={"X-Auth-Token": tok})
+        self.client.delete(f"/api/users/{uid}?mode=purge", headers=self.H)
+
+    def test_01_graceful_shutdown_sse_protocol_and_backup_loop(self):
+        """主服务 SSE 唤醒、StallGuardedProtocol.shutdown 钩子、uvicorn timeout_graceful_shutdown、backup_loop 信号退出。"""
+        import asyncio
+        import inspect
+        import threading
+        import time
+        import server_guard
+        import backup_loop
+
+        # 1) _cli_entry 同时配置了 timeout_graceful_shutdown 与 SSE shutdown hook
+        src = inspect.getsource(main._cli_entry)
+        self.assertIn('kwargs["timeout_graceful_shutdown"] = GRACEFUL_SHUTDOWN_TIMEOUT_SEC', src)
+        self.assertIn("server_guard.on_shutdown(_signal_sse_shutdown)", src)
+
+        # 2) SSE 等待在 _signal_sse_shutdown() 触发后 < 1s 立即返回 True（无需等 10s）
+        async def _check_sse_wake():
+            main._reset_sse_shutdown()
+            task = asyncio.create_task(main._sse_wait_or_stop(10.0))
+            await asyncio.sleep(0.05)
+            t0 = time.monotonic()
+            main._signal_sse_shutdown()
+            stopped = await asyncio.wait_for(task, timeout=1.5)
+            return stopped, time.monotonic() - t0
+
+        try:
+            stopped, elapsed = asyncio.run(_check_sse_wake())
+            self.assertTrue(stopped, "停机信号触发后 SSE 等待应返回 True")
+            self.assertLess(elapsed, 1.0, f"SSE 唤醒过慢：{elapsed:.2f}s")
+        finally:
+            main._reset_sse_shutdown()
+
+        # 3) StallGuardedProtocol.shutdown() 触发 server_guard.on_shutdown 钩子
+        fired = []
+        server_guard.on_shutdown(lambda: fired.append("ok"))
+        try:
+            cls_proto = server_guard.stall_guarded()
+
+            class _DummyProto(cls_proto):
+                def __init__(self):
+                    self.super_called = False
+
+                def shutdown(self):
+                    super().shutdown()
+                    self.super_called = True
+
+                def __getattr__(self, name):
+                    raise AttributeError(name)
+
+            # 用最小桩调用 StallGuardedProtocol.shutdown（不依赖完整 H11Protocol 状态）
+            stub = cls_proto.__new__(cls_proto)
+            stub.cycle = None
+            stub.conn = type("C", (), {"send": lambda self, ev: None})()
+            stub.transport = type("T", (), {"close": lambda self: None})()
+            # 仅替换基类 shutdown 避免依赖 H11 内部状态
+            base_cls = cls_proto.__mro__[1]
+            orig_shutdown = base_cls.shutdown
+            base_cls.shutdown = lambda self: None
+            try:
+                stub.shutdown()
+            finally:
+                base_cls.shutdown = orig_shutdown
+            self.assertEqual(fired, ["ok"], "StallGuardedProtocol.shutdown 必须触发已登记的停机钩子")
+        finally:
+            if server_guard._shutdown_hooks:
+                server_guard._shutdown_hooks.pop()
+
+        # 4) backup_loop._wait_or_stop 在 _STOP.set() 后立即退出，且 main 注册了 SIGTERM/SIGINT
+        backup_loop._STOP.clear()
+        t = threading.Timer(0.05, backup_loop._STOP.set)
+        t0 = time.monotonic()
+        t.start()
+        try:
+            res = backup_loop._wait_or_stop(10.0)
+            self.assertTrue(res)
+            self.assertLess(time.monotonic() - t0, 1.0)
+        finally:
+            t.join(1.0)
+            backup_loop._STOP.clear()
+        bl_src = inspect.getsource(backup_loop._install_signal_handlers)
+        self.assertIn("SIGTERM", bl_src)
+        self.assertIn("SIGINT", bl_src)
+
+    def test_02_cas_single_source_guard_across_all_open_write_endpoints(self):
+        """规则 12 守卫：全部 5 个开放 API 修改/删除端点均走 _check_expected_updated_at 收口。"""
+        import inspect
+        helper_src = inspect.getsource(main._check_expected_updated_at)
+        self.assertIn("_is_ai_excluded", helper_src)
+        self.assertIn("409", helper_src)
+        for fn in (main.open_update, main.open_replace, main.open_append, main.open_revert, main.open_delete):
+            src = inspect.getsource(fn)
+            self.assertIn("_check_expected_updated_at(", src, f"{fn.__name__} 必须复用 _check_expected_updated_at")
+
+    def test_03_open_api_cas_on_replace_append_revert_delete_and_ai_excluded(self):
+        """开放 API 实测：replace / append / revert / delete 传 expectedUpdatedAt 均能防覆盖并防私密探测。"""
+        import uuid
+        h, uid, tok = self._mk_user("r65_cas")
+        try:
+            nb_id = "nb65" + uid[:8]
+            self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "r65-cas",
+                "upsertNotebooks": [{"id": nb_id, "name": "CAS测试本", "createdAt": 1000}],
+                "upsertNotes": [],
+            })
+            pat = self.client.post("/api/tokens", headers=h, json={"name": "cas"}).json()["token"]
+            ph = {"X-Access-Token": pat}
+
+            # 新建笔记并记录初始版本
+            c = self.client.post("/api/open/v1/notes", headers=ph, json={"title": "版本测试", "content": "第一行\n第二行"})
+            self.assertEqual(c.status_code, 200)
+            nid = c.json()["note"]["id"]
+            v1 = c.json()["note"]["updatedAt"]
+
+            # 1) replace: 过期版本 409 不写入；匹配版本成功
+            stale_rep = self.client.post(f"/api/open/v1/notes/{nid}/replace", headers=ph,
+                                         json={"oldText": "第一行", "newText": "篡改", "expectedUpdatedAt": v1 - 1})
+            self.assertEqual(stale_rep.status_code, 409)
+            ok_rep = self.client.post(f"/api/open/v1/notes/{nid}/replace", headers=ph,
+                                      json={"oldText": "第一行", "newText": "第零行", "expectedUpdatedAt": v1})
+            self.assertEqual(ok_rep.status_code, 200)
+            v2 = ok_rep.json()["note"]["updatedAt"]
+            self.assertGreater(v2, v1)
+
+            # 2) append: 过期版本 409 不写入；匹配版本成功
+            stale_app = self.client.post(f"/api/open/v1/notes/{nid}/append", headers=ph,
+                                         json={"text": "不该追加", "expectedUpdatedAt": v1})
+            self.assertEqual(stale_app.status_code, 409)
+            ok_app = self.client.post(f"/api/open/v1/notes/{nid}/append", headers=ph,
+                                      json={"text": "第三行", "expectedUpdatedAt": v2})
+            self.assertEqual(ok_app.status_code, 200)
+            v3 = ok_app.json()["note"]["updatedAt"]
+
+            # 3) revert: 过期版本 409 不回退；匹配版本成功
+            stale_rev = self.client.post(f"/api/open/v1/notes/{nid}/revert", headers=ph,
+                                         json={"expectedUpdatedAt": v1})
+            self.assertEqual(stale_rev.status_code, 409)
+            ok_rev = self.client.post(f"/api/open/v1/notes/{nid}/revert", headers=ph,
+                                      json={"expectedUpdatedAt": v3})
+            self.assertEqual(ok_rev.status_code, 200)
+            v4 = ok_rev.json()["note"]["updatedAt"]
+
+            # 4) delete: 过期查询参数 409 不删除；匹配 expected_updated_at 成功删除
+            stale_del = self.client.delete(f"/api/open/v1/notes/{nid}?expected_updated_at={v1}", headers=ph)
+            self.assertEqual(stale_del.status_code, 409)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).status_code, 200)
+            ok_del = self.client.delete(f"/api/open/v1/notes/{nid}?expected_updated_at={v4}", headers=ph)
+            self.assertEqual(ok_del.status_code, 200)
+            self.assertEqual(self.client.get(f"/api/open/v1/notes/{nid}", headers=ph).status_code, 404)
+
+            # 5) 「不参与 AI」的笔记带错误 expectedUpdatedAt 调 append/delete 必须回 404 而非 409（防存在探测）
+            sec = self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "r65-sec",
+                "upsertNotes": [{
+                    "id": "sec" + uuid.uuid4().hex[:8], "notebookId": nb_id, "title": "私密",
+                    "content": "秘密", "aiExcluded": True, "createdAt": 1000, "updatedAt": 5000,
+                }],
+            })
+            sec_id = sec.json()["notes"][0]["id"] if sec.json().get("notes") else None
+            if not sec_id:
+                conn = main.get_db()
+                try:
+                    sec_id = conn.execute("SELECT id FROM notes WHERE user_id=? AND title='私密'", (uid,)).fetchone()["id"]
+                finally:
+                    conn.close()
+            self.assertEqual(
+                self.client.post(f"/api/open/v1/notes/{sec_id}/append", headers=ph,
+                                 json={"text": "x", "expectedUpdatedAt": 1}).status_code,
+                404,
+            )
+            self.assertEqual(
+                self.client.delete(f"/api/open/v1/notes/{sec_id}?expected_updated_at=1", headers=ph).status_code,
+                404,
+            )
+        finally:
+            self._cleanup(uid, tok)
+
+    def test_04_mcp_write_tools_cas_and_restore_note_annotation(self):
+        """MCP 工具层：replace/append/tag/revert/delete 均支持可选 expected_updated_at 且冲突不落库；
+        restore_note 标非破坏性写注解，delete_note 仍保持无 destructiveHint。"""
+        import asyncio
+        import mcp_tools
+
+        h, uid, tok = self._mk_user("r65_mcp")
+        try:
+            nb_id = "nbm65" + uid[:8]
+            self.client.post("/api/notes/sync", headers=h, json={
+                "clientId": "r65-mcp",
+                "upsertNotebooks": [{"id": nb_id, "name": "MCP测试本", "createdAt": 1000}],
+                "upsertNotes": [],
+            })
+            pat = self.client.post("/api/tokens", headers=h, json={"name": "mcp-cas"}).json()["token"]
+            user_pat = {"id": uid, "name": "r65", "pat_id": "p1", "pat_scope": "full", "pat_nb_id": ""}
+            api = mcp_tools.InProcessApi(user_pat, main)
+            # 直接校验 InProcessApi + register_tools 行为
+            server = mcp_tools.build_server("jianji-test", lambda _ctx: api, version="1.0.0")
+            tools = {t.name: t for t in asyncio.run(server.list_tools())}
+
+            # 1) 注解检查：restore_note 为非破坏性写；delete_note 仍不声明 destructiveHint
+            restore_ann = tools["restore_note"].annotations.model_dump(by_alias=True, exclude_none=True)
+            self.assertIs(restore_ann.get("readOnlyHint"), False)
+            self.assertIs(restore_ann.get("destructiveHint"), False)
+            del_ann = tools["delete_note"].annotations.model_dump(by_alias=True, exclude_none=True) if tools["delete_note"].annotations else {}
+            self.assertNotIn("destructiveHint", del_ann)
+
+            # 2) 全部 6 个基于已有笔记的写工具参数表都含可选 expected_updated_at
+            for name in ("update_note", "replace_in_note", "tag_note", "append_to_note", "revert_note", "delete_note"):
+                schema = getattr(tools[name], "input_schema", None) or getattr(tools[name], "inputSchema", {}) or {}
+                props = schema.get("properties") or {}
+                self.assertIn("expected_updated_at", props, f"{name} 缺少 expected_updated_at")
+                self.assertNotIn("expected_updated_at", schema.get("required") or [])
+
+            # 3) 实测 InProcessApi 全部 CAS 路径（使用真实 PAT 用户行）
+            conn = main.get_db()
+            try:
+                row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+                u = main.row_to_user(row)
+                u["pat_scope"] = "full"
+                u["pat_nb_id"] = ""
+            finally:
+                conn.close()
+            real_api = mcp_tools.InProcessApi(u, main)
+            srv2 = mcp_tools.MCPServer("jianji-real")
+            fns = mcp_tools.register_tools(srv2, lambda _ctx: real_api)
+
+            created = json.loads(fns["create_note"]("MCP CAS", "hello world", ["a"]))
+            nid = created["id"]
+            n0 = json.loads(fns["get_note"](nid))
+            v0 = n0["updatedAt"]
+
+            with self.assertRaises(mcp_tools.ToolError) as cm:
+                fns["replace_in_note"](nid, "hello", "bad", expected_updated_at=v0 - 1)
+            self.assertIn("409", str(cm.exception))
+
+            r1 = json.loads(fns["replace_in_note"](nid, "hello", "hi", expected_updated_at=v0))
+            v1 = r1["updatedAt"]
+            self.assertGreater(v1, v0)
+
+            with self.assertRaises(mcp_tools.ToolError):
+                fns["tag_note"](nid, add_tags=["b"], expected_updated_at=v0)
+            fns["tag_note"](nid, add_tags=["b"], expected_updated_at=v1)
+            v2 = json.loads(fns["get_note"](nid))["updatedAt"]
+
+            with self.assertRaises(mcp_tools.ToolError):
+                fns["append_to_note"](nid, "tail", expected_updated_at=v1)
+            r3 = json.loads(fns["append_to_note"](nid, "tail", expected_updated_at=v2))
+            v3 = r3["updatedAt"]
+
+            with self.assertRaises(mcp_tools.ToolError):
+                fns["revert_note"](nid, expected_updated_at=v2)
+            fns["revert_note"](nid, expected_updated_at=v3)
+            v4 = json.loads(fns["get_note"](nid))["updatedAt"]
+
+            with self.assertRaises(mcp_tools.ToolError):
+                fns["delete_note"](nid, expected_updated_at=v3)
+            fns["delete_note"](nid, expected_updated_at=v4)
+            restored = json.loads(fns["restore_note"](nid))
+            self.assertEqual(restored["id"], nid)
+        finally:
+            self._cleanup(uid, tok)
+
+    def test_05_http_api_forwards_expected_updated_at(self):
+        """本地接入 HttpApi（stdio MCP）必须把 expected_updated_at 正确透传到全部写端点。"""
+        import http.server as _hs
+        import json as _json
+        import threading
+        import mcp_tools
+
+        seen = []
+
+        class _H(_hs.BaseHTTPRequestHandler):
+            def _record(self, method):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(n).decode("utf-8") if n else ""
+                seen.append((method, self.path, body))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(_json.dumps({"ok": True, "note": {"id": "n1", "updatedAt": 99}}).encode("utf-8"))
+
+            def do_POST(self): self._record("POST")
+            def do_PUT(self): self._record("PUT")
+            def do_DELETE(self): self._record("DELETE")
+            def log_message(self, *a): pass
+
+        srv = _hs.HTTPServer(("127.0.0.1", 0), _H)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            api = mcp_tools.HttpApi(f"http://127.0.0.1:{srv.server_address[1]}", "jk8_test")
+            api.replace_in_note("n1", "old", "new", False, expected_updated_at=101)
+            api.append_to_note("n1", "tail", expected_updated_at=102)
+            api.revert_note("n1", None, expected_updated_at=103)
+            api.delete_note("n1", expected_updated_at=104)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(2)
+
+        self.assertEqual(len(seen), 4)
+        self.assertEqual(seen[0][0:2], ("POST", "/api/open/v1/notes/n1/replace"))
+        self.assertEqual(_json.loads(seen[0][2])["expectedUpdatedAt"], 101)
+        self.assertEqual(seen[1][0:2], ("POST", "/api/open/v1/notes/n1/append"))
+        self.assertEqual(_json.loads(seen[1][2])["expectedUpdatedAt"], 102)
+        self.assertEqual(seen[2][0:2], ("POST", "/api/open/v1/notes/n1/revert"))
+        self.assertEqual(_json.loads(seen[2][2])["expectedUpdatedAt"], 103)
+        self.assertEqual(seen[3][0:2], ("DELETE", "/api/open/v1/notes/n1?expected_updated_at=104"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

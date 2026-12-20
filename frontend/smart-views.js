@@ -94,6 +94,7 @@ function svOpen(id) {
   document.getElementById('svWorkspace').hidden = false;
   svRenderSidebar();
   svRenderWorkspace();
+  if (typeof urlSyncPush === 'function') urlSyncPush();
 }
 
 function svClose() {
@@ -102,6 +103,7 @@ function svClose() {
   document.getElementById('svWorkspace').hidden = true;
   svRenderSidebar();
   renderNotes();
+  if (typeof urlSyncPush === 'function') urlSyncPush();
 }
 
 function svRenderWorkspace() {

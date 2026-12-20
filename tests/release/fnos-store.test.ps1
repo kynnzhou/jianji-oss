@@ -58,7 +58,7 @@ foreach ($step in @('install','config')) {
 $compose = Read-Stage 'app/docker/docker-compose.yaml'
 $images = [regex]::Matches($compose,'(?m)^\s*image: *(\S+) *$')
 Assert-Store ($images.Count -eq 2) '须有主服务和备份服务两个镜像'
-foreach ($image in $images) { Assert-Store ($image.Groups[1].Value -ceq "ghcr.io/kynnzhou/jianji:$version") '镜像标签与 VERSION 不一致' }
+foreach ($image in $images) { Assert-Store ($image.Groups[1].Value -ceq "docker.io/kynnzhou/jianji:$version") '镜像标签与 VERSION 不一致（商店镜像必须走 Docker Hub 公开仓——ghcr 包仅私有，用户拉不动）' }
 Assert-Store ($compose -notmatch '(?m)^\s*(build|privileged|network_mode|env_file|devices):|docker\.sock|:latest|18000:') '禁止现场构建、提权、额外挂载或固定宿主端口'
 foreach ($token in @('"${TRIM_SERVICE_PORT}:8008"','JIANJI_DEPLOY: fnos','JIANJI_UPDATE_CHANNEL: store',
     'user: "${TRIM_UID}:${TRIM_GID}"','${TRIM_PKGVAR}:/var/lib"','${TRIM_PKGETC}:/etc/jianji"',

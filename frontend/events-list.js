@@ -78,6 +78,7 @@ function initListBindings() {
     currentNoteId = null;
     staggerNext = true; // 丙-2：「全部笔记」也是换视图
     resetSearch(); // 阶段一：同时清服务端搜索结果
+    if (typeof urlSyncMarkPush === 'function') urlSyncMarkPush();
     renderAll();
     showMobilePane('mid');
   });

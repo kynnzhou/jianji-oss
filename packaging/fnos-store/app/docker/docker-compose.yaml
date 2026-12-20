@@ -15,7 +15,7 @@ x-runtime: &runtime
 services:
   jianji:
     <<: *runtime
-    image: ghcr.io/kynnzhou/jianji:@VERSION@
+    image: docker.io/kynnzhou/jianji:@VERSION@
     container_name: jianji
     mem_limit: 768m
     cpus: 1.0
@@ -43,7 +43,7 @@ services:
 
   backup:
     <<: *runtime
-    image: ghcr.io/kynnzhou/jianji:@VERSION@
+    image: docker.io/kynnzhou/jianji:@VERSION@
     container_name: jianji-backup
     mem_limit: 128m
     cpus: 0.2

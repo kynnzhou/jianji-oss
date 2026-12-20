@@ -19,6 +19,7 @@ function renderAll() {
   updateStorageHint();
   renderUserRow();
   refreshTrashCount(); // 阶段一：左栏回收站角标
+  if (typeof urlSyncAfterRender === 'function') urlSyncAfterRender();
 }
 
 // ==================== 阶段3：快速捕获 / 时间轴 / 日历 ====================
@@ -310,6 +311,7 @@ function renderNotebooks() {
       activeTag = null;
       showAllNotes = false; // 切换到指定笔记本视图
       staggerNext = true; // 丙-2：切笔记本重播入场
+      if (typeof urlSyncMarkPush === 'function') urlSyncMarkPush();
       renderAll();
       showMobilePane('mid');
     });
@@ -736,6 +738,7 @@ function openNote(id, hlQuery) {
   renderNotes();
   renderEditor();
   showMobilePane('editor');
+  if (typeof urlSyncPush === 'function') urlSyncPush();
 }
 
 function addNote() {
@@ -753,6 +756,7 @@ function addNote() {
   // 空新笔记不立即落库（对齐安卓 editor_draft 守卫）：误点 + 后直接离开，
   // 不产生「无标题笔记」垃圾行。首次产生真实内容（标题/正文/标签）时
   // 由编辑事件 markNote+save 正常入脏集落库。
+  if (typeof urlSyncMarkPush === 'function') urlSyncMarkPush();
   renderAll();
   showMobilePane('editor');
   if (JJEd.has()) JJEd.focus();
@@ -925,6 +929,7 @@ function setActiveTag(tag) {
   renderTags();
   renderNotebooks(); // 更新「全部笔记」高亮状态
   renderNotes();
+  if (typeof urlSyncPush === 'function') urlSyncPush();
   showMobilePane('mid');
 }
 
@@ -936,6 +941,7 @@ function clearTagFilter() {
   renderTags();
   renderNotebooks();
   renderNotes();
+  if (typeof urlSyncPush === 'function') urlSyncPush();
 }
 
 // 行内重命名标签：把标签项替换为输入框，回车/失焦确认，Esc 取消

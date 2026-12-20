@@ -10,6 +10,8 @@ backup_db.main 做 SQLite 在线备份。**备份落 etc 区（/etc/jianji/backu
 （装完当天即有第一份），之后进入每日定点循环；任何异常只记日志不退出。
 """
 import os
+import signal
+import threading
 import time
 from pathlib import Path
 
@@ -20,6 +22,26 @@ OUT_DIR = "/etc/jianji/backup"
 LOG = "/etc/jianji/backup.log"
 CFG = "/etc/jianji/config.yaml"
 DAILY_AT = (3, 17)  # 每日 03:17，与 Windows 计划任务口径一致
+_STOP = threading.Event()
+
+
+def _wait_or_stop(seconds: float) -> bool:
+    """可被 SIGTERM/SIGINT 立刻唤醒的等待；返回 True 表示收到退出信号。"""
+    return _STOP.wait(max(0.0, seconds))
+
+
+def _install_signal_handlers() -> None:
+    def _on_signal(signum, _frame):
+        _STOP.set()
+        log(f"收到退出信号（{signum}），停止备份循环")
+
+    for sig_name in ("SIGTERM", "SIGINT"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            try:
+                signal.signal(sig, _on_signal)
+            except (OSError, ValueError):
+                pass
 
 
 def _run_once(tag: str) -> None:
@@ -78,17 +100,25 @@ def _clean_updates() -> None:
 
 
 def main() -> None:
-    time.sleep(60)  # 等主服务完成首次初始化（冷备/迁移）再打第一份
+    _STOP.clear()
+    _install_signal_handlers()
+    if _wait_or_stop(60):  # 等主服务完成首次初始化（冷备/迁移）再打第一份
+        return
     _run_once("boot")
+    if _STOP.is_set():
+        return
     _clean_updates()
-    while True:
+    while not _STOP.is_set():
         lt = time.localtime()
         target = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday,
                               DAILY_AT[0], DAILY_AT[1], 0, 0, 0, -1))
         if target <= time.time():
             target += 86400
-        time.sleep(target - time.time())
+        if _wait_or_stop(target - time.time()):
+            break
         _run_once("daily")
+        if _STOP.is_set():
+            break
         _clean_updates()
 
 

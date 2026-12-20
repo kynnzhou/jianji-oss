@@ -150,4 +150,11 @@ if [ "${app_port}" != "18000" ]; then
     sudo -u postgres -H -- psql -d trim_sac -c "update entry set url = replace(url, '\"port\":\"18000\"', '\"port\":\"8000\"') where app_name='jianji' and service_name='jianji.main' and url like '%18000%'" >/dev/null 2>&1 || true
     rm -f /tmp/jj-url.sql /tmp/jj-url.out
 fi
+
+# Round66：备份区属主归位（与 install/upgrade 回调同源，防属主漂移断供每日备份）。
+for _bk in "${TRIM_PKGETC:-$etc_host}/backup" "${TRIM_PKGETC:-$etc_host}/backup.log" "${TRIM_PKGVAR:-/vol1/@appdata/jianji}/jianji/data/backup"; do
+    [ -e "$_bk" ] && chown -R "${TRIM_UID:-958}:${TRIM_GID:-952}" "$_bk" 2>/dev/null || true
+done
+chmod 0700 "${TRIM_PKGETC:-$etc_host}/backup" 2>/dev/null || true
+chmod 0600 "${TRIM_PKGETC:-$etc_host}/backup.log" 2>/dev/null || true
 exit 0

@@ -24,6 +24,7 @@ function init() {
   initStatusBindings();   // 同步指示器/网络事件
   initAiModelBindings();  // Round44：问答栏模型临时切换（ai-models.js）
   initAgentBindings();    // Round44：AI 动手模式开关（ai-agent.js）
+  if (typeof initUrlStateBindings === 'function') initUrlStateBindings(); // URL hash 同步与前进后退
 
   // .app 使用 overflow:hidden；把固定定位的浮层移到 body，避免窄侧栏裁掉说明和关闭钮。
   const syncPanel = document.getElementById('syncPanel');

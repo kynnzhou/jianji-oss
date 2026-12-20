@@ -58,7 +58,7 @@ function wiringChecks() {
     'ai-admin-limits.js 在 chat.js 之后加载（挂钩由 chat.js 运行时调用）');
   const sw = fe('sw.js');
   assert.ok(sw.includes("'/ai-admin-limits.js'"), 'sw.js 预缓存必须含 ai-admin-limits.js');
-  assert.ok(sw.includes('jianji-static-v88'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v90'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.settings-note-warn'), 'style.css 必须有打开后的提醒配色');
   const chatJs = fe('chat.js');
   assert.ok(/function renderAiSettingsMeta\(d\) \{[\s\S]*?renderAiAdminLimits\(d && d\.canEdit \? d : null\)/.test(chatJs),

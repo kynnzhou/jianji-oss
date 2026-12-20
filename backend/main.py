@@ -285,6 +285,18 @@ FTS_AVAILABLE = True  # init_db 里按实际编译能力回写；False 时搜索
 app = FastAPI(title="简记数据后端", version=APP_VERSION,
               docs_url=None, redoc_url=None, openapi_url=None)
 
+
+@contextlib.asynccontextmanager
+async def _app_lifespan(_app: FastAPI):
+    _reset_sse_shutdown()
+    try:
+        yield
+    finally:
+        _signal_sse_shutdown()
+
+
+app.router.lifespan_context = _app_lifespan
+
 # 安全专项自查 #9（2026-11-24）：未登录请求必须在读取请求体**之前**被拒绝。
 # FastAPI 的请求处理是「先把整个请求体读完并解析成 JSON，再解鉴权依赖」——未登录的人
 # 也能让服务端把 30MB JSON 完整解析一遍（实测 25MB ≈ 120ms 事件循环阻塞），多路并发
@@ -1652,9 +1664,11 @@ def health():
 
 
 # ---------- R7 二期：应用内更新检查 ----------
+import update_apply
 import update_check
 import update_download
 
+update_apply.init_apply_dir(str(DATA_DIR))  # 密钥与状态文件落 DATA_DIR（与 updater 共享卷）
 update_download.init_updates_dir(str(DATA_DIR))  # 下载落 DATA_DIR/updates/（模块级一次）
 
 
@@ -1663,11 +1677,29 @@ def api_update_check(user: dict = Depends(get_current_user), force: bool = False
     """拉公开仓更新清单。ed25519 验签在服务端（契约 §五：前端以后端下发结果为准）；
     结果带缓存（成功 1h / 失败 5min），force=true 绕过缓存（前端「检查更新」按钮）。"""
     result = update_check.check(APP_VERSION, force=bool(force))
+    # Round66：一键更新是否可用（compose 注入 updater 服务才有）——前端据此切换按钮与手动命令卡
+    result["applySupported"] = update_apply.configured()
     # Round30 清单外清理：仅在拿到**新鲜**验签清单时执行——cached 结果可能落后于
     # 刚下载的新包（1h 缓存窗口），拿它清理会误删用户刚就绪的文件
     if result.get("ok") and not result.get("cached"):
         update_download.cleanup_stale(result.get("files") or {})
     return result
+
+
+# ---------- Round66：Docker 部署一键升级（危险操作在 updater 侧车，主容器不碰 docker.sock） ----------
+@app.post("/api/update/apply")
+def api_update_apply(user: dict = Depends(get_current_user)):
+    """目标版本只取自已验签清单；仅管理员。触发后前端轮询 /api/health 等 appVersion 变化。"""
+    require(user, "update.manage")
+    result = update_apply.start(APP_VERSION)
+    _audit_update_action(user, "update.apply", str(result.get("target") or result.get("state") or ""))
+    return result
+
+
+@app.get("/api/update/apply/status")
+def api_update_apply_status(user: dict = Depends(get_current_user)):
+    """一键升级进度（updater 写共享状态文件，新旧容器读同一份）。"""
+    return update_apply.status()
 
 
 # ---------- R7 三期：服务端代下载更新包（L2 半自动——三端共用 NAS 快通道） ----------
@@ -1750,6 +1782,54 @@ def api_update_install(user: dict = Depends(get_current_user)):
 
 
 _SSE_CLIENTS = {}  # user_id -> 活跃连接数（第四轮优化：每用户上限，防连接风暴）
+_SERVER_STOPPING = threading.Event()
+_SSE_STOP_LOCK = threading.Lock()
+_SSE_STOP_WAITERS: list[tuple[asyncio.AbstractEventLoop, asyncio.Event]] = []
+
+
+def _reset_sse_shutdown() -> None:
+    """启动或测试收尾时重置停机标志。"""
+    _SERVER_STOPPING.clear()
+    with _SSE_STOP_LOCK:
+        _SSE_STOP_WAITERS.clear()
+
+
+def _signal_sse_shutdown() -> None:
+    """通知所有活跃 SSE 长连接立即退出（容器 SIGTERM / 服务优雅停机）。"""
+    _SERVER_STOPPING.set()
+    with _SSE_STOP_LOCK:
+        waiters = list(_SSE_STOP_WAITERS)
+        _SSE_STOP_WAITERS.clear()
+    for loop, ev in waiters:
+        try:
+            if not loop.is_closed():
+                loop.call_soon_threadsafe(ev.set)
+        except RuntimeError:
+            pass
+
+
+async def _sse_wait_or_stop(delay: float) -> bool:
+    """在 SSE 循环里可中断地等待 delay 秒；返回 True 表示收到停机信号应立即结束流。"""
+    if _SERVER_STOPPING.is_set():
+        return True
+    loop = asyncio.get_running_loop()
+    ev = asyncio.Event()
+    entry = (loop, ev)
+    with _SSE_STOP_LOCK:
+        if _SERVER_STOPPING.is_set():
+            return True
+        _SSE_STOP_WAITERS.append(entry)
+    try:
+        await asyncio.wait_for(ev.wait(), timeout=delay)
+        return True
+    except asyncio.TimeoutError:
+        return _SERVER_STOPPING.is_set()
+    finally:
+        with _SSE_STOP_LOCK:
+            try:
+                _SSE_STOP_WAITERS.remove(entry)
+            except ValueError:
+                pass
 
 
 def _sse_resolve_user(token: str):
@@ -1795,17 +1875,21 @@ async def sse_events(request: Request):
             last = _data_version()
             yield f"data: {json.dumps({'v': last})}" + chr(10) * 2
             idle = 0.0  # 距上次心跳的秒数
-            while True:
-                await asyncio.sleep(2)
-                idle += 2
+            while not _SERVER_STOPPING.is_set():
+                if await _sse_wait_or_stop(2):
+                    break
+                if await request.is_disconnected():
+                    break
                 v = _data_version()
                 if v != last:
                     last = v
                     idle = 0.0
                     yield f"data: {json.dumps({'v': v})}" + chr(10) * 2
-                elif idle >= 15:
-                    idle = 0.0
-                    yield ": ping" + chr(10) * 2
+                else:
+                    idle += 2
+                    if idle >= 15:
+                        idle = 0.0
+                        yield ": ping" + chr(10) * 2
         finally:
             with _DATA_LOCK:
                 n = _SSE_CLIENTS.get(uid, 1) - 1
@@ -8227,14 +8311,17 @@ class OpenNoteReplace(BaseModel):
     oldText: str
     newText: str
     replaceAll: bool = False
+    expectedUpdatedAt: Optional[int] = Field(default=None, strict=True)
 
 
 class OpenNoteAppend(BaseModel):
     text: str
+    expectedUpdatedAt: Optional[int] = Field(default=None, strict=True)
 
 
 class OpenNoteRevert(BaseModel):
     revisionId: Optional[int] = None  # 不传 = 回到上一版
+    expectedUpdatedAt: Optional[int] = Field(default=None, strict=True)
 
 
 @app.get("/api/open/v1/notes")
@@ -8442,6 +8529,21 @@ def _open_saved(conn, note_id: str, user: dict, **extra) -> dict:
     return {"ok": True, "note": _open_note_view(updated, excluded=excluded), **extra}
 
 
+def _check_expected_updated_at(note, conn, expected_updated_at: Optional[int]) -> None:
+    """开放 API / MCP 写工具共用的乐观锁校验（CAS，规则 12 唯一收口点）。
+    传 expected_updated_at 时：① 先拦截「不参与 AI」的笔记回 404，防冲突探测；
+    ② 与当前 updated_at 不符则回 409，不写入、不新增版本快照。省略（None）沿用盲写。"""
+    if expected_updated_at is None:
+        return
+    if _is_ai_excluded(note, conn):
+        raise HTTPException(status_code=404, detail="笔记不存在")
+    if expected_updated_at != note["updated_at"]:
+        raise HTTPException(
+            status_code=409,
+            detail="笔记已被修改，本次未保存。请重新读取最新内容，合并修改后再提交。",
+        )
+
+
 @app.put("/api/open/v1/notes/{note_id}")
 def open_update(note_id: str, req: OpenNoteUpdate, user: dict = Depends(_user_from_pat)):
     conn = get_db()
@@ -8452,12 +8554,7 @@ def open_update(note_id: str, req: OpenNoteUpdate, user: dict = Depends(_user_fr
         _begin_write(conn)
         note = _owned_alive_note(conn, note_id, user["id"])
         _require_pat_nb(user, note["notebook_id"])
-        # 带版本更新以读到的笔记为前提，不能用冲突结果探测「不参与 AI」的笔记。
-        if req.expectedUpdatedAt is not None:
-            if _is_ai_excluded(note, conn):
-                raise HTTPException(status_code=404, detail="笔记不存在")
-            if req.expectedUpdatedAt != note["updated_at"]:
-                raise HTTPException(status_code=409, detail="笔记已被修改，本次未保存。请重新读取最新内容，合并修改后再提交。")
+        _check_expected_updated_at(note, conn, req.expectedUpdatedAt)
         before = _note_before_snapshot(note)
         if req.content is not None or req.title is not None or req.tags is not None:
             _snapshot_revision_if_changed(conn, note, user["id"])
@@ -8511,6 +8608,7 @@ def open_replace(note_id: str, req: OpenNoteReplace, user: dict = Depends(_user_
         _begin_write(conn)
         # 「不参与 AI」的笔记当作不存在：只改一段得先读原文才能匹配，不能让它成为读出正文的旁门
         note = _open_readable_note(conn, note_id, user)
+        _check_expected_updated_at(note, conn, req.expectedUpdatedAt)
         before = _note_before_snapshot(note)
         try:
             new_content, count = note_edit.plan_replace(note["content"] or "", req.oldText, req.newText, req.replaceAll)
@@ -8532,6 +8630,7 @@ def open_append(note_id: str, req: OpenNoteAppend, user: dict = Depends(_user_fr
         _begin_write(conn)
         note = _owned_alive_note(conn, note_id, user["id"])
         _require_pat_nb(user, note["notebook_id"])
+        _check_expected_updated_at(note, conn, req.expectedUpdatedAt)
         before = _note_before_snapshot(note)
         try:
             new_content = note_edit.plan_append(note["content"], req.text)
@@ -8552,6 +8651,7 @@ def open_revert(note_id: str, req: OpenNoteRevert, user: dict = Depends(_user_fr
     try:
         _begin_write(conn)
         note = _open_readable_note(conn, note_id, user)
+        _check_expected_updated_at(note, conn, req.expectedUpdatedAt)
         before = _note_before_snapshot(note)
         rev = _revision_restore(conn, note, req.revisionId, user["id"])
         after_row = conn.execute("SELECT title, notebook_id, updated_at FROM notes WHERE id = ?", (note_id,)).fetchone()
@@ -8568,12 +8668,16 @@ def open_revert(note_id: str, req: OpenNoteRevert, user: dict = Depends(_user_fr
 
 
 @app.delete("/api/open/v1/notes/{note_id}")
-def open_delete(note_id: str, user: dict = Depends(_user_from_pat)):
+def open_delete(note_id: str, expected_updated_at: Optional[int] = None,
+                expectedUpdatedAt: Optional[int] = None,
+                user: dict = Depends(_user_from_pat)):
     conn = get_db()
     try:
         _begin_write(conn)
         note = _owned_alive_note(conn, note_id, user["id"])
         _require_pat_nb(user, note["notebook_id"])
+        expected = expected_updated_at if expected_updated_at is not None else expectedUpdatedAt
+        _check_expected_updated_at(note, conn, expected)
         before = _note_before_snapshot(note)
         # R6 审计 P2：补 user_id 守卫（与 restore/update 同批收口）
         c = conn.execute(
@@ -9110,7 +9214,12 @@ def _cli_entry() -> int:
             kwargs["access_log"] = False  # 逐请求访问日志不落盘（server.log 只留启动/告警，防膨胀）
         # 请求停顿超时（2026-12-12）：连上后一直不发、或请求发一半停住的连接，30 秒后断开。
         # uvicorn 自身没有这个选项；说明见 server_guard.py。
+        # 优雅停机（2026-12-20）：收到 SIGTERM 时先立即唤醒活跃 SSE 长连接，其余在途写请求最多等 5s 完成。
+        GRACEFUL_SHUTDOWN_TIMEOUT_SEC = 5
+        _reset_sse_shutdown()
+        server_guard.on_shutdown(_signal_sse_shutdown)
         kwargs["http"] = server_guard.stall_guarded()
+        kwargs["timeout_graceful_shutdown"] = GRACEFUL_SHUTDOWN_TIMEOUT_SEC
         uvicorn.run(app, host=host, port=CFG["port"], **kwargs)
     except OSError as e:
         # 端口被占等：写日志再退，双击没反应时用户/客服有处可查

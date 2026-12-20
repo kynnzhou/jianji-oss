@@ -37,12 +37,13 @@ compatibility: 需要简记服务端 1.0.40 及以上并已开启 MCP；连接�
 
 | 想做什么 | 用哪个 | 说明 |
 | --- | --- | --- |
-| 改其中一段 | `replace_in_note` | 原文一字不差、且只出现一处才会改，其余内容原样保留 |
-| 在末尾补一段 | `append_to_note` | 不动已有内容 |
-| 只改标签 | `tag_note` | 增量加、删，不动其它标签 |
+| 改其中一段 | `replace_in_note` | 原文一字不差、且只出现一处才会改，其余内容原样保留；可传 `expected_updated_at` |
+| 在末尾补一段 | `append_to_note` | 不动已有内容；可传 `expected_updated_at` |
+| 只改标签 | `tag_note` | 增量加、删，不动其它标签；可传 `expected_updated_at` |
 | 整篇重写 | `update_note` | 先读全文，用 `expected_updated_at` 校验版本，避免覆盖别处的修改 |
+| 回退或删除 | `revert_note` / `delete_note` | 均可传 `expected_updated_at` 校验版本，避免对刚被别处改过的笔记误操作 |
 
-整篇更新时，用 `get_note` 读全文，将这次返回的 `updatedAt` 原样传给 `update_note` 的 `expected_updated_at`。遇到版本冲突（409）说明本次没有保存。重新读全文，保留对方的修改，合并后用刚读到的版本再提交。不要省略版本校验或直接拿新版本号重发旧稿。
+基于已读内容修改、回退或删除笔记时，将 `get_note` 返回的 `updatedAt` 原样传给对应工具的 `expected_updated_at`。遇到版本冲突（409）说明本次没有保存。重新读全文，保留对方的修改，合并后用刚读到的版本再提交。不要省略版本校验或直接拿新版本号重发旧稿。
 
 `replace_in_note` 没改成时，工具会说明原因（找不到、或出现了多处）。这时用 `get_note` 读最新内容，从里面**原样复制**一段更长、更独特的文字重试，不要一点一点地猜。`new_text` 留空表示删掉这一段；确实每一处都要改才用 `replace_all`。
 

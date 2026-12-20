@@ -39,7 +39,7 @@ function wiringChecks() {
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]),
     `mcp-safety.js 必须在 users.js / mcp-remote.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-safety.js'"), 'SW 预缓存清单必须含 mcp-safety.js');
-  assert.ok(sw.includes('jianji-static-v88'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v90'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.tok-scope') && fe('style.css').includes('.tok-scope.ro') &&
     fe('style.css').includes('.mcp-ro') && fe('style.css').includes('.mcp-skill-head'),
     'style.css 必须合入权限标记 / 只读提示 / 技能包子块的样式');

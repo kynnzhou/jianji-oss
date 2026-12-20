@@ -42,8 +42,8 @@ PORT_FILE="${etc_host}/host-port"
 
 # 升级前冷备独立于端口恢复。临时文件不参与轮转，写满、中断或校验失败时保留旧包。
 backup_before_upgrade() (
-    local var_host="$1" etc_host="$2" tmp archive stamp old i kept=1
-    local -a archives
+    local var_host="$1" etc_host="$2" tmp archive stamp old i kept=1 base
+    local -a archives excl
     [ -d "$var_host" ] && [ ! -L "$var_host" ] && [ -f "$var_host/data.db" ] &&
         [ ! -L "$var_host/data.db" ] && [ -s "$var_host/data.db" ] ||
         fail '找不到原数据库，升级前备份已停止。请检查数据卷挂载。'
@@ -52,10 +52,36 @@ backup_before_upgrade() (
     tmp="$(mktemp "$etc_host/.pre-upgrade-XXXXXXXX")" || fail '无法创建升级备份，请检查目录权限和剩余空间。'
     trap 'rm -f -- "$tmp"' EXIT
     archive="$etc_host/pre-upgrade-$stamp-${tmp##*-}.tar.gz"
-    tar -czf "$tmp" -C "$(dirname "$var_host")" "$(basename "$var_host")" ||
-        fail '升级前备份失败，请检查磁盘空间并暂停写入。已有备份已保留。'
+    base="$(basename "$var_host")"
+    # Round66：updates/（安装包可重下）、tmp/（导入临时目录）是可再生物，不进冷备——
+    # 66MB 级安装包徒增打包时长与失败面。
+    excl=(--exclude="$base/data/updates" --exclude="$base/data/tmp")
+    _jj_backup_tar() {
+        tar -czf "$tmp" "${excl[@]}" -C "$(dirname "$var_host")" "$base"
+    }
+    # Round66 停服竞速防御（2026-12-19 用户实机「无法更新」根因）：平台停服与回调时序
+    # 不保证，sqlite journal/WAL 文件在 tar 扫描中生灭会被判「读取期间文件变化」退出
+    # 非零（1.0.40 时代 || true 静默掩盖，1.0.44 起硬失败后集中爆发）。显式停容器 →
+    # 等落定 → 打包；失败重试一次；彻底失败先恢复容器原状再中止，绝不把应用留在停机态。
+    if docker info >/dev/null 2>&1; then
+        for _c in jianji-backup jianji; do
+            [ "$(docker inspect -f '{{.State.Running}}' "$_c" 2>/dev/null)" = "true" ] || continue
+            docker stop -t 20 "$_c" >/dev/null 2>&1 || true
+            jj_trace "upgrade-backup stopped=$_c"
+        done
+        sleep 2
+    fi
+    if ! _jj_backup_tar; then
+        jj_trace "upgrade-backup retry（首次打包失败，等待落定后重试）"
+        sleep 3
+        if ! _jj_backup_tar; then
+            jj_trace "upgrade-backup failed（重试仍失败，恢复容器后中止升级）"
+            docker start jianji jianji-backup >/dev/null 2>&1 || true
+            fail '升级前备份失败，请检查磁盘空间并暂停写入。已有备份已保留。'
+        fi
+    fi
     # tar 列表可读的空包也不能占用保留名额。核实包含数据库，完整读完归档。
-    local db_entry="$(basename "$var_host")/data.db"
+    local db_entry="$base/data.db"
     tar -tzf "$tmp" -- "$db_entry" >/dev/null || fail '升级前备份校验失败，请检查磁盘并重试。已有备份已保留。'
     mv -nT -- "$tmp" "$archive" && [ ! -e "$tmp" ] ||
         fail '无法保存升级备份，请检查目录权限和剩余空间。已有备份已保留。'
@@ -255,4 +281,22 @@ fi
 
 chmod 0600 "${TRIM_PKGETC}/config.yaml" 2>/dev/null || true
 chmod 0700 "${TRIM_PKGVAR}/jianji" "${TRIM_PKGVAR}/jianji/data" 2>/dev/null || true
+
+# Round66：备份区属主归位——2026-12-19 用户实机：早期 root 回调遗留 root:root 700 的
+# backup/、backup.log 与 var 区 data/backup/，备份容器用户每日 03:17 写入被拒 [Errno 13]，
+# 每日备份静默断供两个半月。装/升/改端口任一回调都幂等自愈，防再度漂移。
+for _bk in "${TRIM_PKGETC}/backup" "${TRIM_PKGETC}/backup.log" "${TRIM_PKGVAR}/jianji/data/backup"; do
+    [ -e "$_bk" ] && chown -R "${TRIM_UID:-958}:${TRIM_GID:-952}" "$_bk" 2>/dev/null || true
+done
+chmod 0700 "${TRIM_PKGETC}/backup" 2>/dev/null || true
+chmod 0600 "${TRIM_PKGETC}/backup.log" 2>/dev/null || true
+
+# Round66 兜底：冷备阶段停过的容器若到收尾仍未运行（端口为默认 18000 时无重建块、
+# 或 docker 不可用走了平台拉起路径且平台未拉起），补一次直接 start，避免升级后应用停在停机状态。
+if docker info >/dev/null 2>&1; then
+    for _c in jianji jianji-backup; do
+        [ "$(docker inspect -f '{{.State.Running}}' "$_c" 2>/dev/null)" = "true" ] ||
+            docker start "$_c" >/dev/null 2>&1 || true
+    done
+fi
 exit 0

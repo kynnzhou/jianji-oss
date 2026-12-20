@@ -21,13 +21,29 @@ import time
 
 import uvicorn.protocols.http.h11_impl as _h11_impl
 
-__all__ = ["REQUEST_STALL_TIMEOUT_SEC", "stall_guarded"]
+__all__ = ["REQUEST_STALL_TIMEOUT_SEC", "on_shutdown", "stall_guarded"]
 
 REQUEST_STALL_TIMEOUT_SEC = 30
 
 _log = logging.getLogger("jianji.server")
 _stall_log = {"at": 0.0, "count": 0}  # 同一分钟内的关闭合并成一条日志，免得被人拿连接刷日志
 _STALL_LOG_WINDOW_SEC = 60.0
+_shutdown_hooks = []
+
+
+def on_shutdown(fn) -> None:
+    """登记进程停机钩子：uvicorn 收到 SIGTERM 调 connection.shutdown() 时立刻触发，
+    用于唤醒 /api/events 等长连接，不必等到 timeout_graceful_shutdown 超时。"""
+    if fn not in _shutdown_hooks:
+        _shutdown_hooks.append(fn)
+
+
+def _fire_shutdown() -> None:
+    for fn in list(_shutdown_hooks):
+        try:
+            fn()
+        except Exception:
+            pass
 
 
 def stall_guarded(base=None, timeout=REQUEST_STALL_TIMEOUT_SEC):
@@ -62,6 +78,10 @@ def stall_guarded(base=None, timeout=REQUEST_STALL_TIMEOUT_SEC):
         def connection_lost(self, exc):
             self._cancel()
             super().connection_lost(exc)
+
+        def shutdown(self):
+            _fire_shutdown()
+            super().shutdown()
 
         # ---- 判定 ----
 

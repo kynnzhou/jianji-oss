@@ -31,12 +31,12 @@ Authorization: Bearer jk8_x7Pp2mQ…
 | GET | `/api/open/v1/notes/<id>` | 单篇完整笔记；带 `?section=N`（N 为大纲节号，1 起）只读第 N 节，单次最多 2000 字 |
 | GET | `/api/open/v1/notes/<id>/outline` | 标题大纲（节号/级别/标题/各节字数 + 开头 300 字预览）；长笔记先看目录再按节读，省 token |
 | GET | `/api/open/v1/notes/<id>/revisions` | 历史版本列表（从新到旧：版本号、当时的标题、字数、保存时间、来源；每篇最多保留 20 版） |
-| POST | `/api/open/v1/notes/<id>/replace` | 只改一段：`{"oldText","newText","replaceAll":false}`。原文与笔记里的文字一字不差、且只出现一处才替换，其余内容原样保留；找不到或出现多处回 `400` 并说明原因，笔记不动。`newText` 可为空串（删掉这一段）；`replaceAll=true` 替换每一处。换行风格（CRLF / LF）不必与笔记一致 |
-| POST | `/api/open/v1/notes/<id>/append` | 末尾追加一段：`{"text"}`。服务端一步完成，不重写全文——期间别处写进来的内容不会被盖掉 |
-| POST | `/api/open/v1/notes/<id>/revert` | 回到历史版本：`{"revisionId":<版本号>}`；不传 = 回到上一版。恢复前先把当前内容留一版，所以恢复本身也能撤销（再调一次即回到恢复前的样子） |
+| POST | `/api/open/v1/notes/<id>/replace` | 只改一段：`{"oldText","newText","replaceAll":false,"expectedUpdatedAt"?}`。原文与笔记里的文字一字不差、且只出现一处才替换，其余内容原样保留；找不到或出现多处回 `400` 并说明原因，笔记不动。`newText` 可为空串（删掉这一段）；`replaceAll=true` 替换每一处。换行风格（CRLF / LF）不必与笔记一致 |
+| POST | `/api/open/v1/notes/<id>/append` | 末尾追加一段：`{"text","expectedUpdatedAt"?}`。服务端一步完成，不重写全文——期间别处写进来的内容不会被盖掉 |
+| POST | `/api/open/v1/notes/<id>/revert` | 回到历史版本：`{"revisionId":<版本号>,"expectedUpdatedAt"?}`；不传 = 回到上一版。恢复前先把当前内容留一版，所以恢复本身也能撤销（再调一次即回到恢复前的样子） |
 | POST | `/api/open/v1/notes` | 新建：`{"title","content","tags":[…],"notebookId"?}` |
 | PUT | `/api/open/v1/notes/<id>` | 只传要改的字段，传 `notebookId` 可移动笔记本。可传 `expectedUpdatedAt` 校验版本，版本不符返回 `409`，不写入 |
-| DELETE | `/api/open/v1/notes/<id>` | 删除（进回收站，30 天内可恢复） |
+| DELETE | `/api/open/v1/notes/<id>` | 删除（进回收站，30 天内可恢复）；可带查询串 `?expected_updated_at=<毫秒时间戳>` 校验版本，不符回 `409` 不删除 |
 | POST | `/api/open/v1/notes/<id>/restore` | 从回收站恢复（原笔记本已删则归入第一个笔记本；与 DELETE 对称，2026-10 A2） |
 | POST | `/api/open/v1/transcribe` | 语音转写：请求体为音频原始字节（wav / mp3 / m4a / ogg / webm，上限 25MB），返回 `{"ok":true,"text":"…"}`；计入本人每日 AI 次数；需管理员已配置语音转录服务。请求头未声明类型或为 `application/octet-stream` 时按文件内容识别。iOS 快捷指令用法见 [ios-shortcuts.md](ios-shortcuts.md) |
 
@@ -180,7 +180,7 @@ Authorization: Bearer jk8_x7Pp2mQ…
 
 改笔记的三种力度由轻到重：`replace_in_note`（只动一段）→ `append_to_note`（只在末尾接）→ `update_note`（整篇覆盖）。前两种不重写全文，别处同时写进来的内容不会被盖掉。
 
-本地和远程 MCP 整篇更新时，都建议把 `get_note` 读全文返回的 `updatedAt` 传给 `update_note` 的可选参数 `expected_updated_at`。遇到版本冲突（409），用 `get_note` 重读全文并合并修改后再提交。本地接入需确认简记服务端也支持 `expectedUpdatedAt`，旧版服务端可能忽略此参数。
+本地和远程 MCP 在基于已读内容修改、回退或删除笔记时，都建议把 `get_note` 返回的 `updatedAt` 传给对应工具的可选参数 `expected_updated_at`（`update_note` / `replace_in_note` / `tag_note` / `append_to_note` / `revert_note` / `delete_note` 均支持）。遇到版本冲突（409），用 `get_note` 重读全文并合并修改后再提交。本地接入需确认简记服务端也支持 `expectedUpdatedAt`，旧版服务端可能忽略此参数。
 
 ### 技能包（给 AI 客户端的使用说明）
 

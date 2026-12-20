@@ -112,16 +112,17 @@ class OpenApi:
     def update_note(self, note_id: str, fields: dict) -> dict:
         raise NotImplementedError
 
-    def replace_in_note(self, note_id: str, old_text: str, new_text: str, replace_all: bool) -> dict:
+    def replace_in_note(self, note_id: str, old_text: str, new_text: str, replace_all: bool,
+                        expected_updated_at: int | None = None) -> dict:
         raise NotImplementedError
 
-    def append_to_note(self, note_id: str, text: str) -> dict:
+    def append_to_note(self, note_id: str, text: str, expected_updated_at: int | None = None) -> dict:
         raise NotImplementedError
 
-    def revert_note(self, note_id: str, revision_id=None) -> dict:
+    def revert_note(self, note_id: str, revision_id=None, expected_updated_at: int | None = None) -> dict:
         raise NotImplementedError
 
-    def delete_note(self, note_id: str) -> dict:
+    def delete_note(self, note_id: str, expected_updated_at: int | None = None) -> dict:
         raise NotImplementedError
 
     def restore_note(self, note_id: str) -> dict:
@@ -211,18 +212,27 @@ class HttpApi(OpenApi):
     def update_note(self, note_id, fields):
         return self._call("PUT", self._note_path(note_id), fields)
 
-    def replace_in_note(self, note_id, old_text, new_text, replace_all=False):
-        return self._call("POST", self._note_path(note_id) + "/replace",
-                          {"oldText": old_text, "newText": new_text, "replaceAll": bool(replace_all)})
+    def replace_in_note(self, note_id, old_text, new_text, replace_all=False, expected_updated_at=None):
+        body = {"oldText": old_text, "newText": new_text, "replaceAll": bool(replace_all)}
+        if expected_updated_at is not None:
+            body["expectedUpdatedAt"] = expected_updated_at
+        return self._call("POST", self._note_path(note_id) + "/replace", body)
 
-    def append_to_note(self, note_id, text):
-        return self._call("POST", self._note_path(note_id) + "/append", {"text": text})
+    def append_to_note(self, note_id, text, expected_updated_at=None):
+        body = {"text": text}
+        if expected_updated_at is not None:
+            body["expectedUpdatedAt"] = expected_updated_at
+        return self._call("POST", self._note_path(note_id) + "/append", body)
 
-    def revert_note(self, note_id, revision_id=None):
-        return self._call("POST", self._note_path(note_id) + "/revert", {"revisionId": revision_id})
+    def revert_note(self, note_id, revision_id=None, expected_updated_at=None):
+        body = {"revisionId": revision_id}
+        if expected_updated_at is not None:
+            body["expectedUpdatedAt"] = expected_updated_at
+        return self._call("POST", self._note_path(note_id) + "/revert", body)
 
-    def delete_note(self, note_id):
-        return self._call("DELETE", self._note_path(note_id))
+    def delete_note(self, note_id, expected_updated_at=None):
+        suffix = f"?expected_updated_at={int(expected_updated_at)}" if expected_updated_at is not None else ""
+        return self._call("DELETE", self._note_path(note_id) + suffix)
 
     def restore_note(self, note_id):
         return self._call("POST", self._note_path(note_id) + "/restore")
@@ -275,18 +285,23 @@ class InProcessApi(OpenApi):
     def update_note(self, note_id, fields):
         return self._run(self.svc.open_update, note_id, self.svc.OpenNoteUpdate(**fields))
 
-    def replace_in_note(self, note_id, old_text, new_text, replace_all=False):
+    def replace_in_note(self, note_id, old_text, new_text, replace_all=False, expected_updated_at=None):
+        kw = {"expectedUpdatedAt": expected_updated_at} if expected_updated_at is not None else {}
         return self._run(self.svc.open_replace, note_id,
-                         self.svc.OpenNoteReplace(oldText=old_text, newText=new_text, replaceAll=bool(replace_all)))
+                         self.svc.OpenNoteReplace(oldText=old_text, newText=new_text,
+                                                  replaceAll=bool(replace_all), **kw))
 
-    def append_to_note(self, note_id, text):
-        return self._run(self.svc.open_append, note_id, self.svc.OpenNoteAppend(text=text))
+    def append_to_note(self, note_id, text, expected_updated_at=None):
+        kw = {"expectedUpdatedAt": expected_updated_at} if expected_updated_at is not None else {}
+        return self._run(self.svc.open_append, note_id, self.svc.OpenNoteAppend(text=text, **kw))
 
-    def revert_note(self, note_id, revision_id=None):
-        return self._run(self.svc.open_revert, note_id, self.svc.OpenNoteRevert(revisionId=revision_id))
+    def revert_note(self, note_id, revision_id=None, expected_updated_at=None):
+        kw = {"expectedUpdatedAt": expected_updated_at} if expected_updated_at is not None else {}
+        return self._run(self.svc.open_revert, note_id,
+                         self.svc.OpenNoteRevert(revisionId=revision_id, **kw))
 
-    def delete_note(self, note_id):
-        return self._run(self.svc.open_delete, note_id)
+    def delete_note(self, note_id, expected_updated_at=None):
+        return self._run(self.svc.open_delete, note_id, expected_updated_at=expected_updated_at)
 
     def restore_note(self, note_id):
         return self._run(self.svc.open_restore, note_id)
@@ -453,40 +468,47 @@ def register_tools(server: MCPServer, api_of: Callable[[Context | None], OpenApi
 
     @register(**_REVERSIBLE_WRITE)
     def replace_in_note(note_id: str, old_text: str, new_text: str, replace_all: bool = False,
-                        ctx: Context | None = None) -> str:
+                        ctx: Context | None = None, *, expected_updated_at: int | None = None) -> str:
         """只改笔记里的一段：把 old_text 原文换成 new_text，其余内容一字不动（不重写全文，
         不会盖掉别处刚写进来的内容）。old_text 必须与笔记里的文字一字不差（含空格、标点）；
         默认只在它恰好出现一处时才改——找不到或出现多处都不改并说明原因，此时用 get_note
         读最新内容，取更长、更独特的一段重试。确实每一处都要改就传 replace_all=true。
-        new_text 可以是空串（删掉这一段）。改前自动存历史版本，改错了用 revert_note 撤销。"""
-        d = api_of(ctx).replace_in_note(note_id, old_text, new_text, replace_all)
+        可传 expected_updated_at 校验版本（可选，冲突回 409）。new_text 可以是空串（删掉这一段）。
+        改前自动存历史版本，改错了用 revert_note 撤销。"""
+        d = api_of(ctx).replace_in_note(note_id, old_text, new_text, replace_all, expected_updated_at)
         return json.dumps({"id": d["note"]["id"], "replaced": d.get("replaced"),
                            "updatedAt": d["note"].get("updatedAt")}, ensure_ascii=False)
 
     @register(**_REVERSIBLE_WRITE)
     def tag_note(note_id: str, add_tags: list[str] | None = None, remove_tags: list[str] | None = None,
-                 ctx: Context | None = None) -> str:
-        """给笔记增量加/删标签（不动其他标签）。先 get_note 看现有标签再决定增删。"""
+                 ctx: Context | None = None, *, expected_updated_at: int | None = None) -> str:
+        """给笔记增量加/删标签（不动其他标签）。先 get_note 看现有标签再决定增删；
+        可传 expected_updated_at 校验版本（可选，冲突回 409）。"""
         api = api_of(ctx)
         cur = api.note(note_id).get("note", {}).get("tags") or []
         tags = [t for t in cur if t not in (remove_tags or [])] + [t for t in (add_tags or []) if t]
         tags = list(dict.fromkeys(tags))  # 去重保序
-        d = api.update_note(note_id, {"tags": tags})
+        body = {"tags": tags}
+        if expected_updated_at is not None:
+            body["expectedUpdatedAt"] = expected_updated_at
+        d = api.update_note(note_id, body)
         return json.dumps({"id": d["note"]["id"], "tags": tags}, ensure_ascii=False)
 
     @register(**_REVERSIBLE_WRITE)
-    def append_to_note(note_id: str, text: str, ctx: Context | None = None) -> str:
+    def append_to_note(note_id: str, text: str, ctx: Context | None = None, *,
+                       expected_updated_at: int | None = None) -> str:
         """在笔记末尾追加一段文字（自动空一行分隔；速记式收集，不动已有内容）。
-        改前自动存历史版本，追加错了用 revert_note 撤销。"""
-        d = api_of(ctx).append_to_note(note_id, text)
+        可传 expected_updated_at 校验版本（可选，冲突回 409）。改前自动存历史版本，追加错了用 revert_note 撤销。"""
+        d = api_of(ctx).append_to_note(note_id, text, expected_updated_at)
         return json.dumps({"id": d["note"]["id"], "updatedAt": d["note"].get("updatedAt")}, ensure_ascii=False)
 
     @register()
-    def delete_note(note_id: str, ctx: Context | None = None) -> str:
-        """删除笔记（移入简记回收站，30 天内可在应用里恢复）。"""
-        return _dumps(api_of(ctx).delete_note(note_id))
+    def delete_note(note_id: str, ctx: Context | None = None, *,
+                    expected_updated_at: int | None = None) -> str:
+        """删除笔记（移入简记回收站，30 天内可在应用里恢复）。可传 expected_updated_at 校验版本（可选，冲突回 409）。"""
+        return _dumps(api_of(ctx).delete_note(note_id, expected_updated_at))
 
-    @register()
+    @register(**_REVERSIBLE_WRITE)
     def restore_note(note_id: str, ctx: Context | None = None) -> str:
         """从回收站恢复一篇笔记（原笔记本已删则自动归入第一个笔记本）。与 delete_note 对称。"""
         n = api_of(ctx).restore_note(note_id).get("note", {})
@@ -494,11 +516,12 @@ def register_tools(server: MCPServer, api_of: Callable[[Context | None], OpenApi
                            "notebookId": n.get("notebookId")}, ensure_ascii=False)
 
     @register(**_REVERSIBLE_WRITE)
-    def revert_note(note_id: str, revision_id: int | None = None, ctx: Context | None = None) -> str:
+    def revert_note(note_id: str, revision_id: int | None = None, ctx: Context | None = None, *,
+                    expected_updated_at: int | None = None) -> str:
         """把笔记恢复到一个历史版本。不传 revision_id = 回到上一版（上一次保存之前的样子），
         改错了直接调用即可撤销；传版本号（先用 list_note_versions 查）则回到指定的一版。
-        恢复前会把当前内容也存一版，所以恢复本身还能再撤销。"""
-        d = api_of(ctx).revert_note(note_id, revision_id)
+        可传 expected_updated_at 校验版本（可选，冲突回 409）。恢复前会把当前内容也存一版，所以恢复本身还能再撤销。"""
+        d = api_of(ctx).revert_note(note_id, revision_id, expected_updated_at)
         n, rev = d["note"], d.get("restored") or {}
         return json.dumps({"id": n.get("id"), "title": n.get("title"),
                            "restoredRevisionId": rev.get("id"), "restoredAt": rev.get("createdAt")},

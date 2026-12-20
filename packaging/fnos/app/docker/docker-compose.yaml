@@ -61,6 +61,15 @@ services:
     environment:
       TZ: Asia/Shanghai
     entrypoint: ["python", "/opt/jianji/backend/backup_loop.py"]
+    # Round66：覆盖镜像自带的 Web 健康探针——备份容器没有 Web 服务，继承探针永远
+    # unhealthy 且毫无信号价值（2026-12-19 用户实机：每日备份静默断供两个半月无人知）。
+    # 改查备份新鲜度：26h 内有新备份才算健康（与商店包同款探针，口径一致）。
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib,time; assert any(p.stat().st_size and time.time()-p.stat().st_mtime < 26*3600 for p in pathlib.Path('/etc/jianji/backup').glob('data-*.db'))"]
+      interval: 1m
+      timeout: 5s
+      start_period: 3m
+      retries: 3
     volumes:
       - "${TRIM_PKGVAR}/jianji:/var/lib/jianji"
       - "${TRIM_PKGETC}:/etc/jianji"

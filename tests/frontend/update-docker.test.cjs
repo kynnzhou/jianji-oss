@@ -82,6 +82,19 @@ async function main() {
     assert.equal(await page.locator('#updVerifyHint').isVisible(), false);
     await page.evaluate(() => updRender({...sample, ok:false, error:'测试断网'}));
     assert.match(await text(), /测试断网/);
+
+    // ---- Round58：商店渠道指引卡（更新由飞牛应用中心托管，角色分视角，不给下载入口）----
+    await page.evaluate(() => updRender({...sample, serverPlatform:'fnos', updateChannel:'store'}));
+    assert.match(await text(), /飞牛应用中心版/);
+    assert.match(await text(), /在飞牛应用中心查看更新/);
+    assert.match(await text(), /无需下载或上传安装包/);
+    assert.equal(await page.locator('[data-upd-key],[data-upd-apply],[data-upd-copy]').count(), 0, '商店渠道不给任何下载/更新入口');
+    await page.evaluate(() => {
+      currentUser = { id:'u', role:'user' };
+      updRender({...sample, serverPlatform:'fnos', updateChannel:'store'});
+    });
+    assert.match(await text(), /简记由管理员在飞牛应用中心升级/);
+    assert.doesNotMatch(await text(), /应用中心」，找到/);
   });
 }
 

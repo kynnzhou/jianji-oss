@@ -23,6 +23,7 @@ os.environ["JIANJI_DATA_DIR"] = str(TEST_DATA)
 
 import nacl.signing
 
+import update_apply
 import update_check
 import main
 from tests.asgi_client import AsgiClient as TestClient  # noqa: E402
@@ -235,7 +236,8 @@ class TestEndpoint(unittest.TestCase):
 
     @mock.patch.dict(os.environ, JIANJI_DEPLOY="fnos", JIANJI_UPDATE_CHANNEL="store")
     def test_store_reports_channel_without_querying_a_version(self):
-        with mock.patch.object(update_check, "_fetch") as fetch:
+        with mock.patch.object(update_check, "_fetch") as fetch, \
+                mock.patch.object(update_apply, "configured", return_value=False):
             response = self.client.get("/api/update/check?force=true", headers=self._login())
         fetch.assert_not_called()
         self.assertEqual(response.status_code, 200)
@@ -244,6 +246,7 @@ class TestEndpoint(unittest.TestCase):
         self.assertEqual(body, {
             "ok": True, "serverPlatform": "fnos", "updateChannel": "store",
             "current": main.APP_VERSION, "updateAvailable": False, "files": {},
+            "applySupported": False,
         })
 
     @mock.patch.dict(os.environ, JIANJI_DEPLOY="fnos", JIANJI_UPDATE_CHANNEL="")

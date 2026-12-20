@@ -82,6 +82,8 @@ function loginAs(user, serverHadData) {
   // 剪藏书签带进来的内容（?clip=…）：启动恢复会话与手动登录两条路都经过这里，
   // 此时服务器数据已就绪、页面已绑定——把内容带进快速捕获框等本人确认（clip-bridge.js）
   if (typeof clipApplyPending === 'function') clipApplyPending();
+  // URL hash 定位（#note= / #nb= / #tag= / #view= / #all）：F5 刷新保留当前阅读位置
+  if (typeof urlSyncApply === 'function') urlSyncApply();
   return recovered;
 }
 
@@ -128,6 +130,7 @@ function _clearAuthenticatedMemory() {
   const whBox = $('#webhookSecretBox');
   if (whBox) { whBox.innerHTML = ''; whBox.hidden = true; }
   clearDirty();
+  if (typeof urlSyncClear === 'function') urlSyncClear();
   renderAll();
   renderChat();
   renderUserRow();

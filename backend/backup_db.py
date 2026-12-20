@@ -36,10 +36,15 @@ _LOG_PATH = LOG  # main() 按参数改写
 
 
 def log(msg: str) -> None:
-    _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
-    with open(_LOG_PATH, "a", encoding="utf-8") as f:
-        f.write(line + "\n")
+    try:
+        _LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(_LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
+        # Round66：日志写失败不得拖垮备份本体——2026-12-19 用户实机：backup.log 属主
+        # 漂移为 root 后，每次备份打开日志即 PermissionError，每日备份静默断供两个半月。
+        pass
     print(line)
 
 

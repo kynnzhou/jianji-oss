@@ -96,9 +96,22 @@ $publish = $upgradeCb.IndexOf('mv -nT -- "$tmp" "$archive"')
 $rotate = $upgradeCb.IndexOf('rm -f -- "$old"')
 Assert-True ($pack -ge 0 -and $pack -lt $verify -and $verify -lt $publish -and $publish -lt $rotate) '升级备份须先打包校验、发布，再轮转'
 Assert-True ($upgradeCb -match '(?m)^set -eu\s*$' -and $upgradeCb -match '(?m)^backup_before_upgrade "\$var_host" "\$etc_host"\s*$') '备份函数失败必须终止升级，禁止忽略返回码'
-Assert-True ($upgradeCb -match 'tar -czf "\$tmp" [^\r\n]*\|\|\s+fail ' -and $upgradeCb -match 'tar -tzf "\$tmp" -- "\$db_entry" >/dev/null \|\| fail ') '写满、残包或归档缺失数据库时必须停止升级'
+Assert-True ($upgradeCb.Contains('tar -czf "$tmp"') -and $upgradeCb.Contains('tar -tzf "$tmp" -- "$db_entry" >/dev/null || fail ')) '写满、残包或归档缺失数据库时必须停止升级'
 Assert-True ($upgradeCb.Contains('mktemp "$etc_host/.pre-upgrade-XXXXXXXX"') -and $upgradeCb.Contains('trap ''rm -f -- "$tmp"'' EXIT')) '备份临时文件不得进入轮转，失败时必须回收'
 Assert-True ($upgradeCb -match 'mv -nT -- "\$tmp" "\$archive" && \[ ! -e "\$tmp" \] \|\|\s+fail ') '同名冲突或发布失败不能放行升级或轮转'
+
+# ---- Round66（2026-12-19 用户实机：FPK 覆盖更新被冷备竞速弹窗挡住 + 每日备份静默断供两个半月）----
+Assert-True ($upgradeCb.Contains('docker stop -t 20 "$_c"')) '升级冷备未防停服竞速——平台停服与回调时序不保证，journal/WAL 生灭会被 tar 判「读取期间文件变化」（1.0.40 时代 || true 静默掩盖，1.0.44 起硬失败后集中爆发）'
+Assert-True ($upgradeCb.Contains('--exclude="$base/data/updates"')) '升级冷备未排除 updates/ 可再生物（66MB 级安装包徒增打包时长与失败面）'
+Assert-True ($upgradeCb.Contains('upgrade-backup retry')) '升级冷备失败未做停服重试（竞态窗口一过即可成功，直接中止会白白挡升级）'
+$restoreIdx = $upgradeCb.IndexOf('docker start jianji jianji-backup')
+$bkFailIdx = $upgradeCb.IndexOf("fail '升级前备份失败")
+Assert-True ($restoreIdx -ge 0 -and $restoreIdx -lt $bkFailIdx) '冷备彻底失败必须先恢复容器原状再中止（绝不把应用留在停机状态）'
+Assert-True ($upgradeCb.Contains('${TRIM_PKGETC}/backup')) '升级回调未归位备份区属主——root 遗留的 backup/、backup.log 会令容器用户每日备份 [Errno 13] 静默断供'
+Assert-True ($installCb.Contains('${TRIM_PKGETC}/backup')) '安装回调未归位备份区属主（与 upgrade_callback 同源自愈）'
+Assert-True ($configCb.Contains('${TRIM_PKGETC:-$etc_host}/backup')) '配置回调未归位备份区属主（与 upgrade_callback 同源自愈）'
+Assert-True ($compose.Contains("glob('data-*.db')")) '备份 sidecar 仍继承镜像 Web 探针——备份容器无 Web 服务，永远 unhealthy 且掩盖真实断供；必须换备份新鲜度检查'
+Assert-True ($compose.Contains('26*3600')) '备份新鲜度阈值缺失（26h 窗口，与商店包口径一致）'
 
 # ---- 备份调度（R7 审计 D6-006 收口）：compose 备份 sidecar + 备份落 etc 区 ----
 Assert-True ($compose.Contains('jianji-backup')) 'compose 缺少备份 sidecar 服务（NAS 每日备份调度）'
