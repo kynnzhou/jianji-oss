@@ -149,10 +149,18 @@ foreach ($cbFile in @('cmd\install_callback','cmd\config_callback','cmd\upgrade_
         $useIdx = $cbBody.IndexOf('${_dburl}')
         Assert-True ($dbIdx -ge 0 -and $dbIdx -lt $useIdx) "$cbFile 使用 `${_dburl}` 前未定义——set -u 下 unbound variable 必死（1.0.30 实机第二刀）"
     }
-    # 1.0.30 实机第三发现：桌面入口第二数据源——fnOS 主库 trim_sac.entry（平台安装时写入，
-    # 与 appcenter 库独立一份）。只纠 app_service 时桌面图标仍 18000。
+    # 1.0.30 实机第三发现 + 1.0.49 实机根治：桌面入口第二数据源——fnOS 主库 trim_sac.entry
+    # （平台安装时写入，与 appcenter 库独立一份）。禁止硬编码 8000 与 heredoc 转义坑，
+    # 必须使用独立 SQL 文件 + regexp_replace 配合 ${app_port}。
     Assert-True ($cbBody.Contains('trim_sac')) "$cbFile 缺桌面入口第二数据源（trim_sac.entry）同步"
     Assert-True ($cbBody.Contains('update entry set url')) "$cbFile 缺 trim_sac.entry 端口纠正语句"
+    Assert-True (-not $cbBody.Contains('"port":"8000"') -and -not $cbBody.Contains('\"port\":\"8000\"')) "$cbFile 仍硬编码端口 8000（自定义其他端口会失效）"
+    Assert-True ($cbBody.Contains('regexp_replace(url, ''"port"[[:space:]]*:[[:space:]]*"[0-9]+"'', ''"port":"${app_port}"'')')) "$cbFile trim_sac.entry 未用 regexp_replace 配合 `${app_port}"
+    Assert-True ($cbBody.Contains('/var/apps/${TRIM_APPNAME:-jianji}/manifest')) "$cbFile 缺少 /var/apps/<app>/manifest 的 service_port 同步（PKGMETA/APPDEST 下均无 manifest）"
+    if ($cbFile -ne 'cmd\config_callback') {
+        Assert-True ($cbBody.Contains('trim_bad=\$(sudo -u postgres -H -- psql -d trim_sac -q -t -A -f "${_trim_sql}"')) "$cbFile db-watch 未以 -q -t -A 复查 trim_sac.entry（缺 -q 会把 UPDATE 1 印进 stdout 导致 trim_bad 永非空、db-watch 必超时）"
+        Assert-True ($cbBody.Contains('${TRIM_PKGVAR}/jianji/\$_dbf')) "$cbFile db-watch 内层循环变量 `$_dbf 未转义（未转义会被外层 heredoc 提前展开，漏掉 data.db 归位）"
+    }
 }
 $privilege = Get-Content (Join-Path $pkg 'config\privilege') -Raw -Encoding UTF8
 Assert-True ($privilege.Contains('"run-as": "root"')) 'privilege 未提权 root——回调用户无 docker 权限（容器钉死 18000）、无权同步 appcenter 库（图标钉死 18000），fn-wireguard/easyprinter 实例佐证 run-as root 为官方支持'
@@ -162,12 +170,105 @@ Assert-True ($installCb.Contains('docker info')) '安装回调重建前未探测
 Assert-True ($installCb.Contains('-p jianji')) '安装回调未用 config/resource 声明的项目名（docker-project.name=jianji）重建'
 Assert-True ($configCb.Contains('-p jianji')) '配置回调未用 config/resource 声明的项目名（docker-project.name=jianji）重建'
 
+# 实跑 bash 语法与 TRIMSQL heredoc 展开校验：确保生成的 trim_sac SQL 无多余单引号/反斜杠（1.0.49 实机回归）
+$bashExe = $null
+foreach ($cand in @('C:\Program Files\Git\bin\bash.exe', 'C:\Program Files\Git\usr\bin\bash.exe', 'bash')) {
+    if ($cand -eq 'bash') {
+        $cmd = Get-Command bash -ErrorAction SilentlyContinue
+        if ($cmd) { $bashExe = $cmd.Source }
+    } elseif (Test-Path $cand) {
+        $bashExe = $cand
+    }
+    if ($bashExe) { break }
+}
+if ($bashExe) {
+    foreach ($cbFile in @('cmd\install_callback','cmd\config_callback','cmd\upgrade_callback')) {
+        $cbPath = (Join-Path $pkg $cbFile) -replace '\\', '/'
+        & $bashExe -n $cbPath
+        Assert-True ($LASTEXITCODE -eq 0) "$cbFile bash 语法校验失败"
+        $sqlBody = ((Get-Content $cbPath -Raw -Encoding UTF8) -split '<<TRIMSQL\r?\n', 2)[1] -split '\r?\nTRIMSQL', 2 | Select-Object -First 1
+        $tmpSh = Join-Path $env:TEMP ("jj-trim-chk-" + [guid]::NewGuid().ToString('N') + '.sh')
+        $tmpShPosix = ($tmpSh -replace '\\', '/') -replace '^([A-Za-z]):', '/$1'
+        $evalScript = ("app_port=9123`n_trim_sql=/tmp/jj-trim-test.sql`nrm -f /tmp/jj-trim-test.sql`ncat > `"`${_trim_sql}`" <<TRIMSQL`n$sqlBody`nTRIMSQL`ncat /tmp/jj-trim-test.sql`nrm -f /tmp/jj-trim-test.sql`n") -replace "`r`n", "`n"
+        [IO.File]::WriteAllText($tmpSh, $evalScript, (New-Object System.Text.UTF8Encoding($false)))
+        $sqlText = (& $bashExe $tmpShPosix 2>&1) -join "`n"
+        $rc = $LASTEXITCODE
+        Remove-Item $tmpSh -Force -ErrorAction SilentlyContinue
+        Assert-True ($rc -eq 0) "$cbFile TRIMSQL heredoc 展开失败：$sqlText"
+        Assert-True ($sqlText.Contains('''"port":"9123"''') -and -not $sqlText.Contains('${app_port}') -and -not $sqlText.Contains('\"')) "$cbFile 展开后的 trim_sac SQL 引号异常：$sqlText"
+    }
+    # 实跑 install/upgrade 的 db-watch 闭环仿真：验证平台收尾回写双库时能纠正并收敛，且必须带 -q 防 UPDATE 1 污染 trim_bad
+    foreach ($cbFile in @('cmd\install_callback','cmd\upgrade_callback')) {
+        $cbRaw = Get-Content (Join-Path $pkg $cbFile) -Raw -Encoding UTF8
+        $mWatch = [regex]::Match($cbRaw, '(?s)cat > /tmp/jj-dbwatch\.sh <<JJSYNC\r?\n(.*?)\r?\n[ \t]*JJSYNC\b')
+        Assert-True $mWatch.Success "$cbFile 未提取出 JJSYNC db-watch 脚本"
+        if ($mWatch.Success) {
+            $simDir = Join-Path $env:TEMP ("jj-watch-sim-" + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path (Join-Path $simDir 'bin') -Force | Out-Null
+            New-Item -ItemType Directory -Path (Join-Path $simDir 'var\jianji\data\updates') -Force | Out-Null
+            $simPosix = ($simDir -replace '\\', '/') -replace '^([A-Za-z]):', '/$1'
+            $watchLog = "$simPosix/watch.log"
+            $trimSql = "$simPosix/jj-trim.sql"
+            $watchBody = $mWatch.Groups[1].Value.Replace('/vol1/@appconf/jianji/jj-port-trace.log', $watchLog).Replace('sleep 1', 'sleep 0.01').Replace('sleep 10', 'sleep 0.01')
+            $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+            # 模拟 sudo（剥掉 -u postgres -H --）与 psql（若无 -q 参数则按真实 PG 行为输出 UPDATE 1）
+            $fakeSudo = "#!/bin/bash`nshift 4`nexec `"`$@`"`n" -replace "`r`n", "`n"
+            [IO.File]::WriteAllText((Join-Path $simDir 'bin\sudo'), $fakeSudo, $utf8NoBom)
+            $fakePsql = @"
+#!/bin/bash
+state="$simPosix/tick"
+[ -f "`$state" ] || echo 0 > "`$state"
+n=`$(( `$(cat "`$state") + 1 ))
+echo "`$n" > "`$state"
+has_q=0
+for a in "`$@"; do [ "`$a" = "-q" ] && has_q=1; done
+case "`$*" in
+  *"select url from app_service"*)
+    if [ "`$n" -le 2 ]; then echo 'http://`${host}:18000/'; else echo 'http://`${host}:9123/'; fi ;;
+  *"trim_sac"*)
+    [ "`$has_q" -eq 1 ] || echo 'UPDATE 1'
+    if [ "`$n" -le 4 ]; then echo '{"protocol":"http","port":"18000","path":"/"}'; fi ;;
+esac
+"@ -replace "`r`n", "`n"
+            [IO.File]::WriteAllText((Join-Path $simDir 'bin\psql'), $fakePsql, $utf8NoBom)
+            $simRunner = @"
+#!/bin/bash
+set -eu
+export PATH="$simPosix/bin:/usr/bin:/bin"
+app_port=9123
+TRIM_PKGVAR="$simPosix/var"
+TRIM_UID=958
+TRIM_GID=952
+_trim_sql="$trimSql"
+echo placeholder > "`$_trim_sql"
+cat > "$simPosix/jj-dbwatch.sh" <<JJSYNC
+$watchBody
+JJSYNC
+chmod 700 "$simPosix/jj-dbwatch.sh"
+"$simPosix/jj-dbwatch.sh"
+"@ -replace "`r`n", "`n"
+            [IO.File]::WriteAllText((Join-Path $simDir 'run.sh'), $simRunner, $utf8NoBom)
+            $simOut = (& $bashExe "$simPosix/run.sh" 2>&1) -join "`n"
+            $simRc = $LASTEXITCODE
+            $logText = if (Test-Path (Join-Path $simDir 'watch.log')) { Get-Content (Join-Path $simDir 'watch.log') -Raw -Encoding UTF8 } else { '' }
+            Remove-Item $simDir -Recurse -Force -ErrorAction SilentlyContinue
+            Assert-True ($simRc -eq 0) "$cbFile db-watch 仿真退出非零：$simOut"
+            Assert-True ($logText.Contains('db-watch=corrected') -and $logText.Contains('db-watch=stable :9123')) "$cbFile db-watch 仿真未按预期收敛：$logText"
+            Assert-True (-not (Test-Path (Join-Path $simDir 'jj-trim.sql'))) "$cbFile db-watch 收敛后未清理临时 SQL 文件"
+        }
+    }
+}
+
 $main = Get-Content (Join-Path $root 'backend\main.py') -Raw -Encoding UTF8
 foreach ($token in @('JIANJI_RUNTIME_DIR','JIANJI_DATA_DIR','JIANJI_CONFIG_PATH','JIANJI_PORT','JIANJI_HOST')) {
     Assert-True ($main.Contains($token)) "后端缺少容器环境变量：$token"
 }
 
 & (Join-Path $root 'tools\build-fnos.ps1') -SkipFnpack
+foreach ($cbFile in @('install_callback','upgrade_callback','config_callback')) {
+    $stagedCb = Get-Content (Join-Path $root ".build\fnos\jianji\cmd\$cbFile") -Raw -Encoding UTF8
+    Assert-True (-not $stagedCb.Contains("`r")) "FPK 暂存产物 cmd\$cbFile 含 CRLF 换行，飞牛 Linux 执行会报错"
+}
 Assert-True (Test-Path (Join-Path $root '.build\fnos\jianji\app\docker\image\backend\main.py')) '构建目录缺少后端源码'
 Assert-True (Test-Path (Join-Path $root '.build\fnos\jianji\app\docker\image\frontend\index.html')) '构建目录缺少前端源码'
 

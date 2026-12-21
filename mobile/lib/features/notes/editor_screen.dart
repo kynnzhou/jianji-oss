@@ -1,29 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:markdown_widget/markdown_widget.dart';
 
 import '../../core/api_client.dart';
-import '../../core/safe_link.dart';
-import '../../core/theme.dart';
 import '../../sync/sync_engine.dart';
 import '../auth/auth_controller.dart';
 import '../auth/providers.dart';
 import '../revisions/revisions_screen.dart';
 import 'editor_draft.dart';
-import 'editor_meta.dart';
 import 'editor_ops.dart';
+import 'editor_outline_sheet.dart';
+import 'editor_paper.dart';
+import 'editor_search_bar.dart';
 import 'editor_sheets.dart';
 import 'editor_toolbar.dart';
 import 'editor_widgets.dart';
 import 'sync_status_views.dart';
 
 class EditorScreen extends ConsumerStatefulWidget {
-  const EditorScreen({super.key, this.noteId, this.onCreated, this.embedded = false, this.onClose});
+  const EditorScreen({
+    super.key,
+    this.noteId,
+    this.onCreated,
+    this.embedded = false,
+    this.onClose,
+    this.initialSearchQuery,
+    this.initialSearchScope,
+  });
 
   final String? noteId; // null = 新建
   final ValueChanged<String>? onCreated;
   final bool embedded; // 平板双栏右侧常驻（无返回按钮）
   final VoidCallback? onClose;
+  final String? initialSearchQuery; // Round60：从搜索结果打开时带入查询词
+  final String? initialSearchScope; // Round60：来源搜索范围（all/title/body/tag）
 
   @override
   ConsumerState<EditorScreen> createState() => _EditorScreenState();
@@ -31,6 +40,7 @@ class EditorScreen extends ConsumerStatefulWidget {
 
 class _EditorScreenState extends ConsumerState<EditorScreen> {
   late final EditorDraft _draft;
+  late final EditorNavController _nav;
   bool _preview = false;
   bool _uploading = false;
   bool _bannerDismissed = false; // 离线横幅会话级关闭（与列表页同语义）
@@ -48,18 +58,46 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         const SnackBar(content: Text('本机保存失败，请先复制保留内容')),
       ),
     );
-    if (!_draft.loaded) _load();
+    _nav = EditorNavController(_draft.content);
+    if (!_draft.loaded) {
+      _load();
+    } else {
+      _applyInitialSearch();
+    }
+  }
+
+  void _applyInitialSearch() {
+    _nav.initFromSearch(
+      widget.initialSearchQuery,
+      widget.initialSearchScope,
+      body: _draft.content.text,
+      title: _draft.title.text,
+      tags: _draft.tags,
+    );
   }
 
   Future<void> _load() async {
     final loading = _draft.loadExisting();
     if (mounted) setState(() {});
     await loading;
-    if (mounted) setState(() {});
+    if (mounted) {
+      _applyInitialSearch();
+      setState(() {});
+    }
+  }
+
+  Future<void> _openOutline() async {
+    final body = _draft.content.text;
+    final curLine = _nav.selectedLine ?? lineForOffset(body, _draft.content.selection.baseOffset.clamp(0, body.length));
+    final target = await showNoteOutlineSheet(context, body: body, currentLine: curLine);
+    if (target != null && mounted) {
+      setState(() => _nav.jumpToLine(target));
+    }
   }
 
   @override
   void dispose() {
+    _nav.dispose();
     _draft.dispose();
     super.dispose();
   }
@@ -179,7 +217,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         onClose: widget.onClose,
       );
     }
-    final scheme = Theme.of(context).colorScheme;
     final status = ref.watch(syncStatusProvider).value ?? SyncStatus(SyncPhase.idle);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -203,6 +240,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: '章节大纲',
+            icon: const Icon(Icons.toc),
+            onPressed: _draft.loaded ? _openOutline : null,
+          ),
+          IconButton(
             tooltip: '更多操作',
             icon: const Icon(Icons.more_vert),
             onPressed: _draft.loaded ? _moreSheet : null,
@@ -216,101 +258,42 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         children: [
           if (status.phase == SyncPhase.offline && !_bannerDismissed)
             OfflineBanner(onDismiss: () => setState(() => _bannerDismissed = true)),
+          AnimatedBuilder(
+            animation: _nav,
+            builder: (_, _) => _nav.hasNav
+                ? EditorSearchNavBar(
+                    nav: _nav.nav!,
+                    onPrev: () => _nav.step(-1),
+                    onNext: () => _nav.step(1),
+                    onReturn: _nav.returnToHit,
+                    onClear: _nav.clear,
+                  )
+                : const SizedBox.shrink(),
+          ),
           Expanded(
-            // 标题/正文任一输入都翻转「新建空态」（教学块消失、标签行出现），无需整页 setState
             child: AnimatedBuilder(
               animation: Listenable.merge([_draft.title, _draft.content, _draft.version]),
-              builder: (context, _) {
-                final freshNote = _draft.title.text.isEmpty &&
-                    _draft.content.text.isEmpty &&
-                    _draft.tags.isEmpty;
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(color: scheme.shadow.withValues(alpha: 0.04), blurRadius: 14, offset: const Offset(0, 4)),
-                        BoxShadow(color: scheme.shadow.withValues(alpha: 0.04), blurRadius: 2, offset: const Offset(0, 1)),
-                      ],
-                    ),
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextField(
-                          controller: _draft.title,
-                          autofocus: widget.noteId == null, // 新建流：键盘弹起、光标落标题
-                          onChanged: (_) => _draft.scheduleSave(),
-                          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.3),
-                          // 写作面不继承全局输入框主题的聚焦描边（表单件专属）；
-                          // 焦点表达=光标本身，纸面保持干净（用户实机反馈「粗糙」）
-                          decoration: JianjiInputs.bare(hintText: '标题'),
-                        ),
-                        EditorMetaLine(draft: _draft),
-                        Container(height: 1, color: scheme.outline.withValues(alpha: 0.14)),
-                        const SizedBox(height: 12),
-                        Expanded(
-                          child: _preview
-                              ? SingleChildScrollView(
-                                  child: MarkdownBlock(
-                                    data: _draft.content.text.trim().isEmpty ? '（空）' : _resolveContent(),
-                                    config: safeMarkdownConfig(context, isDark),
-                                  ),
-                                )
-                              : freshNote
-                                  ? EditorEmptyTeaching(onTap: () => _draft.contentFocus.requestFocus())
-                                  : TextField(
-                                      controller: _draft.content,
-                                      focusNode: _draft.contentFocus,
-                                      onChanged: _draft.onContentChanged,
-                                      maxLines: null,
-                                      expands: true,
-                                      textAlignVertical: TextAlignVertical.top,
-                                      keyboardType: TextInputType.multiline,
-                                      style: const TextStyle(fontSize: 15, height: 1.75),
-                                      // 同标题：纸面无框，焦点=光标（不继承主题聚焦描边）
-                                      decoration: JianjiInputs.bare(hintText: '开始写…（支持 Markdown 与 #标签）'),
-                                    ),
-                        ),
-                        if (!freshNote)
-                          EditorTagRow(
-                            tags: _draft.tags,
-                            tagInput: _draft.tagInput,
-                            onRemove: _draft.removeTag,
-                            onCommit: () => _draft.addTag(_draft.tagInput.text.trim()),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          if (!_preview)
-            AnimatedBuilder(
-              animation: _draft.undoVersion,
-              builder: (_, _) => EditorToolbar(
-                canUndo: _draft.undo.canUndo,
-                canRedo: _draft.undo.canRedo,
-                onUndo: () => _draft.applyUndo(_draft.undo.undo()),
-                onRedo: () => _draft.applyUndo(_draft.undo.redo()),
-                onWrap: _draft.wrap,
-                onStrike: () => _draft.wrap('~~', '~~'),
-                onWikilink: () => _draft.wrap('[[', ']]'),
-                onTable: _draft.insertTable,
-                uploading: _uploading,
-                onImage: () => pickAndUploadImage(
-                  context,
-                  api: ref.read(authRepositoryProvider).api,
-                  draft: _draft,
-                  setUploading: _setUploading,
-                ),
+              builder: (context, _) => EditorPaper(
+                draft: _draft,
+                nav: _nav,
+                preview: _preview,
+                isDark: isDark,
+                isNewNote: widget.noteId == null,
+                resolveContent: _resolveContent,
               ),
             ),
+          ),
+          if (!_preview) AnimatedBuilder(animation: _draft.undoVersion, builder: (_, _) => _toolbar()),
         ],
       ),
     );
   }
+
+  Widget _toolbar() => EditorToolbar(
+    canUndo: _draft.undo.canUndo, canRedo: _draft.undo.canRedo,
+    onUndo: () => _draft.applyUndo(_draft.undo.undo()), onRedo: () => _draft.applyUndo(_draft.undo.redo()),
+    onWrap: _draft.wrap, onStrike: () => _draft.wrap('~~', '~~'), onWikilink: () => _draft.wrap('[[', ']]'),
+    onTable: _draft.insertTable, uploading: _uploading,
+    onImage: () => pickAndUploadImage(context, api: ref.read(authRepositoryProvider).api, draft: _draft, setUploading: _setUploading),
+  );
 }

@@ -241,11 +241,11 @@ async function main() {
       '桌面设置中心应使用统一的大页面布局和左侧导航');
     await page.locator('.ac-tab[data-ac="ai"]').click();
     await expect(page.locator('#acAi')).toBeVisible();
-    // 8 张卡：个人使用偏好 + 个人 AI 服务（Round45）+ 管理员六卡
-    // （对话 / 个人 AI 服务限制（Round50，紧跟对话服务）/ 语音 / OCR / 语义 / 周报）
-    await expect(page.locator('#acAi .settings-card')).toHaveCount(8);
+    // 9 张卡：个人使用偏好 + 个人 AI 服务（Round45）+ 管理员六卡 + AI 定时任务（Round62）
+    // （对话 / 个人 AI 服务限制（Round50，紧跟对话服务）/ 语音 / OCR / 语义 / 周报 / AI 定时任务）
+    await expect(page.locator('#acAi .settings-card')).toHaveCount(9);
     await expect(page.locator('#acAi .settings-card h4')).toHaveText([
-      '个人使用偏好', '个人 AI 服务', '对话服务', '个人 AI 服务限制',
+      'AI 定时任务', '个人使用偏好', '个人 AI 服务', '对话服务', '个人 AI 服务限制',
       '语音速记', '图片 OCR', '语义检索', '自动周报']);
     // Round50：管理员看到「允许填服务器本机地址」开关，隔离实例默认关，说明如实写着「已关闭（默认）」
     await expect(page.locator('#acAi label.switch:has(#aiPersonalAllowPrivate)')).toBeVisible();
@@ -272,7 +272,7 @@ async function main() {
     /* ============ Round54：令牌权限与技能包（开发者工具区，真实按钮 + 真实服务端） ============ */
     // 「新建令牌」曾经直接绑了带参数的 createToken：点击事件对象被当成令牌名，命名框根本不弹
     // （2026-10 起）。修后必须弹框，并按输入的名称建出可读写令牌。
-    await expect(page.locator('#mcpToolCount')).toHaveText('16 个');
+    await expect(page.locator('#mcpToolCount')).toHaveText('18 个');
     await expect(page.locator('#tokenList')).toContainText('还没有令牌');
     await page.locator('#btnTokenAdd').click();
     await expect(page.locator('.ui-dlg h3')).toHaveText('新建开放 API 令牌');

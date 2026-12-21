@@ -8,8 +8,8 @@
  * ========================================================================= */
 'use strict';
 
-const MCP_TOOL_COUNT = 16; // 与后端 mcp_tools.TOOL_NAMES 同步（守卫 mcp-remote.test 比对两边的个数）
-                           // Round54：13 → 16（只改一段 replace_in_note / 列历史版本 list_note_versions / 回到上一版 revert_note）
+const MCP_TOOL_COUNT = 18; // 与后端 mcp_tools.TOOL_NAMES 同步（守卫 mcp-remote.test 比对两边的个数）
+                           // Round65：16 → 18（list_attachments / read_attachment 附件只读工具）
 // 令牌明文只在创建响应里出现一次：选中「历史令牌」时配置里只能放占位符，
 // 选中刚创建的令牌才嵌真实明文——这是令牌哈希化存储的安全约束，不是疏漏。
 const MCP_PLACEHOLDER = '<把该令牌的明文粘到这里——明文仅创建时展示过一次>';

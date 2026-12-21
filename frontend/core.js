@@ -58,16 +58,27 @@ function searchTermsRegExp(terms) {
 
 // 搜索框的本地即时过滤（服务端结果回来之前、或服务端不可用时用）。
 // terms 来自 searchTerms；scope：'all' | 'title' | 'body' | 'tag'（noteTags 在 store.js）。
+// 支持汉字拼音首字母速搜（pinyin.js）：纯字母词（如 jj / bb）除原文子串外还可命中汉字首字母。
+function _matchTextOrPinyin(haystack, lowerText, term) {
+  if (lowerText.includes(term)) return true;
+  return /^[a-z]+$/.test(term) && typeof pinyinMatch === 'function' && pinyinMatch(haystack, term);
+}
+
 function noteMatchesTerms(note, terms, scope) {
   if (!terms.length) return true;
-  const title = String(note.title || '').toLowerCase();
-  const body = String(note.content || '').toLowerCase();
-  const tags = noteTags(note).map(t => t.toLowerCase());
-  const inTag = (t) => tags.some(x => x.includes(t));
-  const has = scope === 'title' ? (t) => title.includes(t)
-    : scope === 'body' ? (t) => body.includes(t)
+  const rawTitle = String(note.title || '');
+  const rawBody = String(note.content || '');
+  const rawTags = noteTags(note).map(t => String(t || ''));
+  const title = rawTitle.toLowerCase();
+  const body = rawBody.toLowerCase();
+  const tags = rawTags.map(t => t.toLowerCase());
+  const inTag = (t) => tags.some((x, i) => x.includes(t) || (/^[a-z]+$/.test(t) && typeof pinyinMatch === 'function' && pinyinMatch(rawTags[i], t)));
+  const inTitle = (t) => _matchTextOrPinyin(rawTitle, title, t);
+  const inBody = (t) => _matchTextOrPinyin(rawBody, body, t);
+  const has = scope === 'title' ? inTitle
+    : scope === 'body' ? inBody
     : scope === 'tag' ? inTag
-    : (t) => title.includes(t) || body.includes(t) || inTag(t);
+    : (t) => inTitle(t) || inBody(t) || inTag(t);
   return terms.every(has);
 }
 

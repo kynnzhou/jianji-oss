@@ -101,29 +101,64 @@ def _request_user(ctx) -> dict:
     return user
 
 
-class ReadOnlyTokenFilter:
-    """只读令牌看得到的世界里没有写工具：tools/list 的结果里把写工具拿掉，模型从一开始就不知道有它们。
-    真要凭猜测调用，写工具执行前还会被拒（mcp_tools 的 require_write）——这里是第一道，那边是兜底。
-    只动 tools/list 的返回，其余请求原样穿过。"""
+def mcp_tool_block_reason(tool_name: str, user: dict | None, *, write_tools, is_readonly=None,
+                          disabled_tools=None) -> str | None:
+    """MCP 工具可见性与调用权限单一判定点（tools/list 与 tools/call 共用，避免两处口径漂移）。"""
+    if not tool_name:
+        return None
+    if disabled_tools is not None and tool_name in (disabled_tools() or ()):
+        return "该工具已被管理员停用"
+    if is_readonly is not None and tool_name in write_tools and is_readonly(user):
+        return "只读令牌不能调用写工具"
+    return None
 
-    def __init__(self, write_tools, is_readonly, state_key=STATE_KEY):
+
+class McpToolPolicyFilter:
+    """统一 MCP 工具策略中间件：对 tools/list 隐藏被停用/只读不可用的工具，并在 tools/call 执行前拦截。"""
+
+    def __init__(self, write_tools, is_readonly=None, disabled_tools=None, state_key=STATE_KEY):
         self.write_tools = frozenset(write_tools)
         self.is_readonly = is_readonly
+        self.disabled_tools = disabled_tools
         self.state_key = state_key
 
+    def _reason(self, tool_name: str, user: dict | None) -> str | None:
+        return mcp_tool_block_reason(
+            tool_name, user,
+            write_tools=self.write_tools,
+            is_readonly=self.is_readonly,
+            disabled_tools=self.disabled_tools,
+        )
+
     async def __call__(self, ctx, call_next):
+        user = _state_user(getattr(ctx, "request", None))
+        if ctx.method == "tools/call":
+            params = ctx.params if isinstance(ctx.params, dict) else {}
+            name = params.get("name") or ""
+            reason = self._reason(name, user)
+            if reason:
+                from mcp.types import CallToolResult, TextContent
+                return CallToolResult(content=[TextContent(type="text", text=reason)], isError=True)
+            return await call_next(ctx)
         result = await call_next(ctx)
         if ctx.method != "tools/list" or not isinstance(result, dict):
-            return result
-        if not self.is_readonly(_state_user(getattr(ctx, "request", None))):
             return result
         tools = result.get("tools")
         if not isinstance(tools, list):
             return result
         # 工具项正常是字典（SDK 已序列化成回包形态）；万一以后换成模型对象，按属性取名
         return {**result, "tools": [t for t in tools
-                                    if (t.get("name") if isinstance(t, dict) else getattr(t, "name", None))
-                                    not in self.write_tools]}
+                                    if not self._reason(
+                                        t.get("name") if isinstance(t, dict) else getattr(t, "name", None),
+                                        user,
+                                    )]}
+
+
+class ReadOnlyTokenFilter(McpToolPolicyFilter):
+    """兼容旧名：仅按只读令牌过滤写工具。"""
+
+    def __init__(self, write_tools, is_readonly, state_key=STATE_KEY):
+        super().__init__(write_tools, is_readonly=is_readonly, disabled_tools=None, state_key=state_key)
 
 
 def in_process_api_of(svc):
@@ -140,11 +175,11 @@ def in_process_api_of(svc):
 
 
 def attach(app, *, token_from_headers, user_from_token, api_of, version: str = "", is_readonly=None,
-           skill_text=None) -> bool:
+           disabled_tools=None, skill_text=None) -> bool:
     """把 /mcp 挂到主应用上。返回是否挂上——SDK 没装时只记一条告警，其余功能照常。
 
     is_readonly(user) → bool：主服务判定「这个令牌是不是只读」的函数（与开放接口同一个）。
-    传了就对只读令牌隐藏写工具；不传 = 不隐藏。
+    disabled_tools() → set[str]：管理员停用的 MCP 工具名集合（列表隐藏 + 调用拦截同一口径）。
     skill_text() → str：返回技能说明（SKILL.md）全文的函数；不传 = 没有技能说明资源可读。"""
     try:
         import mcp_tools
@@ -157,7 +192,7 @@ def attach(app, *, token_from_headers, user_from_token, api_of, version: str = "
     if not any(isinstance(f, _QuietStatelessTermination) for f in sdk_log.filters):
         sdk_log.addFilter(_QuietStatelessTermination())
 
-    middleware = [ReadOnlyTokenFilter(mcp_tools.WRITE_TOOLS, is_readonly)] if is_readonly else []
+    middleware = [McpToolPolicyFilter(mcp_tools.WRITE_TOOLS, is_readonly, disabled_tools)] if (is_readonly or disabled_tools) else []
     server = mcp_tools.build_server("jianji", api_of, version=version, middleware=middleware, skill_text=skill_text)
     live: dict = {"app": None, "loop": None}  # 本次启动周期内的 SDK 应用及其事件循环
 
@@ -201,4 +236,5 @@ def attach(app, *, token_from_headers, user_from_token, api_of, version: str = "
     return True
 
 
-__all__ = ["MCP_PATH", "McpTokenGuard", "ReadOnlyTokenFilter", "attach", "in_process_api_of"]
+__all__ = ["MCP_PATH", "McpTokenGuard", "McpToolPolicyFilter", "ReadOnlyTokenFilter",
+           "mcp_tool_block_reason", "attach", "in_process_api_of"]

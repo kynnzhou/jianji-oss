@@ -121,6 +121,7 @@ function init() {
       else if (graphState) closeGraph();
       else if (!$('#reviewModal').hidden) $('#reviewModal').hidden = true;
       else if (!$('#shareModal').hidden) $('#shareModal').hidden = true;
+      else if (!$('#dropMdModal').hidden) closeDropMdModal();
       else if (!$('#convModal').hidden) $('#convModal').hidden = true;
       else if (isSelectingNotes()) exitSelection();
       else if (typeof workspaceContextOpen === 'function' && workspaceContextOpen()) closeWorkspaceContext();

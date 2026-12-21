@@ -101,6 +101,8 @@ import note_guard
 from note_guard import tags_of as _tags_of
 import server_guard
 import textguard
+import ai_tasks
+import instance_backup_api
 
 # ENEX/DOCX 的 XML 解析防实体攻击（billion laughs）依赖 Python 3.11+ 的 expat 默认加固，
 # 不声明兼容下限——低于 3.11 直接拒启（审计 R4：全仓此前无任何版本守卫）。
@@ -183,6 +185,8 @@ def load_config():
         "attachments_dir": str(cfg.get("attachments_dir") or (DATA_DIR / "attachments")),
         # 每用户附件总量上限；0 表示不限。单文件仍受 10MB 上限约束。
         "attachments_quota_mb": max(0, int(cfg.get("attachments_quota_mb", 1024))),
+        # 管理员停用的 MCP 工具名列表（空 = 全部启用；tools/list 隐藏 + tools/call 拦截）
+        "mcp_disabled_tools": [str(x) for x in (cfg.get("mcp_disabled_tools") or []) if isinstance(x, str) and x.strip()],
     }
 
 
@@ -1059,6 +1063,10 @@ def init_db():
                 " (SELECT MIN(rowid) FROM shares GROUP BY note_id, user_id)"
             )
             conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS uq_shares_note_user ON shares(note_id, user_id)")
+        # 对话归档标志（Round65：0=正常，1=已归档；向后兼容既有会话）
+        conv_cols = {r[1] for r in conn.execute("PRAGMA table_info(conversations)").fetchall()}
+        if "archived" not in conv_cols:
+            conn.execute("ALTER TABLE conversations ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
         # 效率批：AI 自动周报去重表——每个用户每个 ISO 周只生成一篇
         conn.execute(
             "CREATE TABLE IF NOT EXISTS weekly_reports ("
@@ -1082,6 +1090,8 @@ def init_db():
             " created_at INTEGER NOT NULL, reverted_at INTEGER)"
         )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_agent_ops_batch ON agent_ops(user_id, batch_id)")
+        # Round62：AI 定时任务与运行记录表（外键级联，幂等建表）
+        ai_tasks.install_schema(conn)
         # FTS5 全文索引：索引同步全靠触发器（新增/修改/删除路径自动覆盖，调用方无需记得维护）。
         # notes 是 TEXT 主键的普通 rowid 表，触发器里用 new.rowid/old.rowid 对齐两边。
         fts_ok = True
@@ -1223,6 +1233,8 @@ def purge_stale_rows(conn):
         ("weekly_reports", "DELETE FROM weekly_reports WHERE user_id NOT IN (SELECT id FROM users)"),
         ("agent_ops", "DELETE FROM agent_ops WHERE user_id NOT IN (SELECT id FROM users)"),
         ("open_write_log", "DELETE FROM open_write_log WHERE user_id NOT IN (SELECT id FROM users)"),
+        ("ai_tasks", "DELETE FROM ai_tasks WHERE user_id NOT IN (SELECT id FROM users)"),
+        ("ai_task_runs", "DELETE FROM ai_task_runs WHERE task_id NOT IN (SELECT id FROM ai_tasks)"),
     ):
         orphan_counts[_label] = conn.execute(_sql).rowcount
     # 分享口令失败计数是进程内字典，只被再次查询时惰性过期；不周期清扫会随爆破尝试单调增内存
@@ -2390,9 +2402,9 @@ def delete_user(user_id: str, request: Request, mode: str = "purge", transfer_to
             # 主键里带用户的两张表：接收人已有同一周 / 同一枚指纹时保留接收人的（否则唯一约束会让整个删号失败）
             _reassign_rows(conn, "weekly_reports", "week", user_id, transfer_to)
             _reassign_rows(conn, "import_fingerprints", "fingerprint", user_id, transfer_to)
-            # 个人配置与个人用量不迁移、当场清——不留给每小时自检兜底（那之前最长残留一小时，
-            # 且自检会把它们记成「删除链漏收口」）。
-            for t in ("ai_prefs", "ai_usage"):
+            # 个人配置、个人用量与个人定时任务不迁移、当场清——不留给每小时自检兜底（那之前最长残留一小时，
+            # 且自检会把它们记成「删除链漏收口」）。ai_task_runs 通过外键 ON DELETE CASCADE 同步清理。
+            for t in ("ai_prefs", "ai_usage", "ai_tasks"):
                 conn.execute("DELETE FROM " + t + " WHERE user_id = ?", (user_id,))
         else:
             # purge：连带清理全部数据（含附件文件）。此处只收集文件名，真正删文件
@@ -2407,7 +2419,7 @@ def delete_user(user_id: str, request: Request, mode: str = "purge", transfer_to
             for t in ("notes", "notebooks", "note_revisions", "links", "shares",
                       "note_vectors", "conversations", "messages", "attachments",
                       "templates", "ai_prefs", "weekly_reports", "ai_usage",
-                      "import_fingerprints", "agent_ops", "open_write_log"):
+                      "import_fingerprints", "agent_ops", "open_write_log", "ai_tasks"):
                 conn.execute("DELETE FROM " + t + " WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
         conn.execute("DELETE FROM personal_tokens WHERE user_id = ?", (user_id,))
@@ -7842,19 +7854,72 @@ def ai_rewrite(req: AiRewriteRequest, user: dict = Depends(get_current_user)):
 
 
 @app.get("/api/ai/conversations")
-def ai_conversations(user: dict = Depends(get_current_user)):
+def ai_conversations(q: str = "", archived: int = 0, limit: int = 50, user: dict = Depends(get_current_user)):
+    lim = max(1, min(int(limit or 50), 100))
     conn = get_db()
     try:
+        where = ["c.user_id = ?"]
+        params: list = [user["id"]]
+        if archived == 0:
+            where.append("COALESCE(c.archived, 0) = 0")
+        elif archived == 1:
+            where.append("COALESCE(c.archived, 0) = 1")
+        kw = q.strip()
+        if kw:
+            pat = f"%{kw}%"
+            where.append(
+                "(c.title LIKE ? OR EXISTS (SELECT 1 FROM messages m2 "
+                "WHERE m2.conversation_id = c.id AND m2.content LIKE ?))"
+            )
+            params.extend([pat, pat])
         rows = conn.execute(
-            "SELECT c.id, c.title, c.updated_at, COUNT(m.id) AS cnt FROM conversations c"
+            "SELECT c.id, c.title, c.updated_at, COALESCE(c.archived, 0) AS archived, COUNT(m.id) AS cnt"
+            " FROM conversations c"
             " LEFT JOIN messages m ON m.conversation_id = c.id"
-            " WHERE c.user_id = ? GROUP BY c.id ORDER BY c.updated_at DESC LIMIT 20",
-            (user["id"],),
+            f" WHERE {' AND '.join(where)}"
+            " GROUP BY c.id ORDER BY c.updated_at DESC LIMIT ?",
+            (*params, lim),
         ).fetchall()
         return {"ok": True, "items": [
-            {"id": r["id"], "title": r["title"], "count": r["cnt"], "updatedAt": r["updated_at"]}
+            {"id": r["id"], "title": r["title"], "count": r["cnt"],
+             "updatedAt": r["updated_at"], "archived": bool(r["archived"])}
             for r in rows
         ]}
+    finally:
+        conn.close()
+
+
+class ConversationPatch(BaseModel):
+    title: str | None = None
+    archived: bool | None = None
+
+
+@app.patch("/api/ai/conversations/{conv_id}")
+def ai_conversation_patch(conv_id: str, req: ConversationPatch, user: dict = Depends(get_current_user)):
+    """重命名或归档/取消归档本人的一条 AI 历史对话。"""
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, title, COALESCE(archived, 0) AS archived FROM conversations WHERE id = ? AND user_id = ?",
+            (conv_id, user["id"]),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="会话不存在")
+        title = row["title"]
+        archived = int(row["archived"] or 0)
+        if req.title is not None:
+            t = req.title.strip()[:60]
+            if not t:
+                raise HTTPException(status_code=400, detail="会话标题不能为空")
+            title = t
+        if req.archived is not None:
+            archived = 1 if req.archived else 0
+        conn.execute(
+            "UPDATE conversations SET title = ?, archived = ? WHERE id = ? AND user_id = ?",
+            (title, archived, conv_id, user["id"]),
+        )
+        conn.commit()
+        return {"ok": True, "id": conv_id, "title": title, "archived": bool(archived)}
     finally:
         conn.close()
 
@@ -8454,6 +8519,154 @@ def open_note_outline(note_id: str, user: dict = Depends(_user_from_pat)):
         conn.close()
 
 
+_OPEN_ATTACH_REF_RE = re.compile(r"/attachments/(\d{6})/([0-9a-f]{32}\.[a-z0-9]+)")
+_OPEN_ATTACH_TEXT_EXTS = frozenset({
+    ".txt", ".md", ".markdown", ".json", ".csv", ".tsv", ".yaml", ".yml", ".xml",
+    ".log", ".ini", ".conf", ".py", ".js", ".ts", ".jsx", ".tsx", ".dart", ".html",
+    ".css", ".sql", ".sh", ".ps1", ".c", ".h", ".cpp", ".go", ".rs", ".java",
+})
+_OPEN_ATTACH_MAX_BYTES = 10 * 1024 * 1024
+_OPEN_ATTACH_MAX_CHARS = 16000
+
+
+def _open_collect_note_attachments(conn, note, user: dict) -> list[dict]:
+    """收集某篇可读笔记中引用的、且登记在本人名下的附件清单（绝不越权读取他人附件）。"""
+    content = str(note["content"] or "")
+    refs: list[str] = []
+    seen: set[str] = set()
+    for m in _OPEN_ATTACH_REF_RE.finditer(content):
+        rel = f"{m.group(1)}/{m.group(2)}"
+        if rel not in seen:
+            seen.add(rel)
+            refs.append(rel)
+    if not refs:
+        return []
+    placeholders = ",".join("?" for _ in refs)
+    rows = conn.execute(
+        f"SELECT filename, path, size, mime, created_at FROM attachments"
+        f" WHERE user_id = ? AND path IN ({placeholders})",
+        (user["id"], *refs),
+    ).fetchall()
+    by_path = {r["path"]: r for r in rows}
+    items = []
+    for rel in refs:
+        r = by_path.get(rel)
+        if not r:
+            continue
+        ext = Path(r["path"]).suffix.lower()
+        is_img = ext in ATTACH_IMAGE_EXTS
+        is_text = ext in _OPEN_ATTACH_TEXT_EXTS
+        is_pdf = ext == ".pdf"
+        items.append({
+            "filename": r["filename"] or Path(r["path"]).name,
+            "path": r["path"],
+            "url": f"/attachments/{r['path']}",
+            "size": int(r["size"] or 0),
+            "mime": r["mime"] or ATTACH_MIME.get(ext, "application/octet-stream"),
+            "createdAt": r["created_at"],
+            "isImage": is_img,
+            "isText": is_text,
+            "isPdf": is_pdf,
+            "readable": is_text or is_pdf,
+        })
+    return items
+
+
+@app.get("/api/open/v1/notes/{note_id}/attachments")
+def open_note_attachments(note_id: str, user: dict = Depends(_user_from_pat)):
+    """列出某篇笔记引用的附件清单（供开放 API / MCP list_attachments 使用）。"""
+    conn = get_db()
+    try:
+        note = _open_readable_note(conn, note_id, user)
+        return {"ok": True, "noteId": note["id"], "items": _open_collect_note_attachments(conn, note, user)}
+    finally:
+        conn.close()
+
+
+def _extract_pdf_text(path: Path) -> str:
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        raise HTTPException(status_code=400, detail="服务端未安装 PDF 解析组件，无法提取该 PDF 文本") from None
+    try:
+        doc = pdfium.PdfDocument(str(path))
+        try:
+            parts = []
+            for i in range(len(doc)):
+                page = doc[i]
+                tp = page.get_textpage()
+                parts.append(tp.get_text_range() or "")
+                tp.close()
+                page.close()
+            return "\n".join(parts)
+        finally:
+            doc.close()
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="无法解析该 PDF 附件（可能已加密或损坏）") from None
+
+
+@app.get("/api/open/v1/notes/{note_id}/attachments/{fname}/text")
+def open_read_attachment(note_id: str, fname: str, offset: int = 0, max_chars: int = 8000,
+                         user: dict = Depends(_user_from_pat)):
+    """分片读取某篇笔记中引用的文本或 PDF 附件内容（开放 API / MCP read_attachment 共用）。"""
+    if offset < 0:
+        raise HTTPException(status_code=400, detail="offset 不能小于 0")
+    cap = max(1, min(int(max_chars or 8000), _OPEN_ATTACH_MAX_CHARS))
+    conn = get_db()
+    try:
+        note = _open_readable_note(conn, note_id, user)
+        items = _open_collect_note_attachments(conn, note, user)
+        item = next((x for x in items if x["filename"] == fname or x["path"] == fname
+                     or Path(x["path"]).name == fname), None)
+        if not item:
+            raise HTTPException(status_code=404, detail="附件不存在或不属于该笔记")
+        month, disk_name = item["path"].split("/", 1)
+        if not re.fullmatch(r"\d{6}", month) or not re.fullmatch(r"[0-9a-f]{32}\.[a-z0-9]+", disk_name):
+            raise HTTPException(status_code=400, detail="附件路径无效")
+        fp = ATTACH_DIR / month / disk_name
+        try:
+            fp.resolve().relative_to(ATTACH_DIR.resolve())
+        except ValueError:
+            raise HTTPException(status_code=400, detail="附件路径无效") from None
+        if not fp.is_file():
+            raise HTTPException(status_code=404, detail="附件文件已不存在")
+        if fp.stat().st_size > _OPEN_ATTACH_MAX_BYTES:
+            raise HTTPException(status_code=400, detail="附件超过 10MB，不支持在线读取")
+        ext = fp.suffix.lower()
+        if ext in _OPEN_ATTACH_TEXT_EXTS:
+            raw = fp.read_bytes()
+            try:
+                text = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                text = raw.decode("gb18030", errors="replace")
+        elif ext == ".pdf":
+            text = _extract_pdf_text(fp)
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="该附件为图片或二进制文件，不支持按文本读取；可通过 list_attachments 返回的 url 引用或下载",
+            )
+        total = len(text)
+        chunk = text[offset:offset + cap]
+        next_off = offset + len(chunk)
+        truncated = next_off < total
+        return {
+            "ok": True,
+            "filename": item["filename"],
+            "mime": item["mime"],
+            "totalChars": total,
+            "offset": offset,
+            "returnedChars": len(chunk),
+            "truncated": truncated,
+            "nextOffset": next_off if truncated else None,
+            "content": chunk,
+        }
+    finally:
+        conn.close()
+
+
 @app.post("/api/open/v1/transcribe")
 async def open_transcribe(request: Request, user: dict = Depends(_user_from_pat)):
     """语音转写（令牌版，Round49）：iOS 快捷指令等没有登录会话的客户端把录音换成文字，
@@ -8731,6 +8944,48 @@ def open_write_log_undo(log_id: str, req: OpenWriteUndoRequest = OpenWriteUndoRe
     return _undo_open_write(user, log_id, force=bool(req.force))
 
 
+# ---------- 管理员 MCP 工具开关（Round65：逐个停用/启用，列表隐藏 + 调用拦截单一收口） ----------
+
+class McpToolsPatch(BaseModel):
+    disabled: list[str]
+
+
+@app.get("/api/admin/mcp/tools")
+def admin_mcp_tools_get(user: dict = Depends(get_current_user)):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="仅管理员可管理 MCP 工具开关")
+    import mcp_tools
+    mcp_tools.register_tools(mcp_tools.MCPServer("_probe"), lambda _ctx: None)
+    disabled = set(CFG.get("mcp_disabled_tools") or [])
+    items = [
+        {**meta, "enabled": meta["name"] not in disabled}
+        for meta in mcp_tools.describe_tools()
+    ]
+    return {"ok": True, "items": items, "disabled": sorted(disabled)}
+
+
+@app.put("/api/admin/mcp/tools")
+def admin_mcp_tools_put(req: McpToolsPatch, request: Request, user: dict = Depends(get_current_user)):
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="仅管理员可管理 MCP 工具开关")
+    import mcp_tools
+    valid = set(mcp_tools.TOOL_NAMES)
+    bad = [x for x in req.disabled if x not in valid]
+    if bad:
+        raise HTTPException(status_code=400, detail=f"未知 MCP 工具：{', '.join(bad)}")
+    cleaned = sorted(set(req.disabled))
+    with AI_CFG_LOCK:
+        _write_top_level_scalar("mcp_disabled_tools", json.dumps(cleaned, ensure_ascii=False))
+        CFG["mcp_disabled_tools"] = cleaned
+    conn = get_db()
+    try:
+        audit(conn, user, "mcp.tools.update", "mcp", "", f"disabled={len(cleaned)}")
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True, "disabled": cleaned}
+
+
 # ---------- 远程 MCP（/mcp，2026-11-30）：官方 SDK 进程内，HTTP 层见 mcp_http.py ----------
 # MCP 客户端直接连 http(s)://<简记地址>/mcp：令牌与开放 API 走同一个校验（_user_from_token），
 # 工具与本地接入（mcp_server.py）共用同一份实现（mcp_tools.py），这里直接调上面的开放 API 函数。
@@ -8739,7 +8994,9 @@ import mcp_http
 MCP_MOUNTED = mcp_http.attach(
     app, token_from_headers=_access_token_from_headers, user_from_token=_user_from_token,
     api_of=mcp_http.in_process_api_of(sys.modules[__name__]), version=APP_VERSION,
-    is_readonly=_pat_is_readonly, skill_text=lambda: _skill_text())
+    is_readonly=_pat_is_readonly,
+    disabled_tools=lambda: set(CFG.get("mcp_disabled_tools") or ()),
+    skill_text=lambda: _skill_text())
 
 
 # ---------- Webhook（笔记增/改/删时 POST 通知，HMAC 签名） ----------
@@ -9126,8 +9383,10 @@ def _start_weekly_reports():
 
 _start_weekly_reports()
 
-# Round62：仅静态导入供 PyInstaller 收集。待结构升级获批再显式建表、挂载接口和调度。
-import ai_tasks  # noqa: E402,F401
+# Round62：挂载 AI 定时任务接口与后台调度线程（复用主应用鉴权与 lifespan 优雅退出）。
+ai_tasks.attach(app, sys.modules[__name__], start_scheduler=True)
+# Round61：挂载管理员整实例备份与迁移网页接口（仅管理员可访问，不原位覆盖恢复）。
+instance_backup_api.attach(app, sys.modules[__name__])
 
 
 # ==================== 静态前端挂载（M1b 单服务） ====================

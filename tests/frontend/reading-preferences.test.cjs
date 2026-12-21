@@ -12,7 +12,7 @@ const {
   loadUserPreferences,
   saveUserPreferences,
   removeUserPreferences,
-} = require('../fixtures/round60-reading-preferences.js');
+} = require('../../frontend/reading-preferences.js');
 
 function memoryStorage() {
   const data = new Map();
@@ -70,7 +70,7 @@ assert.deepEqual(loadUserPreferences(storage, 'alice'), { hiddenNotebookIds: [] 
 storage.setItem(preferenceKey('broken'), '{not-json');
 assert.deepEqual(loadUserPreferences(storage, 'broken'), { hiddenNotebookIds: [] }, '损坏的本地偏好安全回退');
 
-const { filterView } = require('../fixtures/round60-reading-preferences.js');
+const { filterView } = require('../../frontend/reading-preferences.js');
 for (const context of [{showAllNotes:false}, {showAllNotes:true, activeTag:'工作'},
   {showAllNotes:true, searchHits:[]}, {showAllNotes:true,searchQuery:'计划'}]) {
   assert.deepEqual(filterView(notes,hiddenWork,context),notes,'指定笔记本、标签和搜索均保留隐藏笔记本内容');

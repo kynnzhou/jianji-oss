@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import 'models.dart';
+import 'network_errors.dart';
 
 /// 后端契约（backend/main.py，2026-09-29 逐行核实）：
 /// - POST /api/auth/login {name, pass, mode:"token"} → {ok, token, user, users, notes}
@@ -160,29 +161,12 @@ class JianjiApi {
 
   Future<void> close() async => _dio.close(force: true);
 
-  /// 统一错误出口：后端 {detail} 优先，网络/超时给业务可读文案（失败必须可见）。
+  /// 统一错误出口：后端 {detail} 优先，网络/超时/证书/DNS 走单一分类器（network_errors.dart）。
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
     } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map && data['detail'] is String) {
-        throw ApiFailure(data['detail'] as String, statusCode: e.response?.statusCode);
-      }
-      if (e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.sendTimeout) {
-        throw ApiFailure('服务器响应超时，请检查网络或地址');
-      }
-      if (e.type == DioExceptionType.connectionError || e.error is SocketException) {
-        throw ApiFailure('无法连接服务器，请确认地址与简记服务状态');
-      }
-      if (e.type == DioExceptionType.unknown) {
-        // dio 兜底类型（URL 非法/SSL/其他未分类）——原样吐 type.name 是「网络异常：unknown」，
-        // 用户无从下手（1.0.27 实机）
-        throw ApiFailure('网络异常，请检查服务器地址是否正确');
-      }
-      throw ApiFailure(e.response?.statusCode == null ? '网络异常：${e.message ?? e.type.name}' : 'HTTP ${e.response!.statusCode}');
+      throw ApiFailure(friendlyDioError(e), statusCode: e.response?.statusCode);
     }
   }
 

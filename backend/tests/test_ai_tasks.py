@@ -106,8 +106,9 @@ class TestTaskApi(unittest.TestCase):
             spec.loader.exec_module(host)
         atexit.unregister(host._share_views_exit)
         self.assertEqual(host.DB_PATH, base / 'tasks.db')
-        self.assertFalse(any(getattr(r, 'path', '') == ai_tasks.ROOT for r in host.app.routes))
-        self.assertFalse(self.sql("SELECT name FROM sqlite_master WHERE name LIKE 'ai_task%'"))
+        self.assertTrue(any(getattr(r, 'path', '') == ai_tasks.ROOT for r in host.app.routes))
+        self.assertTrue(self.sql("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_tasks'"))
+        self.assertTrue(self.sql("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_task_runs'"))
         with closing(host.get_db()) as conn, conn:
             ai_tasks.install_schema(conn)
             ai_tasks.install_schema(conn)
@@ -117,10 +118,9 @@ class TestTaskApi(unittest.TestCase):
         host.fire_webhooks_for_user = Mock()
         host._touch = Mock()
         self.uid = 'a'
-        app = FastAPI()
-        app.dependency_overrides[host.get_current_user] = lambda: {'id': self.uid}
-        ai_tasks.attach(app, host)
-        self.client = AsgiClient(app)
+        host.app.dependency_overrides[host.get_current_user] = lambda: {'id': self.uid}
+        self.addCleanup(host.app.dependency_overrides.pop, host.get_current_user, None)
+        self.client = AsgiClient(host.app)
         self.sql("INSERT INTO users(id,name,role) VALUES ('a','甲','user'),('b','乙','user')")
         self.sql('INSERT INTO ai_prefs(user_id,chat_mode,chat_base_url,chat_model,custom_instructions,daily_limit) '
                  "VALUES ('a','custom','https://test.invalid/v1','个人模型','按主题列举',1)")

@@ -127,6 +127,10 @@ function _clearAuthenticatedMemory() {
   const tokBox = $('#newTokenBox');
   if (tokBox) { tokBox.innerHTML = ''; tokBox.hidden = true; }
   if (typeof clearMcpWriteLogUi === 'function') clearMcpWriteLogUi();
+  if (typeof clearMcpAdminToolsUi === 'function') clearMcpAdminToolsUi();
+  if (typeof resetConvModalUi === 'function') resetConvModalUi();
+  if (typeof clearAiSchedulesUi === 'function') clearAiSchedulesUi();
+  if (typeof clearInstanceBackupsUi === 'function') clearInstanceBackupsUi();
   const whBox = $('#webhookSecretBox');
   if (whBox) { whBox.innerHTML = ''; whBox.hidden = true; }
   clearDirty();
@@ -485,6 +489,9 @@ function acSwitchTab(name) {
   const content = $('.settings-content');
   if (content) content.scrollTop = 0;
   if (name === 'ai' && typeof renderAiPersonal === 'function') renderAiPersonal(); // Round45：个人 AI 服务卡（页签唯一驱动点，顶栏/聊天两条入口都过这里）
+  if (name === 'ai' && typeof loadAiSchedules === 'function') loadAiSchedules(); // Round62：AI 定时任务卡（同源页签唯一驱动点）
+  if (name === 'dev' && typeof loadMcpAdminTools === 'function') loadMcpAdminTools(); // Round65：管理员逐个开关 MCP 工具
+  if (name === 'data' && typeof loadInstanceBackups === 'function') loadInstanceBackups(); // Round61：管理员整实例备份卡
 }
 
 function openAccountCenter() {

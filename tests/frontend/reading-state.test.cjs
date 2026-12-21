@@ -20,7 +20,7 @@ const {
   zoomIn,
   zoomOut,
   zoomReset,
-} = require('../fixtures/round60-reading-state.js');
+} = require('../../frontend/reading-state.js');
 
 assert.deepEqual(normalizeTextSelection({ start: 12, end: 4, direction: 'backward' }, 10), {
   start: 4,

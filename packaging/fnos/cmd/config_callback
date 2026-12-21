@@ -100,6 +100,13 @@ for d in ${_port_trees}; do
     [ -f "${d}/ui/config" ] && sed -i "s/\"port\": \"[0-9]*\"/\"port\": \"${app_port}\"/" "${d}/ui/config" 2>/dev/null || true
     [ -f "${d}/manifest" ] && sed -i "s/^service_port=.*/service_port=${app_port}/" "${d}/manifest" 2>/dev/null || true
 done
+# 飞牛实机 manifest 位于 /var/apps/<appname>/manifest（不在 PKGMETA 也不在 APPDEST），
+# 同步更新 service_port 保持与实际端口一致（保持原属主，不改动 /var/apps 权限）。
+_app_manifest="/var/apps/${TRIM_APPNAME:-jianji}/manifest"
+if [ -f "${_app_manifest}" ]; then
+    sed -i "s/^service_port=.*/service_port=${app_port}/" "${_app_manifest}" 2>/dev/null || true
+    jj_trace "manifest-sync: $(grep -h '^service_port' "${_app_manifest}" 2>/dev/null || printf '无匹配')"
+fi
 # 第七轮起回调以 root 跑：sed -i 重建文件属主变 root——改回应用用户
 for d in ${_port_trees}; do
     chown "${TRIM_UID:-958}:${TRIM_GID:-952}" "${d}/docker/docker-compose.yaml" "${d}/ui/config" "${d}/manifest" 2>/dev/null || true
@@ -135,21 +142,27 @@ elif ! env TRIM_APPDEST="${APP_DEST}" TRIM_APPVER="${TRIM_APPVER:-${img#*:}}" \
     fail "端口已写入 ${app_port}，但容器重建失败（详见日志）；请到应用中心停止→启动简记一次。"
 fi
 
-# 3) 桌面入口同步（与 install_callback 同源：平台渲染在容器创建前，必须直改 appcenter 库）
-if [ "${app_port}" != "18000" ]; then
-    _dburl="http://\${host}:${app_port}/"
-    printf "update app_service set url='%s', default_url='%s', updated_at=now() where service_name='jianji.main';\n" "${_dburl}" "${_dburl}" > /tmp/jj-url.sql
-    if sudo -u postgres -H -- psql -d appcenter -f /tmp/jj-url.sql >/tmp/jj-url.out 2>&1 \
-       && sudo -u postgres -H -- psql -d appcenter -t -A -c "select url from app_service where service_name='jianji.main'" 2>/dev/null | grep -q ":${app_port}/"; then
-        jj_trace "db-sync=ok app_service.url -> :${app_port}"
-    else
-        jj_trace "db-sync=failed（$(head -c 160 /tmp/jj-url.out 2>/dev/null)）——桌面入口或需手动编辑"
-    fi
-    # Round34 第九轮（1.0.30 实机）：桌面入口第二数据源——fnOS 主库 trim_sac.entry
-    #（与 appcenter 库独立一份，只纠一处时图标仍指向旧端口）。
-    sudo -u postgres -H -- psql -d trim_sac -c "update entry set url = replace(url, '\"port\":\"18000\"', '\"port\":\"8000\"') where app_name='jianji' and service_name='jianji.main' and url like '%18000%'" >/dev/null 2>&1 || true
-    rm -f /tmp/jj-url.sql /tmp/jj-url.out
+# 3) 桌面入口同步（与 install_callback 同源：平台渲染在容器创建前，必须直改 appcenter 库；
+#    不限 != 18000，保证从自定义端口改回 18000 时也能同步纠正 appcenter 与 trim_sac）
+_dburl="http://\${host}:${app_port}/"
+printf "update app_service set url='%s', default_url='%s', updated_at=now() where service_name='jianji.main';\n" "${_dburl}" "${_dburl}" > /tmp/jj-url.sql
+if sudo -u postgres -H -- psql -d appcenter -f /tmp/jj-url.sql >/tmp/jj-url.out 2>&1 \
+   && sudo -u postgres -H -- psql -d appcenter -t -A -c "select url from app_service where service_name='jianji.main'" 2>/dev/null | grep -q ":${app_port}/"; then
+    jj_trace "db-sync=ok app_service.url -> :${app_port}"
+else
+    jj_trace "db-sync=failed（$(head -c 160 /tmp/jj-url.out 2>/dev/null)）——桌面入口或需手动编辑"
 fi
+# Round34 第九轮（1.0.30 实机）+ 1.0.49 实机根治：桌面入口第二数据源——fnOS 主库
+# trim_sac.entry（与 appcenter 库独立一份）。独立 SQL 文件 + regexp_replace，
+# 零转义坑、任意自定义端口通用（与 install/upgrade 同源）。
+_trim_sql="/tmp/jj-trim-$$.sql"
+cat > "${_trim_sql}" <<TRIMSQL
+update entry set url = regexp_replace(url, '"port"[[:space:]]*:[[:space:]]*"[0-9]+"', '"port":"${app_port}"') where app_name='jianji' and url ~ '"port"[[:space:]]*:[[:space:]]*"[0-9]+"' and url not like '%"port":"${app_port}"%';
+select url from entry where app_name='jianji' and url ~ '"port"[[:space:]]*:[[:space:]]*"[0-9]+"' and url not like '%"port":"${app_port}"%' limit 1;
+TRIMSQL
+chmod 644 "${_trim_sql}"
+sudo -u postgres -H -- psql -d trim_sac -q -t -A -f "${_trim_sql}" >/dev/null 2>&1 || true
+rm -f /tmp/jj-url.sql /tmp/jj-url.out "${_trim_sql}"
 
 # Round66：备份区属主归位（与 install/upgrade 回调同源，防属主漂移断供每日备份）。
 for _bk in "${TRIM_PKGETC:-$etc_host}/backup" "${TRIM_PKGETC:-$etc_host}/backup.log" "${TRIM_PKGVAR:-/vol1/@appdata/jianji}/jianji/data/backup"; do

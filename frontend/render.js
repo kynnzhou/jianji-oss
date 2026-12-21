@@ -284,16 +284,22 @@ function renderNotebooks() {
   const list = $('#notebookList');
   list.innerHTML = '';
 
-  // 「全部笔记」入口：计数 + 高亮状态
+  // 「全部笔记」入口：计数（按本机隐藏偏好过滤）+ 高亮状态 + 全部恢复按钮
   const allBtn = $('#btnAllNotes');
   if (allBtn) {
     const cnt = $('#allNotesCount');
-    if (cnt) cnt.textContent = state.notes.length;
+    if (cnt) cnt.textContent = typeof readingCountAllNotes === 'function' ? readingCountAllNotes(state.notes) : state.notes.length;
     allBtn.classList.toggle('active', showAllNotes && !activeTag);
   }
+  const restoreBtn = $('#btnRestoreHiddenBooks');
+  if (restoreBtn) restoreBtn.hidden = !(typeof readingHasHiddenNotebooks === 'function' && readingHasHiddenNotebooks());
 
   for (const item of state.notebooks) {
     const count = state.notes.filter(n => n.notebookId === item.id).length;
+    const hidden = typeof readingIsNotebookHidden === 'function' && readingIsNotebookHidden(item.id);
+    const hideLabel = hidden ? '恢复到全部笔记' : '从全部笔记隐藏';
+    const wrap = document.createElement('div');
+    wrap.className = 'book';
     const el = document.createElement('button');
     el.className = 'notebook-item' + (item.id === currentNotebookId ? ' active' : '');
     el.innerHTML =
@@ -329,7 +335,23 @@ function renderNotebooks() {
       e.stopPropagation();
       deleteNotebook(item.id);
     });
-    list.appendChild(el);
+    wrap.appendChild(el);
+    if (typeof readingToggleNotebook === 'function') {
+      const hBtn = document.createElement('button');
+      hBtn.type = 'button';
+      hBtn.className = 'ghost-btn nb-hide';
+      hBtn.dataset.hide = item.id;
+      hBtn.title = hideLabel;
+      hBtn.setAttribute('aria-label', item.name + '，' + hideLabel);
+      hBtn.setAttribute('aria-pressed', String(hidden));
+      hBtn.textContent = hidden ? '恢复' : '隐藏';
+      hBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        readingToggleNotebook(item.id, item.name);
+      });
+      wrap.appendChild(hBtn);
+    }
+    list.appendChild(wrap);
   }
 }
 
@@ -410,7 +432,9 @@ function renderNotesContent() {
     // 标签筛选：跨全部笔记本（阶段二：含行内标签与子标签前缀语义）
     notes = sortNotes(state.notes.filter(n => noteTags(n).some(t => tagMatches(t, activeTag))));
   } else if (showAllNotes) {
-    notes = allNotesSorted();
+    notes = typeof readingFilterAllNotes === 'function'
+      ? readingFilterAllNotes(allNotesSorted(), { showAllNotes, searchQuery: q, activeTag })
+      : allNotesSorted();
   } else {
     notes = notesOf(currentNotebookId);
   }
@@ -442,7 +466,7 @@ function renderNotesContent() {
       '<div class="empty-note"><div class="big"><svg class="ic" style="width:30px;height:30px"><use href="#i-file"/></svg></div><p>' +
       (q ? '没有匹配的笔记'
         : activeTag ? '没有带 #' + esc(activeTag) + ' 标签的笔记'
-        : showAllNotes ? '还没有任何笔记，点击「＋」新建'
+        : showAllNotes ? (state.notes.length ? '所有笔记本均已隐藏，可在笔记本旁点击「恢复」。' : '还没有任何笔记，点击「＋」新建')
         : '这个笔记本还是空的') + '</p></div>';
     return;
   }
@@ -664,6 +688,7 @@ function renderEditorBody() {
   // Round28 W1：预览非空时做公式渲染（shared.js 单源；KaTeX 未加载时内部自行跳过）
   if (viewMode !== 'edit') katexEnhance(document.querySelector('#editorBody .preview-inner'));
   if (viewMode !== 'edit') mermaidEnhance(document.querySelector('#editorBody .preview-inner')); // Round46：mermaid 图表（懒加载）
+  if (viewMode !== 'edit' && typeof readingEnhancePreview === 'function') readingEnhancePreview(document.querySelector('#editorBody .preview'), note.id); // Round60：代码块折叠 + Mermaid 全屏
   if (viewMode !== 'edit') applySearchHighlights(); // 第十轮 A2：从搜索结果进来的，正文标命中
   // 第二批：置顶按钮状态
   const pinBtn = $('#btnPin');

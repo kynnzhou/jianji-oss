@@ -128,6 +128,10 @@ function initPanelBindings() {
     $('#btnEditorMore').setAttribute('aria-expanded', String(!menu.hidden));
   });
   $('#editorMoreMenu').addEventListener('click', (e) => {
+    const pBtn = e.target.closest('[data-punct]');
+    if (pBtn && typeof convertEditorPunctuation === 'function') {
+      convertEditorPunctuation(pBtn.dataset.punct);
+    }
     if (e.target.closest('button')) closeEditorMore();
   });
   document.addEventListener('click', (e) => {
@@ -157,14 +161,17 @@ function initPanelBindings() {
     const jump = e.target.closest ? e.target.closest('[data-pv-jump]') : null;
     if (jump && searchHLMarks.length) {
       const action = jump.dataset.pvJump;
-      if (action === 'close') clearSearchHL();
-      else {
+      if (action === 'close') {
+        if (typeof readingClearSearchHl === 'function') readingClearSearchHl();
+        else clearSearchHL();
+      } else {
         const step = action === 'prev' ? -1 : 1;
         searchHLIdx = (searchHLIdx + step + searchHLMarks.length) % searchHLMarks.length;
         focusSearchHL(searchHLIdx, true);
       }
       return;
     }
+    if (typeof readingHandlePreviewClick === 'function' && readingHandlePreviewClick(e)) return;
     const copy = e.target.closest ? e.target.closest('.code-copy') : null;
     if (copy) {
       const code = copy.closest('.code-block') ? copy.closest('.code-block').querySelector('code') : null;
@@ -198,4 +205,7 @@ function initPanelBindings() {
     const rl = e.target.closest ? e.target.closest('.related-item') : null;
     if (rl && rl.dataset.id) { openNote(rl.dataset.id); return; }
   });
+  const restoreBtn = $('#btnRestoreHiddenBooks');
+  if (restoreBtn) restoreBtn.addEventListener('click', () => { if (typeof readingRestoreAllNotebooks === 'function') readingRestoreAllNotebooks(); });
+  if (typeof readingInitDiagramDialog === 'function') readingInitDiagramDialog();
 }

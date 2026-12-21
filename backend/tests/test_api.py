@@ -8745,7 +8745,9 @@ class TestRound54McpWriteSafety(_McpRpc, _R51Case):
     _ARGS = {
         "search_notes": {"query": "x"}, "list_notes": {}, "notes_by_notebook": {"notebook_id": "nb"},
         "list_notebooks": {}, "list_tags": {}, "get_note": {"note_id": "n"}, "get_note_outline": {"note_id": "n"},
-        "list_note_versions": {"note_id": "n"}, "create_note": {"title": "x"}, "update_note": {"note_id": "n"},
+        "list_note_versions": {"note_id": "n"}, "list_attachments": {"note_id": "n"},
+        "read_attachment": {"note_id": "n", "filename": "missing.txt"},
+        "create_note": {"title": "x"}, "update_note": {"note_id": "n"},
         "replace_in_note": {"note_id": "n", "old_text": "a", "new_text": "b"}, "tag_note": {"note_id": "n"},
         "append_to_note": {"note_id": "n", "text": "x"}, "delete_note": {"note_id": "n"},
         "restore_note": {"note_id": "n"}, "revert_note": {"note_id": "n"},
@@ -9045,7 +9047,10 @@ class TestRound54McpWriteSafety(_McpRpc, _R51Case):
         with patch.multiple(mcp_tools.InProcessApi, **{m: hit(m) for m in writes}):
             for name in reads:
                 r, res, text = self._call(name, self._args(name, nid), bearer)
-                self.assertIsNot(res.get("isError"), True, f"{name} 不在 WRITE_TOOLS 里却动了写通道：{text[:120]}")
+                if name == "read_attachment":
+                    self.assertNotIn("只读", text, f"read_attachment 被误判为写工具：{text[:120]}")
+                else:
+                    self.assertIsNot(res.get("isError"), True, f"{name} 不在 WRITE_TOOLS 里却动了写通道：{text[:120]}")
         self.assertEqual(self._content(h, nid), before)
         self._drain_bg()
 
@@ -9474,6 +9479,9 @@ class TestRound55DeleteUserLeavesNothing(_R51Case):
         "open_write_log": lambda u, t: ("INSERT INTO open_write_log (id, user_id, token_id, token_name, action, note_id, note_title, created_at)"
                                         " VALUES (?,?,?,?,'update',?,?,1)",
                                         (t + "wl1", u, t + "pt", "令牌", t + "n1", "标题")),
+        "ai_tasks": lambda u, t: ("INSERT INTO ai_tasks (id, user_id, title, prompt, schedule, status, next_at, created_at)"
+                                  " VALUES (?,?,?,?,?,'paused',NULL,1)",
+                                  (t + "at1", u, "定时汇总", "每周总结", '{"kind":"daily","time":"08:30"}')),
         "personal_tokens": lambda u, t: ("INSERT INTO personal_tokens (id, user_id, name, token_hash, created_at)"
                                          " VALUES (?,?,?,?,1)", (t + "pt", u, "令牌", "hash-" + t)),
         "sessions": lambda u, t: ("INSERT INTO sessions (token, user_id, created_at, token_hash) VALUES (?,?,1,?)",

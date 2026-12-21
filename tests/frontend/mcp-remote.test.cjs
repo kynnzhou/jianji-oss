@@ -25,7 +25,7 @@ function wiringChecks() {
   assert.ok(order.every((i) => i > 0), 'index.html 必须入列加载 users.js / mcp-remote.js / events-settings.js');
   assert.ok(order[0] < order[1] && order[1] < order[2], `mcp-remote.js 必须在 users.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-remote.js'"), 'SW 预缓存清单必须含 mcp-remote.js（离线壳缺它 = 打开设置页脚本报错）');
-  assert.ok(sw.includes('jianji-static-v90'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v94'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   // 单一数据源：配置生成只在 mcp-remote.js
   const all = ['users.js', 'events-settings.js', 'events-modals.js', 'events.js'].map(fe).join('\n');
   for (const name of ['renderMcpTokens', 'renderMcpConfig', 'copyMcpConfig', 'mcpConfigText', 'mcpTokenState']) {
@@ -102,7 +102,7 @@ function pureChecks() {
     command: 'backend/.venv/Scripts/python.exe', args: ['backend/mcp_server.py'],
     env: { JIANJI_API: 'http://192.168.0.30:8008', JIANJI_TOKEN: 'jk8_real' },
   }, '本地接入：stdio 子进程配置，地址不带 /mcp');
-  assert.equal(MCP_TOOL_COUNT, 16, '后端 TOOL_NAMES 现有 16 个工具（Round54：只改一段 / 列历史版本 / 回到上一版）');
+  assert.equal(MCP_TOOL_COUNT, 18, '后端 TOOL_NAMES 现有 18 个工具（Round65：增 list_attachments / read_attachment）');
 }
 
 async function browserChecks() {
@@ -139,7 +139,7 @@ async function browserChecks() {
     assert.match(s.warn, /还没有令牌/);
     assert.equal(s.options.join(), '|（还没有令牌，点「生成 MCP 令牌」创建）');
     assert.ok(s.url.endsWith('/mcp'), '服务器地址 = 页面地址 + /mcp：' + s.url);
-    assert.equal(s.badge, '16 个');
+    assert.equal(s.badge, '18 个');
 
     // 历史令牌：明文不在手（没有 scope 字段 = 升级前建的令牌，按可读写显示）
     await page.evaluate(() => {

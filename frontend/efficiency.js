@@ -295,6 +295,8 @@ function cmdkBuildItems() {
     { group: '操作', label: '今日笔记', run: () => openOrCreateDailyNote() },
     { group: '操作', label: '保存全部（Ctrl+S）', run: () => save() },
     { group: '操作', label: '专注模式 开/关（Ctrl+Shift+F）', run: () => setFocusMode(!$('#app').classList.contains('focus-mode')) },
+    { group: '操作', label: '中文标点 → 英文标点（跳过代码/链接）', run: () => convertEditorPunctuation('to-en') },
+    { group: '操作', label: '英文标点 → 中文标点（跳过代码/链接）', run: () => convertEditorPunctuation('to-zh') },
     { group: '操作', label: '切换深色 / 浅色主题', run: () => $('#btnTheme').click() },
     { group: '操作', label: '视图：列表', run: () => savedFilterSwitchView('list') },
     { group: '操作', label: '视图：时间轴', run: () => savedFilterSwitchView('timeline') },

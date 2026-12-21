@@ -455,53 +455,7 @@ async function loadConversation(convId, title) {
   }
 }
 
-async function openConvModal() {
-  $('#convModal').hidden = false;
-  const list = $('#convList');
-  list.innerHTML = '<div class="trash-empty">加载中…</div>';
-  try {
-    const d = await apiFetch('/api/ai/conversations');
-    if (!(d.items || []).length) {
-      list.innerHTML = '<div class="trash-empty">还没有历史会话</div>';
-      return;
-    }
-    list.innerHTML = '';
-    for (const c of d.items) {
-      const row = document.createElement('div');
-      row.className = 'modal-info';
-      row.style.cssText = 'margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer';
-      row.innerHTML =
-        '<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">' + esc(c.title || '未命名会话') +
-        ' · ' + c.count + ' 条</span>' +
-        '<button class="ghost-btn danger sm" data-del="' + esc(c.id) + '">删</button>';
-      row.addEventListener('click', (e) => {
-        if (e.target.closest('[data-del]')) return;
-        loadConversation(c.id, c.title);
-        $('#convModal').hidden = true;
-      });
-      row.querySelector('[data-del]').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const ok = await uiConfirm({
-          title: '删除会话「' + (c.title || '未命名') + '」？',
-          danger: true, confirmText: '删除',
-        });
-        if (!ok) return;
-        try {
-          await apiFetch('/api/ai/conversations/' + c.id, { method: 'DELETE' });
-          if (currentConvId === c.id) {
-            currentConvId = null;
-            const n = $('#convName');
-            if (n) n.textContent = '新会话';
-          }
-          openConvModal();
-        } catch (err) { toast(err.message || '删除失败'); }
-      });
-      list.appendChild(row);
-    }
-  } catch (e) {
-    list.innerHTML = '<div class="trash-empty">加载失败：' + esc(e.message || '') + '</div>';
-  }
-}
+// Round65：openConvModal 已拆至独立模块 frontend/chat-history.js（支持标题/正文搜索与归档切换）。
 
 function newConversation() {
   cancelChatStream(true);

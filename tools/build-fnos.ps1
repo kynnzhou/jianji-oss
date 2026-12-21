@@ -45,6 +45,11 @@ Copy-Item (Join-Path $root 'backend\requirements-service.txt') (Join-Path $image
 # fnos.test.ps1 的「COPY 源必须在暂存里」契约闸负责防复发。
 Copy-Item (Join-Path $root 'backend\requirements-locked.txt') (Join-Path $image 'backend\requirements-locked.txt')
 Copy-Item (Join-Path $root 'frontend\*') (Join-Path $image 'frontend') -Recurse -Force
+$imageTools = Join-Path $image 'tools'
+New-Item -ItemType Directory -Path $imageTools -Force | Out-Null
+foreach ($tFile in @('instance_archive.py', 'instance_layout.py', 'instance_backup.py')) {
+    Copy-Item (Join-Path $root "tools\$tFile") (Join-Path $imageTools $tFile)
+}
 
 # Dockerfile 的 COPY 路径以仓库根为上下文；FPK 内镜像上下文需要同样的目录层级。
 # Get-Content 必须显式 -Encoding UTF8：PS 5.1 默认按 ANSI/GBK 读，UTF-8 中文

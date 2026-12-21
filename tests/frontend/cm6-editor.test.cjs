@@ -88,7 +88,7 @@ async function main() {
   for (const f of ['cm6-pure.js', 'cm6-live.js', 'cm6-ta.js', 'cm6-editor.js'])
     assert.ok(indexHtml.includes(`<script src="${f}"></script>`), `index.html 必须入列加载 ${f}`);
   const sw = fe('sw.js');
-  assert.ok(sw.includes('jianji-static-v90'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v94'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   for (const a of ["'/cm6-pure.js'", "'/cm6-live.js'", "'/cm6-ta.js'", "'/cm6-editor.js'", "'/vendor/cm6/cm6.bundle.js'"])
     assert.ok(sw.includes(a), `sw.js 预缓存必须含 ${a}`);
   const styleCss = fe('style.css');

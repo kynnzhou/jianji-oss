@@ -102,6 +102,7 @@
       </button>
       <div class="pane-head">
         <span class="pane-title">笔记本</span>
+        <button class="ghost-btn sm" id="btnRestoreHiddenBooks" hidden title="让所有笔记本重新出现在全部笔记中">全部恢复</button>
         <button class="icon-btn" id="btnAddNotebook" title="新建笔记本" aria-label="新建笔记本"><svg class="ic"><use href="#i-plus"/></svg></button>
       </div>
       <nav class="notebook-list" id="notebookList"></nav>
@@ -245,6 +246,8 @@
             <div class="editor-more-menu" id="editorMoreMenu" hidden>
               <button class="ghost-btn" id="btnExport" title="导出为 .md 文件">导出</button>
               <button class="ghost-btn" id="btnHistory" title="历史版本（每次保存自动留版本）"><svg class="ic"><use href="#i-clock"/></svg>历史版本</button>
+              <button class="ghost-btn" id="btnPunctToEn" data-punct="to-en" title="中文标点转英文标点（自动跳过代码块、链接、版本号和小数；Ctrl+Z 可撤销）">中文标点 → 英文标点</button>
+              <button class="ghost-btn" id="btnPunctToZh" data-punct="to-zh" title="英文标点转中文标点（自动跳过代码块、链接、版本号和小数；Ctrl+Z 可撤销）">英文标点 → 中文标点</button>
               <button class="ghost-btn js-ai-entry" id="btnAiAssist" title="AI 摘要与标签建议（按需生成）"><svg class="ic"><use href="#i-sparkles"/></svg>AI 摘要与标签</button>
               <div class="menu-hint" id="aiExcludeHint" hidden>已设为「不参与 AI」，这篇笔记不会发给 AI</div>
               <button class="ghost-btn" id="btnAiExclude" title="设为「不参与 AI」后，这篇笔记的标题和正文不会再发给 AI，外部应用也读不到"><svg class="ic"><use href="#i-shield"/></svg>不参与 AI</button>
@@ -408,6 +411,7 @@
           <div class="ac-pane settings-pane" id="acAi" hidden>
             <div class="settings-page-title"><h3>AI 与智能服务</h3><p>配置问答、语音速记、图片识别和语义检索。</p></div>
             <div class="modal-info" id="aiCfgStatus">正在读取 AI 服务状态…</div>
+            <section class="settings-card" id="aiSchedules" aria-label="AI 定时任务"></section>
             <section class="settings-card">
               <div class="settings-card-head"><div><h4>个人使用偏好</h4><p>这些设置只影响当前账号。</p></div></div>
               <div class="settings-grid">
@@ -509,6 +513,7 @@
           <div class="modal-info" id="attachUsage">读取中…</div>
           <button class="ghost-btn" id="btnAttachPurge" style="margin-top:6px;color:var(--danger);border-color:rgba(255,59,48,.35)" hidden>清理未引用附件</button>
         </div>
+        <div class="um-section ib-section" id="instanceBackupCard" hidden></div>
           </div>
 
           <div class="ac-pane settings-pane" id="acDev" hidden>
@@ -533,7 +538,7 @@
           </div>
         </div>
         <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count" id="mcpToolCount">16 个</span></h4>
+          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count" id="mcpToolCount">18 个</span></h4>
           <div class="modal-info">让 Claude、Cursor、Cherry Studio 等 AI 客户端直接检索、读写你的笔记（搜索、按笔记本浏览、只改一段、追加、回到上一版、按大纲分节精读）。
             <b>远程接入</b>只需一个地址加一个令牌，手机和网页版客户端都能连。</div>
 
@@ -575,6 +580,7 @@
             </div>
             <div class="mcp-hint" id="mcpSkillHint" style="margin-top:6px"></div>
           </div>
+          <div class="mcp-admin-tools" id="mcpAdminTools" hidden></div>
 
           <details class="mcp-local" id="mcpLocal" hidden>
             <summary>本地接入（在运行简记的那台电脑上，以本地程序方式连接）</summary>
@@ -825,12 +831,45 @@
     </div>
   </div>
 
-  <!-- 历史会话弹窗（阶段三） -->
+  <!-- 历史会话弹窗（Round65 升级：标题/正文搜索 + 最近/已归档切换） -->
   <div class="modal-mask" id="convModal" hidden>
     <div class="modal" id="convBox">
       <h3><svg class="ic"><use href="#i-list"/></svg> 历史会话</h3>
+      <div class="conv-head-bar">
+        <input class="modal-input" id="convSearch" placeholder="搜索会话标题或消息正文…" autocomplete="off">
+        <div class="conv-seg" role="tablist" aria-label="会话筛选">
+          <button type="button" class="on" data-conv-filter="active" role="tab" aria-selected="true">最近会话</button>
+          <button type="button" data-conv-filter="archived" role="tab" aria-selected="false">已归档</button>
+        </div>
+      </div>
       <div id="convList"></div>
       <div class="modal-actions"><button class="ghost-btn" id="btnConvClose"><svg class="ic"><use href="#i-x"/></svg>关闭</button></div>
+    </div>
+  </div>
+
+  <!-- 拖入 Markdown 文件自选处理弹窗（Round65） -->
+  <div class="modal-mask" id="dropMdModal" hidden>
+    <div class="modal drop-md-modal" role="dialog" aria-modal="true" aria-labelledby="dropMdTitle">
+      <h3 id="dropMdTitle"><svg class="ic"><use href="#i-file"/></svg> 如何处理拖入的 Markdown 文件？</h3>
+      <div class="modal-info" id="dropMdMeta">可导入成独立笔记、插入当前正文，或按附件保存。</div>
+      <div class="drop-md-choices">
+        <button type="button" class="drop-md-choice" data-drop-md-act="new">
+          <b>导入为新笔记</b>
+          <span>以文件名作标题新建笔记并打开，不改动当前正在编辑的笔记</span>
+        </button>
+        <button type="button" class="drop-md-choice" data-drop-md-act="insert">
+          <b>插入到当前笔记光标处</b>
+          <span>直接插入 Markdown 正文，单步 Ctrl+Z 可撤销</span>
+        </button>
+        <button type="button" class="drop-md-choice" data-drop-md-act="attach">
+          <b>作为附件上传并插入链接</b>
+          <span>保存到附件目录，在光标处插入 [文件名](链接)</span>
+        </button>
+      </div>
+      <div class="modal-actions drop-md-foot">
+        <label class="drop-md-remember"><input type="checkbox" id="dropMdRemember"> 记住本次选择，下次直接执行</label>
+        <button type="button" class="ghost-btn" data-drop-md="cancel">取消</button>
+      </div>
     </div>
   </div>
 
@@ -873,12 +912,17 @@
   <script src="cm6-ta.js"></script>
   <script src="cm6-editor.js"></script>
   <script src="core.js"></script>
+  <script src="pinyin.js"></script>
+  <script src="punctuation.js"></script>
   <script src="ui.js"></script>
   <script src="api.js"></script>
   <script src="store.js"></script>
   <script src="draft-recovery.js"></script>
   <script src="note-sync.js"></script>
   <script src="wikilinks.js"></script>
+  <script src="reading-preferences.js"></script>
+  <script src="reading-state.js"></script>
+  <script src="reading-ui.js"></script>
   <script src="render.js"></script>
   <script src="note-uploads.js"></script>
   <script src="history-diff.js"></script>
@@ -887,15 +931,19 @@
   <script src="mcp-remote.js"></script>
   <script src="mcp-safety.js"></script>
   <script src="mcp-write-log.js"></script>
+  <script src="mcp-tools-admin.js"></script>
   <script src="clip-bridge.js"></script>
   <script src="import.js"></script>
   <script src="ai-embeddings.js"></script>
   <script src="chat.js"></script>
+  <script src="chat-history.js"></script>
   <script src="ai-models.js"></script>
   <script src="ai-personal.js"></script>
   <script src="ai-test.js"></script>
   <script src="ai-admin-limits.js"></script>
   <script src="ai-instructions.js"></script>
+  <script src="ai-schedules.js"></script>
+  <script src="instance-backup.js"></script>
   <script src="ai-agent.js"></script>
   <script src="agent-stream.js"></script>
   <script src="ai-entry.js"></script>
@@ -952,5 +1000,9 @@
       <div class="modal-actions"><button class="ghost-btn" id="btnHelpClose">关闭</button></div>
     </div>
   </div>
+  <dialog id="diagram" aria-label="Mermaid 图表">
+    <header class="editor-header"><b>Mermaid 图表</b><button type="button" class="ghost-btn" id="diagramZoomOut" title="缩小图表">缩小</button><output id="diagramZoomPct">100%</output><button type="button" class="ghost-btn" id="diagramZoomIn" title="放大图表">放大</button><button type="button" class="ghost-btn" id="diagramZoomReset" title="让图表完整显示">适应窗口</button><button type="button" class="ghost-btn editor-actions" id="diagramClose" title="关闭全屏图表（Esc）" autofocus>退出全屏</button></header>
+    <div id="diagramViewport" tabindex="0" aria-label="图表，可滚动查看"></div>
+  </dialog>
 </body>
 </html>

@@ -124,7 +124,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             hit: hit,
                             query: _ctrl.text.trim(),
                             onOpen: () => Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => EditorScreen(noteId: hit.id),
+                              builder: (_) => EditorScreen(
+                                noteId: hit.id,
+                                initialSearchQuery: _ctrl.text.trim(),
+                                initialSearchScope: _scope,
+                              ),
                             )),
                           );
                         },

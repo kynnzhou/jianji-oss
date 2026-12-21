@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import stat
+import sys
 import time
 from contextlib import closing
 from dataclasses import dataclass
@@ -39,6 +40,13 @@ def version_tuple(value):
 
 def supported():
     # Keep the schema ceiling in sync without executing module-level init_db().
+    if getattr(sys, 'frozen', False):
+        main_mod = sys.modules.get('__main__') or sys.modules.get('main')
+        app = getattr(main_mod, 'APP_VERSION', None)
+        schema = getattr(main_mod, 'DB_SCHEMA_VERSION', None)
+        if isinstance(app, str) and isinstance(schema, int):
+            version_tuple(app)
+            return app, schema
     app = (REPO / 'VERSION').read_text(encoding='utf-8-sig').strip()
     version_tuple(app)
     source = (REPO / 'backend/main.py').read_text(encoding='utf-8-sig')

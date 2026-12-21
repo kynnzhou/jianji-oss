@@ -125,3 +125,28 @@ function openHlPalette(anchorBtn) {
     document.addEventListener('keydown', _hlEsc, true);
   }, 0);
 }
+
+/* ------------------------- Round65：中英标点智能转换 -------------------------
+ * 对照稿：design/round65-enhancements.html；纯逻辑单源在 frontend/punctuation.js。
+ * 有选区只转选区，无选区转整篇；走 JJEd.replaceRange 保证 CM6 单步 Ctrl+Z 撤销。
+ * --------------------------------------------------------------------------- */
+function convertEditorPunctuation(mode) {
+  if (mode !== 'to-en' && mode !== 'to-zh') return;
+  if (!JJEd.has()) { toast('先选择或新建一篇笔记'); return; }
+  if (typeof convertPunctuation !== 'function') { toast('标点转换模块未加载'); return; }
+  const full = JJEd.getText();
+  const sel = JJEd.getSel();
+  const hasSel = sel && sel.end > sel.start;
+  const start = hasSel ? sel.start : 0;
+  const end = hasSel ? sel.end : full.length;
+  const src = full.slice(start, end);
+  const next = convertPunctuation(src, mode);
+  const label = mode === 'to-en' ? '中文标点 → 英文标点' : '英文标点 → 中文标点';
+  if (next === src) {
+    toast('未发现可转换的' + (mode === 'to-en' ? '中文' : '英文') + '标点');
+    return;
+  }
+  JJEd.replaceRange(start, end, next, start + next.length, start + next.length);
+  afterToolbarEdit();
+  toast('已完成' + label + (hasSel ? '（所选范围，Ctrl+Z 可撤销）' : '（整篇，Ctrl+Z 可撤销）'));
+}

@@ -12,8 +12,9 @@
 设了「不参与 AI」的笔记读不到（开放 API 同一规则）。只读令牌（Round54）用不了写工具：
 远程接入下连工具清单里都不列，强行调用也会被拒。
 
-可用工具（16 个）：search_notes / list_notes / notes_by_notebook / list_notebooks / list_tags /
+可用工具（18 个）：search_notes / list_notes / notes_by_notebook / list_notebooks / list_tags /
 get_note（可传 section 按大纲节号精读）/ get_note_outline / list_note_versions（历史版本）/
+list_attachments（列出笔记引用的附件）/ read_attachment（分片读取文本或 PDF 附件）/
 create_note / update_note（可移动笔记本、整组改标签）/ replace_in_note（只改一段）/ tag_note
 （增量加/删标签）/ append_to_note（末尾追加）/ delete_note（进回收站）/ restore_note（回收站恢复，
 AI 误删可即时撤销）/ revert_note（回到上一版或指定版本，改错了可撤销）。
@@ -41,10 +42,20 @@ from starlette.exceptions import HTTPException
 from mcp_skills import SKILL_URI, JianjiSkills, LegacyExtensionCapabilities
 
 _log = logging.getLogger("jianji.mcp")
+_TOOL_DOCS: dict[str, str] = {}
+
+
+def describe_tools() -> list[dict]:
+    """返回全部 MCP 工具的元数据（名称、是否写工具、中文说明），供管理端开关列表单源消费。"""
+    return [
+        {"name": n, "isWrite": n in WRITE_TOOLS, "description": _TOOL_DOCS.get(n, "")}
+        for n in TOOL_NAMES
+    ]
 
 TOOL_NAMES = (
     "search_notes", "list_notes", "notes_by_notebook", "list_notebooks", "list_tags",
-    "get_note", "get_note_outline", "list_note_versions", "create_note", "update_note",
+    "get_note", "get_note_outline", "list_note_versions", "list_attachments", "read_attachment",
+    "create_note", "update_note",
     "replace_in_note", "tag_note", "append_to_note", "delete_note", "restore_note", "revert_note",
 )
 
@@ -104,6 +115,12 @@ class OpenApi:
         raise NotImplementedError
 
     def versions(self, note_id: str) -> dict:
+        raise NotImplementedError
+
+    def note_attachments(self, note_id: str) -> dict:
+        raise NotImplementedError
+
+    def read_attachment(self, note_id: str, filename: str, offset: int = 0, max_chars: int = 8000) -> dict:
         raise NotImplementedError
 
     def create_note(self, title: str, content: str, tags: list) -> dict:
@@ -206,6 +223,14 @@ class HttpApi(OpenApi):
     def versions(self, note_id):
         return self._call("GET", self._note_path(note_id) + "/revisions")
 
+    def note_attachments(self, note_id):
+        return self._call("GET", self._note_path(note_id) + "/attachments")
+
+    def read_attachment(self, note_id, filename, offset=0, max_chars=8000):
+        qs = urllib.parse.urlencode({"offset": max(0, int(offset)), "max_chars": max(1, min(int(max_chars), 16000))})
+        return self._call("GET", self._note_path(note_id) + "/attachments/"
+                          + urllib.parse.quote(str(filename), safe="") + "/text?" + qs)
+
     def create_note(self, title, content, tags):
         return self._call("POST", "/api/open/v1/notes", {"title": title, "content": content, "tags": tags or []})
 
@@ -278,6 +303,12 @@ class InProcessApi(OpenApi):
 
     def versions(self, note_id):
         return self._run(self.svc.open_revisions, note_id)
+
+    def note_attachments(self, note_id):
+        return self._run(self.svc.open_note_attachments, note_id)
+
+    def read_attachment(self, note_id, filename, offset=0, max_chars=8000):
+        return self._run(self.svc.open_read_attachment, note_id, filename, offset=offset, max_chars=max_chars)
 
     def create_note(self, title, content, tags):
         return self._run(self.svc.open_create, self.svc.OpenNoteCreate(title=title, content=content, tags=tags or []))
@@ -370,6 +401,8 @@ def register_tools(server: MCPServer, api_of: Callable[[Context | None], OpenApi
             registered = _tool_error(body)
             server.add_tool(registered, name=fn.__name__, **options)
             tools[fn.__name__] = registered
+            first_line = (fn.__doc__ or "").strip().splitlines()[0] if fn.__doc__ else ""
+            _TOOL_DOCS[fn.__name__] = first_line
             return fn
         return deco
 
@@ -434,6 +467,20 @@ def register_tools(server: MCPServer, api_of: Callable[[Context | None], OpenApi
         return _dumps([{"id": v["id"], "title": str(v.get("title") or "")[:60], "charLen": v.get("charLen"),
                         "createdAt": v.get("createdAt"), "source": v.get("sourceText") or v.get("source")}
                        for v in items[:max(1, min(limit, 50))]])
+
+    @register(**_READ_ONLY)
+    def list_attachments(note_id: str, ctx: Context | None = None) -> str:
+        """列出某篇笔记引用的附件清单（文件名、大小、MIME、是否可读文本/PDF 与访问地址）。"""
+        d = api_of(ctx).note_attachments(note_id)
+        return _dumps({"noteId": d.get("noteId"), "items": d.get("items", [])})
+
+    @register(**_READ_ONLY)
+    def read_attachment(note_id: str, filename: str, offset: int = 0, max_chars: int = 8000,
+                        ctx: Context | None = None) -> str:
+        """分片读取笔记中某个文本或 PDF 附件的内容（支持 offset/max_chars 翻页；图片与二进制仅返回说明）。"""
+        d = api_of(ctx).read_attachment(note_id, filename, max(0, int(offset)), max(1, min(int(max_chars), 16000)))
+        return _dumps({k: d.get(k) for k in ("filename", "mime", "totalChars", "offset", "returnedChars",
+                                             "truncated", "nextOffset", "content")})
 
     @register(**_REVERSIBLE_WRITE)
     def create_note(title: str, content: str = "", tags: list[str] | None = None,

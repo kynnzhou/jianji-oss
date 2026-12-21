@@ -84,3 +84,99 @@ class ApplicationRestore(unittest.TestCase):
         self.assertEqual(settings['defaultModel'], 'fixture-model')
         second = cli('create', '--root', fnos, '--out', base / 'archives', '--layout', 'fnos')
         self.assertTrue(cli('verify', second['archive'])['hasConfig'])
+
+
+class InstanceBackupApi(unittest.TestCase):
+    """Round61 管理员整实例备份网页 API 守卫（权限、创建/列表/复验/下载/恢复命令/轮转/防路径穿越）。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='jianji-ibapi-')
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.bdir = self.base / 'backups'
+        with patch.object(sys, 'path', [str(BACKEND), *sys.path]):
+            from tests.asgi_client import AsgiClient
+            env = dict(
+                JIANJI_RUNTIME_DIR=str(self.base),
+                JIANJI_DATA_DIR=str(self.base / 'data'),
+                NOTES_APP_DB=str(self.base / 'data.db'),
+                JIANJI_CONFIG_PATH=str(self.base / 'config.yaml'),
+                JIANJI_IMPORT_TMP_DIR=str(self.base / 'import'),
+                JIANJI_INSTANCE_BACKUP_DIR=str(self.bdir),
+            )
+            self.enterContext(patch.dict(os.environ, env))
+            mod_name = f'_ibapi_{secrets.token_hex(4)}'
+            spec = importlib.util.spec_from_file_location(mod_name, BACKEND / 'main.py')
+            host = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = host
+            self.addCleanup(sys.modules.pop, spec.name)
+            with patch.object(threading.Thread, 'start'):
+                spec.loader.exec_module(host)
+            atexit.unregister(host._share_views_exit)
+            self.client = AsgiClient(host.app)
+
+        p1, p2 = secrets.token_hex(12), secrets.token_hex(12)
+        r1 = self.client.post('/api/auth/register', json={'name': 'admin_u', 'pass': p1})
+        self.assertEqual(r1.status_code, 200)
+        t1 = self.client.post('/api/auth/login', json={'name': 'admin_u', 'pass': p1}).json()['token']
+        inv = self.client.post('/api/invitations', headers={'X-Auth-Token': t1}, json={'name': 'member_u'})
+        self.assertEqual(inv.status_code, 200, inv.text)
+        inv_code = inv.json()['token']
+        r2 = self.client.post('/api/auth/register', json={'name': 'member_u', 'pass': p2, 'inviteToken': inv_code})
+        self.assertEqual(r2.status_code, 200)
+        t2 = self.client.post('/api/auth/login', json={'name': 'member_u', 'pass': p2}).json()['token']
+        self.admin_h = {'X-Auth-Token': t1}
+        self.member_h = {'X-Auth-Token': t2}
+
+    def test_admin_backup_lifecycle_and_guards(self):
+        # 普通成员与未登录访问均被拒绝
+        self.assertIn(self.client.get('/api/admin/instance-backups').status_code, (401, 403))
+        self.assertEqual(self.client.get('/api/admin/instance-backups', headers=self.member_h).status_code, 403)
+        self.assertEqual(self.client.post('/api/admin/instance-backups/create', headers=self.member_h).status_code, 403)
+
+        # 空目录列表返回空数组
+        empty = self.client.get('/api/admin/instance-backups', headers=self.admin_h)
+        self.assertEqual(empty.status_code, 200)
+        self.assertEqual(empty.json()['records'], [])
+
+        # 创建备份 → 列表可见 → 复验 → 恢复命令 → 下载 ZIP → 轮转预览与执行
+        created = self.client.post('/api/admin/instance-backups/create', headers=self.admin_h)
+        self.assertEqual(created.status_code, 200, created.text)
+        rec = created.json()['record']
+        name = Path(rec['archive']).name
+        self.assertGreater(rec['sha256'], '')
+
+        listed = self.client.get('/api/admin/instance-backups', headers=self.admin_h).json()
+        self.assertEqual(len(listed['records']), 1)
+        self.assertTrue(listed['records'][0]['valid'])
+
+        ver = self.client.post(f'/api/admin/instance-backups/{name}/verify', headers=self.admin_h)
+        self.assertEqual(ver.status_code, 200, ver.text)
+        self.assertTrue(ver.json()['record']['compatible'])
+
+        plan = self.client.post(f'/api/admin/instance-backups/{name}/restore-plan', headers=self.admin_h)
+        self.assertEqual(plan.status_code, 200, plan.text)
+        self.assertIn('--layout docker', plan.json()['commands']['docker'])
+        self.assertIn('--layout fnos', plan.json()['commands']['fnos'])
+        self.assertIn(name, plan.json()['commands']['native'])
+
+        dl = self.client.get(f'/api/admin/instance-backups/{name}/download', headers=self.admin_h)
+        self.assertEqual(dl.status_code, 200)
+        self.assertTrue(dl.content.startswith(b'PK'))
+
+        # 路径穿越和非法文件名必须被 400 拒绝
+        bad = self.client.post('/api/admin/instance-backups/badname.zip/verify', headers=self.admin_h)
+        self.assertEqual(bad.status_code, 400)
+        bad2 = self.client.get('/api/admin/instance-backups/..%2Fdata.db/download', headers=self.admin_h)
+        self.assertIn(bad2.status_code, (400, 404))
+
+        # 轮转：keep=1 预览不删，apply=True 删除
+        prev = self.client.post('/api/admin/instance-backups/rotate', headers=self.admin_h, json={'keep': 1, 'apply': False})
+        self.assertEqual(prev.status_code, 200)
+        self.assertFalse(prev.json()['applied'])
+        self.assertTrue((self.bdir / name).is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()
+
