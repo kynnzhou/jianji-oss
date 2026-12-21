@@ -51,6 +51,9 @@ RUN python -m pip install -i ${PIP_INDEX} \
 COPY backend/ /opt/jianji/backend/
 COPY frontend/ /opt/jianji/frontend/
 COPY VERSION /opt/jianji/VERSION
+# 整实例备份工具随镜像分发（管理员的实例备份页面在进程内调用它）；本文件在开源仓独立维护，
+# 私有开发仓 Dockerfile 增减 COPY 时这里要同步对齐。.dockerignore 为这三个文件留了 ! 例外。
+COPY tools/instance_archive.py tools/instance_layout.py tools/instance_backup.py /opt/jianji/tools/
 COPY LICENSE THIRD-PARTY-NOTICES.md /opt/jianji/
 COPY licenses/ /opt/jianji/licenses/
 

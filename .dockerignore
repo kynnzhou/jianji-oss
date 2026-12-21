@@ -29,7 +29,14 @@ node_modules
 packaging
 tests
 backend/tests
-tools
+# tools 目录默认整个排除（上下文瘦身）；但 Dockerfile 会 COPY 的 instance 工具必须放行——
+# 云端 image 流水线从仓库根构建（fnOS 现场构建走独立暂存目录，不受本文件影响）。
+# v1.0.50 run 50705458891 裸 `tools` 把这三个文件挡在上下文外，x86 构建在 COPY 一步红掉。
+# image.test.ps1 的契约守卫会核对：Dockerfile COPY 的每个 tools 源在这里都有 `!` 例外。
+tools/*
+!tools/instance_archive.py
+!tools/instance_layout.py
+!tools/instance_backup.py
 **/*.log
 **/.DS_Store
 # 更新清单签名私钥（.gitignore 已挡 git，这里挡 docker build context——compose 构建上下文是仓库根）

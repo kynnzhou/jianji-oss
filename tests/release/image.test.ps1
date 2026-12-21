@@ -29,6 +29,18 @@ Pass ($dockerfile.Contains('FROM ${BASE_IMAGE}')) 'Dockerfile 必须使用 BASE_
 Pass ($dockerfile.Contains('ARG PIP_INDEX=')) '依赖索引必须可由构建者配置'
 Pass ($dockerfile.Contains('--require-hashes --requirement')) 'Python 依赖必须通过哈希锁安装'
 Pass ($dockerfile.Contains('USER 10001:10001')) '容器必须切换到非 root 用户'
+Pass ($dockerfile.Contains('COPY tools/instance_archive.py tools/instance_layout.py tools/instance_backup.py /opt/jianji/tools/')) 'Docker 镜像必须带整实例备份工具（管理员的实例备份页面依赖它）'
+# .dockerignore 整体排除 tools 时，Dockerfile 要复制进镜像的工具文件会被挡在构建上下文外，
+# 本机看不出来、到云端从仓库根构建才失败（私有仓 v1.0.50 run 50705458891）。每个 COPY 的 tools 源都必须有 ! 例外。
+$dockerignore = Get-Content (Join-Path $root '.dockerignore') -Raw -Encoding UTF8
+Pass (-not ($dockerignore -match '(?m)^tools\s*$')) '.dockerignore 不得整体排除 tools 目录（要排除请用 tools/* 并为要复制的文件加 ! 例外）'
+foreach ($m in [regex]::Matches($dockerfile, '(?m)^COPY\s+(.+?)\s+\S+\s*$')) {
+    foreach ($src in ($m.Groups[1].Value -split '\s+')) {
+        if ($src -match '^tools/.+') {
+            Pass ($dockerignore -match "(?m)^!$([regex]::Escape($src))\s*$") ".dockerignore 缺少 $src 的 ! 例外：构建时文件不在上下文里，镜像构建会失败"
+        }
+    }
+}
 
 $updateCheck = Get-Content (Join-Path $root 'backend\update_check.py') -Raw -Encoding UTF8
 Pass ($updateCheck.Contains('"serverPlatform": deploy_kind.current()')) '更新检查必须从 deploy_kind 读取部署形态'
