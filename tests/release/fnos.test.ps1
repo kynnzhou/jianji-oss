@@ -277,9 +277,16 @@ Assert-True (Test-Path (Join-Path $root '.build\fnos\jianji\app\docker\image\fro
 # （2026-10-01 1.0.14 出包实测踩坑：requirements-locked.txt 漏暂存）。
 $imageDir = Join-Path $root '.build\fnos\jianji\app\docker\image'
 $stagedDockerfile = Get-Content (Join-Path $imageDir 'Dockerfile') -Raw -Encoding UTF8
-foreach ($m in [regex]::Matches($stagedDockerfile, '(?m)^COPY\s+([^\s]+)')) {
-    $copySrc = $m.Groups[1].Value.TrimStart('/')
-    Assert-True (Test-Path (Join-Path $imageDir $copySrc)) "Dockerfile COPY 源不在 FPK 暂存里：$copySrc"
+# 一行 COPY 可以带多个源（最后一个 token 是目标位置）。此前只核每行的第一个源，
+# 后面的源漏暂存照样放行——开源仓的 `COPY LICENSE THIRD-PARTY-NOTICES.md …` 就是这样漏掉的（2026-12-22）。
+foreach ($m in [regex]::Matches($stagedDockerfile, '(?m)^COPY\s+([^\r\n]+)')) {
+    $copyTokens = @($m.Groups[1].Value.Trim() -split '\s+' | Where-Object { $_ -and -not $_.StartsWith('--') })
+    $copySources = @($copyTokens | Select-Object -First ([Math]::Max(0, $copyTokens.Count - 1)))
+    Assert-True ($copySources.Count -gt 0) "Dockerfile COPY 行没有可识别的源（JSON 写法等）：$($m.Value.Trim())"
+    foreach ($copySrc in $copySources) {
+        $copySrc = $copySrc.TrimStart('/')
+        Assert-True (Test-Path (Join-Path $imageDir $copySrc)) "Dockerfile COPY 源不在 FPK 暂存里：$copySrc"
+    }
 }
 
 # 版本串单源核对（2026-09-30 审计 D3）：VERSION 是唯一真源，而 compose 镜像标签与

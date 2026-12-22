@@ -51,6 +51,16 @@ foreach ($tFile in @('instance_archive.py', 'instance_layout.py', 'instance_back
     Copy-Item (Join-Path $root "tools\$tFile") (Join-Path $imageTools $tFile)
 }
 
+# 许可证材料：开源仓的 Dockerfile 还会 COPY LICENSE、第三方声明与 licenses/（私有仓的 Dockerfile
+# 不 COPY，带上只是包里多两个小文件，不进镜像）。仓库根有才带、没有就跳过——漏了的话本机一切正常，
+# 要等开源仓用户把手动包装到 NAS 上构建镜像时才报错（2026-12-22 发现）。
+foreach ($licenseItem in @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'licenses')) {
+    $licensePath = Join-Path $root $licenseItem
+    if (Test-Path -LiteralPath $licensePath) {
+        Copy-Item -LiteralPath $licensePath -Destination (Join-Path $image $licenseItem) -Recurse -Force
+    }
+}
+
 # Dockerfile 的 COPY 路径以仓库根为上下文；FPK 内镜像上下文需要同样的目录层级。
 # Get-Content 必须显式 -Encoding UTF8：PS 5.1 默认按 ANSI/GBK 读，UTF-8 中文
 # （注释、manifest 应用名、cmd 脚本 fail 消息）会被双重转码成乱码固化进 FPK。

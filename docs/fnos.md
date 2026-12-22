@@ -7,7 +7,7 @@
 - `Dockerfile`：简记 Linux 多架构镜像定义，基础镜像支持 amd64 与 arm64。
 - `compose.yaml`：普通 Docker/Compose 本地验证入口，宿主端口为 `18000`。
 - `packaging/fnos/`：fnOS FPK 模板，包括 manifest、资源声明、桌面入口、生命周期和卸载策略。
-- `tools/build-fnos.ps1`：把当前源码复制到隔离的 `.build/fnos/jianji` 打包目录，再调用官方 `fnpack`。
+- `tools/build-fnos.ps1`：把当前源码复制到隔离的 `.build/fnos/jianji` 打包目录，再调用官方 `fnpack`。仓库根有 `LICENSE`、`THIRD-PARTY-NOTICES.md`、`licenses/` 时一并带入（开源仓的 `Dockerfile` 会用到它们）；`tests/release/fnos.test.ps1` 会核对 `Dockerfile` 里每一行 `COPY` 的每个源都在打包目录里。
 
 当前开发包会在飞牛安装阶段从 FPK 内的源码构建本机架构镜像，因此首次安装需要联网拉取 Python 基础镜像和依赖。正式公开发布前，应在确定镜像仓库后由 CI 预构建并发布 amd64/arm64 多架构镜像，再让 FPK 固定引用与产品版本一致的镜像标签。
 
