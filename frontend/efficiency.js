@@ -553,7 +553,7 @@ async function liveRefresh() {
     // 都会 bump（2026-09-24 用户「没有其他设备也弹」）。只有指纹真的不同——本地
     // 不知道的内容变化——才提示，其余静默刷新。
     if (liveSyncError) { liveSyncError = false; connUpdate(); } // 拉到了：退出 error 态
-    if (_liveFp(state.notes, state.notebooks) !== before) toast('已同步其他设备的更新');
+    if (_liveFp(state.notes, state.notebooks) !== before) toastBackground('已同步其他设备的更新');
   } catch (e) {
     // 拉全量失败不能静默（红线⑩）：同步指示器进 error 态，下一个事件/手动重试再拉
     liveSyncError = true;

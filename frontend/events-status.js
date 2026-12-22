@@ -4,12 +4,44 @@
  * ========================================================================= */
 'use strict';
 
+/* 2026-12-22 飞牛商店审核整改实测发现：后台刷新弹的「已同步其他设备的更新」会把带「撤销」按钮的提示
+ * 整个顶掉——落在刚删笔记之后，撤销入口就被抹掉了。
+ * 现在分两类（守卫：tests/frontend/toast-priority.test.cjs）：
+ *  - 后台通知（toastBackground）：不是用户当前操作的结果。动作提示显示期间只留最后一条暂存，
+ *    等动作提示结束（点掉或到时）再显示；
+ *  - 用户自己操作的结果提示（toast）：照旧立即显示、该顶就顶——反馈必须及时。首版写成「一律让位」，
+ *    被 note-ai-exclusion 守卫抓到会把用户自己操作的失败提示压后 8 秒。 */
+let toastHeld = null; // 动作提示期间暂存的后台通知（只留最后一条）
+
 function toast(msg) {
   const t = $('#toast');
+  toastHeld = null; // 用户已经有了更新的反馈，之前暂存的后台通知不再补显
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* 后台通知：与 toast 的区别只有一点——带动作的提示显示期间不顶掉它 */
+function toastBackground(msg) {
+  if (toastHolding()) { toastHeld = msg; return; }
+  toast(msg);
+}
+
+/* 当前这条提示是不是带动作的（撤销按钮还在页面里） */
+function toastHolding() {
+  const el = $('#toast');
+  return !!(el && el.querySelector('.toast-act'));
+}
+
+/* 结束一条动作提示：收起、清掉按钮，再把暂存的后台通知显示出来 */
+function endActionToast(el) {
+  clearTimeout(toastTimer);
+  el.classList.remove('show');
+  el.textContent = '';
+  const held = toastHeld;
+  toastHeld = null;
+  if (held !== null) toast(held);
 }
 
 function scheduleListRefresh() {
@@ -121,12 +153,12 @@ function toastAction(msg, actionLabel, fn) {
   const btn = document.createElement('button');
   btn.className = 'toast-act';
   btn.textContent = actionLabel;
-  btn.addEventListener('click', () => { clearTimeout(toastTimer); el.classList.remove('show'); fn(); });
+  btn.addEventListener('click', () => { endActionToast(el); fn(); });
   el.appendChild(span);
   el.appendChild(btn);
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 8000);
+  toastTimer = setTimeout(() => endActionToast(el), 8000);
 }
 
 /* ==================== 第十轮：搜索跳转 + 侧栏后退（2026-09-21） ==================== */

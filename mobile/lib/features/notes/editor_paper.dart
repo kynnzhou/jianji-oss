@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:markdown_widget/markdown_widget.dart';
 
+import '../../core/attachment_open_feedback.dart';
+import '../../core/markdown_media.dart';
 import '../../core/safe_link.dart';
 import '../../core/theme.dart';
+import '../auth/auth_controller.dart';
 import 'editor_draft.dart';
 import 'editor_meta.dart';
 import 'editor_search_bar.dart';
@@ -17,7 +19,6 @@ class EditorPaper extends StatelessWidget {
     required this.preview,
     required this.isDark,
     required this.isNewNote,
-    required this.resolveContent,
   });
 
   final EditorDraft draft;
@@ -25,7 +26,6 @@ class EditorPaper extends StatelessWidget {
   final bool preview;
   final bool isDark;
   final bool isNewNote;
-  final String Function() resolveContent;
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +59,17 @@ class EditorPaper extends StatelessWidget {
               child: preview
                   ? SingleChildScrollView(
                       controller: nav.scroll,
-                      child: MarkdownBlock(
-                        data: draft.content.text.trim().isEmpty ? '（空）' : resolveContent(),
-                        config: safeMarkdownConfig(context, isDark),
-                      ),
+                      // 自己服务器上的附件链接走应用内打开（带登录态下载 + 提示），不进系统浏览器
+                      child: Builder(builder: (context) {
+                        final api = apiOf(context);
+                        return JianjiMarkdown(
+                          // 相对的附件地址由 JianjiMarkdown 统一拼成完整地址（core/attachment_url.dart）
+                          data: draft.content.text.trim().isEmpty ? '（空）' : draft.content.text,
+                          config: safeMarkdownConfig(context, isDark,
+                              api: api, openAttachment: attachmentOpenerFor(context, api)),
+                          api: api,
+                        );
+                      }),
                     )
                   : draft.title.text.isEmpty && draft.content.text.isEmpty && draft.tags.isEmpty
                       ? EditorEmptyTeaching(onTap: () => draft.contentFocus.requestFocus())

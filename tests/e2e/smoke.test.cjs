@@ -209,6 +209,55 @@ async function main() {
     await expect(sharePage.locator('#card .md-table td')).toHaveText(['甲', '乙']);
     assert.deepEqual(shareRequests, [baseUrl + '/api/public/notes/' + shareResult.token]);
     assert.equal(await sharePage.locator('meta[name="robots"]').getAttribute('content'), 'noindex,nofollow,noarchive');
+
+    // 2026-12-22 飞牛商店审核整改：附件下载要登录且归本人。分享页里的图片经「分享专用地址」取，
+    // 匿名访客照常能看到；私有附件地址本身对访客仍然要登录。
+    const pngUpload = await page.request.post(baseUrl + '/api/attachments/e2e.png', {
+      data: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+      headers: { 'X-Jianji-CSRF': '1', 'Content-Type': 'image/png' },
+    });
+    assert.equal(pngUpload.status(), 200, '登录用户上传图片应成功');
+    const attachUrl = (await pngUpload.json()).url;
+    assert.equal((await visitor.request.get(baseUrl + attachUrl)).status(), 401, '私有附件地址对未登录访客应 401');
+    // 用一篇独立的新笔记验证分享页图片与带密码分享——不改上面那篇（它后面还要被删除；在应用背后
+    // 改一篇笔记的内容，应用会按「删除前已被别处改动」的保护取消那次删除）。
+    const imageNote = { id: 'e2e-share-image', notebookId: sharedNote.notebookId, title: '端到端分享图文',
+      content: '图文笔记\n\n![端到端图](' + attachUrl + ')', tags: [], createdAt: Date.now(), updatedAt: Date.now() };
+    const createdNote = await page.request.post(baseUrl + '/api/notes/sync', {
+      headers: { 'X-Jianji-CSRF': '1' }, data: { upsertNotes: [imageNote] } });
+    assert.equal(createdNote.status(), 200, '新建带图笔记应成功');
+    const imageShare = await page.request.post(baseUrl + '/api/notes/' + imageNote.id + '/share',
+      { headers: { 'X-Jianji-CSRF': '1' } }).then(r => r.json());
+    assert.ok(imageShare.token, '带图笔记的分享应成功');
+    const imagePage = await visitor.newPage();
+    await imagePage.goto(baseUrl + '/share.html?t=' + encodeURIComponent(imageShare.token));
+    const sharedImage = imagePage.locator('#card img');
+    await expect(sharedImage).toBeVisible();
+    assert.ok((await sharedImage.getAttribute('src')).startsWith('/api/public/notes/' + imageShare.token + '/attachments/'),
+      '分享页图片应走分享专用地址：' + await sharedImage.getAttribute('src'));
+    assert.ok(await sharedImage.evaluate(img => img.complete && img.naturalWidth > 0), '匿名访客应能看到分享页里的图片');
+
+    // 带密码的分享：密码框 → 输错有提示且不丢密码框 → 输对才见正文与图片。
+    // 2026-09-30 起密码框被「分享内容加载失败」覆盖（share.js 的 401 分支被当成业务失败），这两条在修复前必红。
+    const passShare = await page.request.post(baseUrl + '/api/notes/' + imageNote.id + '/share',
+      { headers: { 'X-Jianji-CSRF': '1' }, data: { password: 'e2e-secret' } });
+    assert.equal(passShare.status(), 200, '给分享设密码应成功');
+    await imagePage.reload();
+    await expect(imagePage.locator('#passInput')).toBeVisible({ timeout: 10000 });
+    await expect(imagePage.locator('#card')).not.toContainText('加载失败');
+    await imagePage.locator('#passInput').fill('wrong-pass');
+    await imagePage.locator('#passInput').press('Enter');
+    await expect(imagePage.locator('#card')).toContainText('访问密码错误');
+    await expect(imagePage.locator('#passInput')).toBeVisible({ timeout: 10000 });
+    assert.equal(await imagePage.locator('#card img').count(), 0, '密码不对时不应出现任何图片');
+    await imagePage.locator('#passInput').fill('e2e-secret');
+    await imagePage.locator('#passInput').press('Enter');
+    await expect(imagePage.locator('#card')).toContainText('图文笔记');
+    const lockedImage = imagePage.locator('#card img');
+    await expect(lockedImage).toBeVisible();
+    assert.match(await lockedImage.getAttribute('src'), /[?&]p=\d+\.[0-9a-f]{64}$/, '带密码分享的图片地址应带短效签名');
+    assert.ok(await lockedImage.evaluate(img => img.complete && img.naturalWidth > 0), '密码正确后分享页图片应能加载');
+
     await page.request.delete(baseUrl + '/api/notes/' + sharedNote.id + '/share',
       { headers: { 'X-Jianji-CSRF': '1' } });
     await sharePage.reload();
@@ -216,6 +265,10 @@ async function main() {
     await visitor.close();
 
     await page.locator('#searchInput').fill('');
+    // 上面「端到端分享图文」是在应用背后用接口建的。应用收到服务器通知后，会把刷新排到 20 秒节流窗口的
+    // 末尾再做，刷完弹普通提示「已同步其他设备的更新」——而普通提示会把带「撤销」按钮的提示整个顶掉。
+    // 先等列表里出现这篇笔记（= 那次刷新已经做完），下面「删除→撤销」才不会被它撞上（实测约一半概率）。
+    await expect(page.locator('.note-item').filter({ hasText: '端到端分享图文' })).toBeVisible({ timeout: 45000 });
     const deletableRow = page.locator('.note-item').filter({ hasText: '端到端速记内容' });
     await deletableRow.click({ button: 'right' });
     await page.locator('.ctx-it').filter({ hasText: /^删除$/ }).click();
@@ -664,7 +717,9 @@ async function main() {
 // run#29 Esc 关菜单——两轮各挂在不同的交互点，均无法本机复现），整轮重试一次容错：
 // main() 每轮自建隔离服务/临时库并在 finally 全量清理，重试即干净环境。
 const runOnce = (label) => main().catch(error => {
-  console.error(`[smoke] ${label} 失败：`, error && error.message ? String(error.message).split('\n')[0] : error);
+  // 默认只报首行；排查偶发失败时设 SMOKE_VERBOSE=1 看完整调用日志（卡在哪个定位器上）
+  const brief = error && error.message ? String(error.message) : error;
+  console.error(`[smoke] ${label} 失败：`, process.env.SMOKE_VERBOSE ? brief : String(brief).split('\n')[0]);
   throw error;
 });
 runOnce('首轮').catch(() => {

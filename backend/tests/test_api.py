@@ -1099,11 +1099,15 @@ class TestZ_Phase1(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         url = r.json()["url"]
         self.assertRegex(url, r"^/attachments/\d{6}/[0-9a-f]{32}\.png$")
-        # 匿名可下载（能力凭证 URL）：200 + nosniff
-        got = self.client.get(url)
+        # 2026-12-22 飞牛商店审核整改：不再「地址即凭证」——匿名 401；本人 200 + nosniff + 只存本人浏览器
+        self.assertEqual(self.client.get(url).status_code, 401)
+        got = self.client.get(url, headers=self.H)
         self.assertEqual(got.status_code, 200)
         self.assertEqual(got.headers.get("x-content-type-options"), "nosniff")
         self.assertEqual(got.headers.get("content-type"), "image/png")
+        self.assertEqual(got.headers.get("cache-control"), "private, max-age=31536000, immutable")
+        # 知道地址的另一个登录用户也拿不到（归属校验）
+        self.assertEqual(self.client.get(url, headers=self.ADMIN).status_code, 404)
         # 上传需要登录
         self.assertEqual(self.client.post("/api/attachments/a.png", data=png).status_code, 401)
         # svg / 可执行扩展名拒绝；图片魔数不符拒绝；空文件拒绝
@@ -1114,9 +1118,9 @@ class TestZ_Phase1(unittest.TestCase):
         # 超限 413
         big = b"\x89PNG\r\n\x1a\n" + b"0" * (main.ATTACH_MAX_BYTES)
         self.assertEqual(self.client.post("/api/attachments/big.png", data=big, headers=self.H).status_code, 413)
-        # 路径穿越 / 伪造文件名 → 404
-        self.assertEqual(self.client.get("/attachments/999999/deadbeef" * 4 + ".png").status_code, 404)
-        self.assertEqual(self.client.get("/attachments/../../etc/passwd").status_code, 404)
+        # 路径穿越 / 伪造文件名 → 404（登录后仍是 404，不泄露「文件存不存在」以外的信息）
+        self.assertEqual(self.client.get("/attachments/999999/deadbeef" * 4 + ".png", headers=self.H).status_code, 404)
+        self.assertEqual(self.client.get("/attachments/../../etc/passwd", headers=self.H).status_code, 404)
 
     def test_06b_attachments_governance(self):
         """阶段1 附件治理：未引用检测（软删笔记算引用）+ 批量清理；测试结束自清残留文件。"""
@@ -1134,8 +1138,9 @@ class TestZ_Phase1(unittest.TestCase):
         r = self.client.delete("/api/attachments/unreferenced", headers=self.H)
         self.assertEqual(r.status_code, 200)
         self.assertGreaterEqual(r.json()["deleted"], 1)
-        self.assertEqual(self.client.get(url_free).status_code, 404, "未引用附件文件应已删除")
-        self.assertEqual(self.client.get(url_ref).status_code, 200, "被引用附件必须完好")
+        # 附件下载要登录（2026-12-22 审核）：用本人会话取，文件已删才是 404
+        self.assertEqual(self.client.get(url_free, headers=self.H).status_code, 404, "未引用附件文件应已删除")
+        self.assertEqual(self.client.get(url_ref, headers=self.H).status_code, 200, "被引用附件必须完好")
         # 软删（回收站）笔记对附件仍构成引用保护
         self._sync(deleteNoteIds=["attgov1"])
         d = self.client.get("/api/attachments/usage", headers=self.H).json()
@@ -1144,7 +1149,7 @@ class TestZ_Phase1(unittest.TestCase):
         # 自清残留：清空回收站后该附件变未引用 → 用清理端点移除文件与表行
         self.client.post("/api/trash/empty", headers=self.H)
         r = self.client.delete("/api/attachments/unreferenced", headers=self.H)
-        self.assertEqual(self.client.get(url_ref).status_code, 404, "清空回收站后附件应可清理")
+        self.assertEqual(self.client.get(url_ref, headers=self.H).status_code, 404, "清空回收站后附件应可清理")
         # 无凭证 401
         self.assertEqual(self.client.get("/api/attachments/usage").status_code, 401)
         self.assertEqual(self.client.delete("/api/attachments/unreferenced").status_code, 401)

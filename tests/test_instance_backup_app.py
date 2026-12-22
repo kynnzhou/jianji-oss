@@ -66,10 +66,13 @@ class ApplicationRestore(unittest.TestCase):
         self.assertTrue(cli('verify', backup['archive'])['compatible'])
         cli('restore', backup['archive'], '--target', target)
         restored = self.client(target)
-        notes = restored.get('/api/notes', headers=login(restored)).json()['notes']
+        owner = login(restored)
+        notes = restored.get('/api/notes', headers=owner).json()['notes']
         note = next(n for n in notes if n['id'] == 'n')
         self.assertEqual((note['content'], note['tags']), (text, ['验证']))
-        self.assertEqual(restored.get(url).content, png)
+        # 2026-12-22 起附件下载要登录且归本人（飞牛商店审核整改）：恢复后附件主人取得到、未登录取不到
+        self.assertEqual(restored.get(url, headers=owner).content, png)
+        self.assertEqual(restored.get(url).status_code, 401)
 
         # 无配置源 → 飞牛 → 管理员实际保存 AI 设置 → 新应用读回 → 再备份。
         fnos = base / 'fnos'

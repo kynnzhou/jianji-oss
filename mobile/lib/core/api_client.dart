@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import 'attachment_url.dart';
 import 'models.dart';
 import 'network_errors.dart';
 
@@ -195,6 +196,21 @@ class JianjiApi {
         await _dio.download('/api/update/download/file', savePath,
             options: Options(responseType: ResponseType.bytes),
             onReceiveProgress: onProgress);
+      });
+
+  /// 下载自己服务器上的附件到 [savePath]（附件下载要登录且归本人，2026-12-22 审核）。
+  /// 只接受当前服务器上的附件地址——登录令牌只发给当前配置的服务器，绝不跟着外链发出去。
+  /// 返回响应头里的 Content-Disposition（含上传时的原文件名），没有则返回 null。
+  Future<String?> attachmentDownloadTo(String url, String savePath,
+          {void Function(int received, int total)? onProgress}) =>
+      _guard(() async {
+        if (ownAttachmentUrl(url, baseUrl) == null) {
+          throw ApiFailure('只能下载当前服务器上的附件');
+        }
+        final r = await _dio.download(url, savePath,
+            options: Options(responseType: ResponseType.bytes),
+            onReceiveProgress: onProgress);
+        return r.headers.value('content-disposition');
       });
 
   Future<({String token, JianjiUser user})> login(String name, String password) => _guard(() async {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
@@ -192,6 +193,11 @@ class AuthController extends Notifier<AuthState> {
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository());
+
+/// 页面里直接取全局共享的 API 实例（当前服务器地址 + 登录令牌）。
+/// 正文预览 / AI 回复渲染 Markdown 时用它：自己服务器上的附件要带令牌加载。
+JianjiApi apiOf(BuildContext context) =>
+    ProviderScope.containerOf(context, listen: false).read(authRepositoryProvider).api;
 
 final authControllerProvider =
     NotifierProvider<AuthController, AuthState>(AuthController.new);

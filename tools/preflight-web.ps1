@@ -30,6 +30,8 @@ Gate 'audit-regressions' { }
 Gate 'fnos-contract' { }
 & "$root\tests\release\image.test.ps1" 2>&1 | Select-Object -Last 2
 Gate 'image-contract' { }
+& "$root\tests\release\publish-release.test.ps1" 2>&1 | Select-Object -Last 2
+Gate 'publish-release-contract' { }
 node tools\check-css.mjs 2>&1 | Select-Object -Last 2
 Gate 'check-css' { }
 Pop-Location

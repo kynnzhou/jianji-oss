@@ -69,17 +69,49 @@ Release 发布成功之后，流水线会自动构建并发布 Docker 镜像（x
 
 ### 发版后验收
 
-现有验收之外，`tools/verify-release.py` 多了两项：镜像匿名可取且两种架构都在、`latest` 与版本标签一致
-（镜像两项核的是 GitHub 镜像仓库；Docker Hub 同步推送，首版上线后到 Docker Hub 页面人工看一眼）；
-部署文件已随 Release 发布且与仓库里的一致。也可以单独跑：
+不看流水线自己说「成功」，逐项对一遍公开仓里实际发出去的东西。三个工具都不写死版本号，给版本号（或读 `VERSION`）就行：
 
 ```powershell
-python tools\image-check.py --version <版本号> --image ghcr.io/kynnzhou/jianji
+# 盯流水线到结束：列出各作业与没成功的步骤；退出码 0 成功 / 2 失败 / 3 超时
+python tools\watch-ci.py v<版本号>
+python tools\watch-ci.py --run-id <运行号> --repo kynnzhou/jianji-oss    # 别的仓库 / 别的运行（如开源仓同步后的检查）
+
+# 独立验收 8 项，每项一行 [PASS] / [FAIL] / [WARN] / [SKIP]：
+#   Release 已发布且 9 个附件齐全 → 源站清单的版本号与验签 → 发布页正文 == 标签里的 RELEASE-NOTES.md
+#   → 清单里的说明 == 发布页正文 → 四个安装包的摘要与大小 == 附件 → 镜像 → 加速通道 → Docker 部署文件
+python tools\verify-release.py <版本号>       # 选项：--image <镜像>（可重复）  --skip-images  --skip-cdn
 ```
+
+镜像一项与流水线发版后的核对是同一份判断（`tools\image-check.py`）：版本标签下 x86 与 ARM 都在、`latest` 与版本标签是同一份、镜像里写的修订号 == 标签指向的提交（补发之后版本号没变，只有它能说明镜像确实是这次提交构建的）。默认核 Docker Hub 这个公开通道（`docker.io/kynnzhou/jianji`）；GitHub 镜像仓库的包公开之后可以加 `--image ghcr.io/kynnzhou/jianji`。单独核镜像：
+
+```powershell
+python tools\image-check.py --version <版本号> --image docker.io/kynnzhou/jianji --expect-revision <标签指向的 40 位提交号>
+```
+
+本机访问 Docker Hub 要走代理，而代理到镜像仓库会一阵一阵地不通：核镜像时某一步没连上，工具会先在代理上按时间预算（45 秒）重试、仍不行才换直连，
+验收脚本还会隔 20 秒把镜像核对整体重跑一次，这些都记在输出里；镜像真有问题（缺架构、修订号不对）不重跑，直接红。
+加速通道部分还是旧的只提醒不判失败（镜像站缓存最长 12 小时，稍后重跑）。这几个工具的判断逻辑有离线自检：`python tools\test-release-tools.py`、`python tools\test-image-check.py`。
 
 ## 回滚（R7 审计 D8-002）
 
 > ⚠️ **重发必须先请示（2026-10-04 用户明令）**：已发布的 Release/Tag 一旦公开，任何重发、挪 tag、覆盖已发布资产的动作都视为一次新的对外发布，必须先向用户请示（哪怕版本号不变、哪怕理由是补修复）。同一提交的 CI 红了重跑不算重发。发布前发现内容有问题需要换提交重发时，先给用户两个选项（补发同版本 / 攒到下一版本）等拍板——1.0.30 当日三挪 tag 补发修复版属越权，本条为其固化。
+
+### 补发同版本
+
+拿到「补发」的明确口令之后才做（没口令不做）：
+
+1. 修复提交推上 `main`，版本号不变。
+2. 把标签挪到修复提交并强推：`git tag -f v<版本> <提交>` → `git push github -f v<版本>`（HTTPS 失败按规则 15 走单命令代理）。
+   **NAS 上的 `origin` 也要强推一次**（`git push origin -f v<版本>`）：每晚 21:00 的自动备份按非强推推标签，旧标签留在 NAS 上会让备份报失败；
+   本机镜像仓 `D:\git-mirror` 由备份以 `--mirror` 推送，会自己跟上。
+3. 流水线的发布步骤（`tools\publish-release.ps1`）发现同标签的 Release 已存在就覆盖：附件 `gh release upload --clobber`，
+   标题与正文 `gh release edit`，计划外的旧附件删掉；更新清单与镜像随之重建。查不到现有 Release（凭据、权限、网络问题）时
+   什么都不发、直接失败，不会发出一个半截的 Release。这一步的行为由 `tests\release\publish-release.test.ps1` 钉住，本机预检与流水线门禁都会跑。
+4. 验收与正式发版相同：`watch-ci.py` → `verify-release.py <版本>`（镜像一项带修订号核对）→ 开源仓同步。
+5. 知识库记一笔：为什么补发、标签从哪个提交挪到了哪个。
+
+> 标签触发的运行用的是**标签所指提交上的流程文件**。1.0.50 的补发走的还是旧流程（当时得先删掉公开仓的 Release 再挪标签）；
+> 从下一个带新流程的版本起，才能直接挪标签。
 
 版本互斥由库内 `app_meta.schema_version` 把守（1.0.38 = 2，1.0.39 起 = 3）：**新代码 + 旧库**可以启动（迁移幂等）；**旧代码 + 新库**会在启动时直接拒绝（防旧代码误写新结构）。因此「换回旧包」之前必须先把库回退到旧版本对应的结构——用升级前快照盖回去。
 

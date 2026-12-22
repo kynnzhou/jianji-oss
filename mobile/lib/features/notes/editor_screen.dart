@@ -202,12 +202,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
-  /// 预览前把正文里相对附件 url 改写为服务器绝对地址（Android 已放行 cleartext）。
-  String _resolveContent() {
-    final base = ref.read(authRepositoryProvider).api.baseUrl;
-    return _draft.content.text.replaceAll(RegExp(r'\]\((/attachments/[^)]+)\)'), ']($base\$1)');
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!_draft.loaded) {
@@ -279,7 +273,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 preview: _preview,
                 isDark: isDark,
                 isNewNote: widget.noteId == null,
-                resolveContent: _resolveContent,
               ),
             ),
           ),

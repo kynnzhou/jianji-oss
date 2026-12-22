@@ -60,6 +60,15 @@ $images = [regex]::Matches($compose,'(?m)^\s*image: *(\S+) *$')
 Assert-Store ($images.Count -eq 2) '须有主服务和备份服务两个镜像'
 foreach ($image in $images) { Assert-Store ($image.Groups[1].Value -ceq "docker.io/kynnzhou/jianji:$version") '镜像标签与 VERSION 不一致（商店镜像必须走 Docker Hub 公开仓——ghcr 包仅私有，用户拉不动）' }
 Assert-Store ($compose -notmatch '(?m)^\s*(build|privileged|network_mode|env_file|devices):|docker\.sock|:latest|18000:') '禁止现场构建、提权、额外挂载或固定宿主端口'
+# 飞牛审核整改（2026-12-22）：不得自建 Docker 网桥多占网段。networks 只能是下面这一段——default 指向系统
+# 默认网络 trim-default 且声明 external（= 复用已存在的网络、不新建）；服务级不得另挂网络。
+Assert-Store ([regex]::Matches($compose,'(?m)^\s*networks:').Count -eq 1) 'Compose 的 networks 只能出现一次（服务级不得另挂网络）'
+$netAt = $compose.IndexOf("networks:`n")
+Assert-Store ($netAt -ge 0 -and $compose.Substring($netAt) -ceq "networks:`n  default:`n    name: trim-default`n    external: true`n") 'Compose 必须且只能声明：default → 系统默认网络 trim-default（external，不新建网络）'
+# 挂在系统共享网络上，服务名就是别的容器能解析到的网络别名：必须以 jianji 开头，不能用 backup 这类通用名。
+$servicesBlock = [regex]::Match($compose,'(?s)services:\r?\n(.*?)\r?\nnetworks:\r?\n').Groups[1].Value
+$serviceNames = @([regex]::Matches($servicesBlock,'(?m)^  ([A-Za-z0-9_-]+):') | ForEach-Object { $_.Groups[1].Value })
+Assert-Store ($serviceNames.Count -eq 2 -and @($serviceNames | Where-Object { $_ -notlike 'jianji*' }).Count -eq 0) "服务名必须以 jianji 开头且只有两个（共享网络上的别名不能撞别的应用）：$($serviceNames -join ',')"
 foreach ($token in @('"${TRIM_SERVICE_PORT}:8008"','JIANJI_DEPLOY: fnos','JIANJI_UPDATE_CHANNEL: store',
     'user: "${TRIM_UID}:${TRIM_GID}"','${TRIM_PKGVAR}:/var/lib"','${TRIM_PKGETC}:/etc/jianji"',
     'NOTES_APP_DB: /var/lib/jianji/data.db','JIANJI_CONFIG_PATH: /etc/jianji/config.yaml','read_only: true',

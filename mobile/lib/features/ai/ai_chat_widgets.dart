@@ -5,11 +5,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:markdown_widget/markdown_widget.dart';
 
 import '../../core/api_client.dart';
+import '../../core/attachment_open_feedback.dart';
+import '../../core/markdown_media.dart';
 import '../../core/safe_link.dart';
 import '../../core/theme.dart';
+import '../auth/auth_controller.dart';
 import '../notes/editor_screen.dart';
 
 import 'ai_chat_controller.dart';
@@ -174,10 +176,16 @@ class AiMessageBubble extends StatelessWidget {
                 if (message.content.isEmpty && message.streaming)
                   const AiStreamingCaret()
                 else
-                  MarkdownBlock(
-                    data: message.content,
-                    config: safeMarkdownConfig(context, Theme.of(context).brightness == Brightness.dark),
-                  ),
+                  // 自己服务器上的附件链接走应用内打开（带登录态下载 + 提示），不进系统浏览器
+                  Builder(builder: (context) {
+                    final api = apiOf(context);
+                    return JianjiMarkdown(
+                      data: message.content,
+                      config: safeMarkdownConfig(context, Theme.of(context).brightness == Brightness.dark,
+                          api: api, openAttachment: attachmentOpenerFor(context, api)),
+                      api: api,
+                    );
+                  }),
                 if (message.content.isNotEmpty && message.streaming) ...[
                   const SizedBox(height: 4),
                   const AiStreamingCaret(),

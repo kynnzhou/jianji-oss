@@ -168,6 +168,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw '飞牛安装包契约测试失败。' }
         & (Join-Path $projectRoot 'tests\release\image.test.ps1')
         if ($LASTEXITCODE -ne 0) { throw 'Linux 镜像契约测试失败。' }
+        & (Join-Path $projectRoot 'tests\release\publish-release.test.ps1')
+        if ($LASTEXITCODE -ne 0) { throw '发版流水线发布步骤契约测试失败。' }
 
         $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
         & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $projectRoot 'tools\jianji-watchdog.ps1') `

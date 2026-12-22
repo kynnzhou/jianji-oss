@@ -141,7 +141,8 @@ class TestExportAndSearch(unittest.TestCase):
         for original, url, payload in zip(old, urls, files.values()):
             self.assertNotIn(url, old)
             expected = expected.replace(original, url)
-            download = client.get(url)
+            # 附件下载要登录且归本人（2026-12-22 审核）：导入后的附件由导入者本人下载
+            download = client.get(url, headers=headers)
             self.assertEqual(download.status_code, 200)
             self.assertEqual(download.content, payload)
         self.assertEqual(note['content'], expected)

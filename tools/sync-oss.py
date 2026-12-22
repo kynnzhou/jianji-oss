@@ -81,6 +81,7 @@ SKIP_SRC_SYNC_FILES = PRESERVE_TARGET_FILES | {
     "tools/dump-ui-text.py",
     "tools/get-public-repo.py",
     "tools/watch-ci.py",
+    "tools/test-release-tools.py",  # 自检里整跑 watch-ci.py（不发开源仓），发了在开源仓里跑不起来
 }
 SKIP_SRC_SYNC_PREFIXES = (
     ".github/workflows/",

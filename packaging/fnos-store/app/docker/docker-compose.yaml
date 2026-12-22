@@ -41,7 +41,9 @@ services:
       start_period: 30s
       retries: 3
 
-  backup:
+  # 服务名以 jianji 开头：挂在系统共享网络上，服务名就是别的容器能解析到的网络别名，
+  # 不能用 backup 这类通用名（其他应用若有同名服务会互相解析错）。
+  jianji-backup:
     <<: *runtime
     image: docker.io/kynnzhou/jianji:@VERSION@
     container_name: jianji-backup
@@ -60,3 +62,11 @@ services:
       timeout: 5s
       start_period: 3m
       retries: 3
+
+# 飞牛应用中心审核要求（2026-12-22）：应用不得自建 Docker 网桥、额外占用网段，须复用系统默认网络。
+# 把 default 指向系统默认网络并声明为「外部已存在」后，Compose 不再新建 <项目>_default 网络。
+# 两个容器互不通信（备份容器只直接读写共享的数据卷），挂到系统网络上没有功能影响。
+networks:
+  default:
+    name: trim-default
+    external: true

@@ -33,7 +33,8 @@ API（除标注外均需请求头 X-Auth-Token，无效/缺失 → 401 JSON {det
 - POST /api/attachments/<filename>       附件上传（原始字节流，白名单扩展名+图片魔数校验，10MB 上限）
 - GET  /api/attachments/usage            附件用量与未引用统计（2026-09-20 阶段1）
 - DEL  /api/attachments/unreferenced     清理未被任何笔记引用的附件（含回收站软删笔记的引用保护）
-- GET  /attachments/<月份>/<文件>        附件下载（随机 32hex 文件名即能力凭证；nosniff）
+- GET  /attachments/<月份>/<文件>        附件下载（2026-12-22 起须登录且归本人：cookie 或 X-Auth-Token；未登录 401、非本人 404；nosniff）
+- GET  /api/public/notes/<token>/attachments/<月份>/<文件>  分享页专用图片地址（分享有效且图片写在该篇正文里才给；带密码的分享须带短效签名 p=<过期>.<签名>）
 - GET/PUT /api/ai/config                 AI 服务配置（Key 存服务端；查看脱敏，修改仅 admin；含每用户日限额）
 - POST /api/ai/chat                      AI 问答（服务端 FTS 检索 + DeepSeek SSE 流式代理）
 - GET/PUT /api/ai/prefs                  保存时 AI 助手偏好（阶段2：自动摘要/标签模式）+ 今日用量
@@ -103,6 +104,7 @@ import server_guard
 import textguard
 import ai_tasks
 import instance_backup_api
+import attachment_access
 
 # ENEX/DOCX 的 XML 解析防实体攻击（billion laughs）依赖 Python 3.11+ 的 expat 默认加固，
 # 不声明兼容下限——低于 3.11 直接拒启（审计 R4：全仓此前无任何版本守卫）。
@@ -4348,11 +4350,10 @@ async def import_apply(request: Request, filename: str = "import.zip", source: s
             pass
 
 
-@app.get("/attachments/{month}/{fname}")
-def get_attachment(month: str, fname: str):
-    # 文件名是随机 32hex —— URL 本身即能力凭证（<img> 标签带不了 X-Auth-Token，故不做会话鉴权）。
-    # 路径分量严格白名单校验 + resolve 归一双重防穿越；nosniff + 正确 MIME 防内容嗅探。
-    if not re.fullmatch(r"\d{6}", month) or not re.fullmatch(r"[0-9a-f]{32}\.[a-z0-9]+", fname):
+def _attachment_file(month: str, fname: str):
+    """按路径分量取附件文件——从附件目录发文件的唯一入口。
+    路径分量严格白名单校验 + resolve 归一双重防穿越；不合格一律 404（不区分「格式错」与「不存在」）。"""
+    if not attachment_access.valid_attach_path(month, fname):
         raise HTTPException(status_code=404)
     f = ATTACH_DIR / month / fname
     try:
@@ -4361,24 +4362,74 @@ def get_attachment(month: str, fname: str):
         raise HTTPException(status_code=404)
     if not f.is_file():
         raise HTTPException(status_code=404)
+    return f
+
+
+def _send_attachment(f, display_name: str):
+    """附件文件的响应头只在这里定义一份（私有下载与分享页附件共用）：
+    nosniff + 正确 MIME 防内容嗅探；非图片强制下载而非内联打开，进一步降低被当作页面执行的面。"""
     ext = f.suffix.lower()
     headers = {
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "public, max-age=31536000, immutable",  # 文件名含唯一 id，内容永不变化
+        # 文件名含唯一 id，内容永不变化，可以长缓存；但要登录才取得的响应不能标 public（共享缓存不得存）
+        "Cache-Control": "private, max-age=31536000, immutable",
     }
     if ext not in ATTACH_IMAGE_EXTS:
-        # 非图片（pdf/文档/压缩包）强制下载而非内联打开，进一步降低被当作页面执行的面
-        name = fname
-        conn = get_db()
-        try:
-            row = conn.execute("SELECT filename FROM attachments WHERE path = ?",
-                               (month + "/" + fname,)).fetchone()
-            if row and row["filename"]:
-                name = row["filename"]
-        finally:
-            conn.close()
-        headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + urllib.parse.quote(name)
+        headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + urllib.parse.quote(display_name)
     return FileResponse(str(f), media_type=ATTACH_MIME.get(ext, "application/octet-stream"), headers=headers)
+
+
+@app.get("/attachments/{month}/{fname}")
+def get_attachment(month: str, fname: str, user: dict = Depends(get_current_user)):
+    """私有附件下载（2026-12-22 飞牛商店审核整改）：必须登录，且附件归本人所有。
+    此前「地址即凭证」不验登录——地址一旦流出（转发、浏览器历史、截图、日志）任何人都能下载。
+    <img>/<a> 走 HttpOnly 会话 cookie，浏览器请求带得上；安卓端用 X-Auth-Token 头加载图片。"""
+    f = _attachment_file(month, fname)
+    rel = month + "/" + fname
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT user_id, filename FROM attachments WHERE path = ?", (rel,)).fetchone()
+        owner = row["user_id"] if row else None
+        if not attachment_access.private_allowed(
+                owner, user["id"],
+                conn.execute("SELECT 1 FROM notes WHERE user_id = ? AND content LIKE ? LIMIT 1",
+                             (user["id"], "%/attachments/" + rel + "%")).fetchone() is not None):
+            raise HTTPException(status_code=404)
+        name = fname
+        if row and row["filename"]:
+            name = row["filename"]
+    finally:
+        conn.close()
+    return _send_attachment(f, name)
+
+
+@app.get("/api/public/notes/{token}/attachments/{month}/{fname}")
+def public_note_attachment(token: str, month: str, fname: str, p: str = ""):
+    """分享页里的附件（飞牛商店审核整改）：分享出去的笔记正文里的附件地址会被换成这里。
+    只有这篇被分享笔记**当前正文引用**、且归分享属主所有的附件能取；分享撤销 / 过期 /
+    属主被停用随之失效（可见性与分享页正文同一份判断）。不计浏览量。
+    带密码的分享：图片请求带不了 X-Share-Pass 头，地址里带短效签名（密码验过才签发，换密码即失效）。"""
+    if not attachment_access.valid_attach_path(month, fname):
+        raise HTTPException(status_code=404)
+    f = _attachment_file(month, fname)
+    rel = month + "/" + fname
+    conn = get_db()
+    try:
+        share = _visible_share_row(conn, token)
+        row = conn.execute("SELECT user_id, filename FROM attachments WHERE path = ?", (rel,)).fetchone()
+        if not attachment_access.shared_allowed(
+                row["user_id"] if row else None, share["user_id"],
+                attachment_access.referenced_in(share["content"], rel)):
+            raise HTTPException(status_code=404, detail="附件不存在或不属于该分享")
+        if share["pass_hash"] and not attachment_access.verify_share_sig(share["pass_hash"], token, rel, p):
+            return JSONResponse(status_code=401, content={
+                "ok": False, "needPassword": True, "detail": "该分享需要访问密码"})
+        name = fname
+        if row and row["filename"]:
+            name = row["filename"]
+    finally:
+        conn.close()
+    return _send_attachment(f, name)
 
 
 # ---------- AI 服务端代理（统一 Key + SSE 流式；前端不再保管任何 Key） ----------
@@ -7708,26 +7759,36 @@ def share_revoke(note_id: str, user: dict = Depends(get_current_user)):
         conn.close()
 
 
+def _visible_share_row(conn, token: str):
+    """一条分享此刻对外是否可见——只在这里定义一份（分享页正文与分享页附件共用，规则 12）。
+    笔记已删 / 属主被停用 / 已撤销 → 404（同一个回包，不向外人透露原因）；已过期 → 410。"""
+    row = conn.execute(
+        "SELECT s.token, s.user_id, n.title, n.content, n.updated_at,"
+        " s.expires_at, s.pass_hash, s.salt, s.views FROM shares s"
+        " JOIN notes n ON n.id = s.note_id AND n.deleted_at IS NULL"
+        " JOIN users u ON u.id = s.user_id AND COALESCE(u.status, 'active') != 'disabled'"
+        " WHERE s.token = ?",
+        (token,),
+    ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="分享不存在或已被撤销")
+    if row["expires_at"] and row["expires_at"] < now_ms():
+        raise HTTPException(status_code=410, detail="分享链接已过期")
+    return row
+
+
 @app.get("/api/public/notes/{token}")
 def public_note(token: str, request: Request):
     """无鉴权只读分享端点：token（128bit 随机串）即凭证，撤销即 404，过期即 410。
     批2-B：分享可加访问密码——设了密码则必须带 X-Share-Pass 头且匹配，否则 401（needPassword）；
     按 (token,IP) 失败限流防在线爆破；成功访问 views+1。只回标题/正文/更新时间——绝不含内部信息。
     Round54：分享跟着属主走——属主被停用，其公开分享一并下线（重新启用即恢复）；回包与「已撤销」
-    完全相同，不向外人透露「这个成员被停用了」。查在密码与过期判定之前，带密码的分享同样不露面。"""
+    完全相同，不向外人透露「这个成员被停用了」。查在密码与过期判定之前，带密码的分享同样不露面。
+    2026-12-22 飞牛商店审核整改：正文里的附件地址换成分享专用地址（public_note_attachment），
+    不再给匿名访客发私有的 /attachments/ 地址；带密码的分享在密码验过之后才签发图片地址。"""
     conn = get_db()
     try:
-        row = conn.execute(
-            "SELECT n.title, n.content, n.updated_at, s.expires_at, s.pass_hash, s.salt, s.views FROM shares s"
-            " JOIN notes n ON n.id = s.note_id AND n.deleted_at IS NULL"
-            " JOIN users u ON u.id = s.user_id AND COALESCE(u.status, 'active') != 'disabled'"
-            " WHERE s.token = ?",
-            (token,),
-        ).fetchone()
-        if not row:
-            raise HTTPException(status_code=404, detail="分享不存在或已被撤销")
-        if row["expires_at"] and row["expires_at"] < now_ms():
-            raise HTTPException(status_code=410, detail="分享链接已过期")
+        row = _visible_share_row(conn, token)
         if row["pass_hash"]:
             key = token + "|" + client_ip(request)
             # 安全专项自查（低危）：原先只按 (令牌, IP) 限流，换 IP 即可无限 distributed 猜密码。
@@ -7749,7 +7810,10 @@ def public_note(token: str, request: Request):
             _SHARE_FAIL.pop(key, None)
             _SHARE_FAIL.pop(token_key, None)
         views = _share_view_add(conn, token)
-        return {"ok": True, "title": row["title"], "content": row["content"],
+        signer = (attachment_access.make_share_signer(row["pass_hash"], token)
+                  if row["pass_hash"] else None)
+        return {"ok": True, "title": row["title"],
+                "content": attachment_access.rewrite_shared_content(row["content"], token, signer),
                 "updatedAt": row["updated_at"], "views": views}
     finally:
         conn.close()
@@ -8519,7 +8583,7 @@ def open_note_outline(note_id: str, user: dict = Depends(_user_from_pat)):
         conn.close()
 
 
-_OPEN_ATTACH_REF_RE = re.compile(r"/attachments/(\d{6})/([0-9a-f]{32}\.[a-z0-9]+)")
+_OPEN_ATTACH_REF_RE = attachment_access.ATTACH_REF_RE  # 附件引用正则只在 attachment_access 定义一份
 _OPEN_ATTACH_TEXT_EXTS = frozenset({
     ".txt", ".md", ".markdown", ".json", ".csv", ".tsv", ".yaml", ".yml", ".xml",
     ".log", ".ini", ".conf", ".py", ".js", ".ts", ".jsx", ".tsx", ".dart", ".html",
@@ -8623,7 +8687,7 @@ def open_read_attachment(note_id: str, fname: str, offset: int = 0, max_chars: i
         if not item:
             raise HTTPException(status_code=404, detail="附件不存在或不属于该笔记")
         month, disk_name = item["path"].split("/", 1)
-        if not re.fullmatch(r"\d{6}", month) or not re.fullmatch(r"[0-9a-f]{32}\.[a-z0-9]+", disk_name):
+        if not attachment_access.valid_attach_path(month, disk_name):
             raise HTTPException(status_code=400, detail="附件路径无效")
         fp = ATTACH_DIR / month / disk_name
         try:

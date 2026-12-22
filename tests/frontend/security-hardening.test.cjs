@@ -181,7 +181,7 @@ async function main() {
   assert.ok(!fe('shared.js').includes('function mermaidEnhance('), '公式/图表增强不得回流水 shared.js（单文件 300 行上限）');
   const sw = fe('sw.js');
   assert.ok(sw.includes("'/markdown-extras.js'") && sw.includes("'/clip-bridge.js'"), 'sw.js 预缓存必须含新拆/新增模块');
-  assert.ok(sw.includes('jianji-static-v94'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v96'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   const lines = (f) => fe(f).split(/\r?\n/).length;
   assert.ok(lines('shared.js') <= 300, `shared.js 超过 300 行（${lines('shared.js')}），必须先拆`);
   assert.ok(lines('markdown-extras.js') <= 300, 'markdown-extras.js 超过 300 行');
