@@ -12,7 +12,7 @@ async function main() {
   assert.ok(fe('update-apply.js').split(/\r?\n/).length <= 300, 'update-apply.js 必须不超过 300 行');
 
   const html = buildPage({
-    load: ['update-docker.js', 'update-apply.js', 'update-safety.js', 'update.js'],
+    load: ['shared.js', 'update-docker.js', 'update-apply.js', 'update-safety.js', 'update.js'], // UPD_RELEASES_URL 自 Round67 起定义在 shared.js
     init: `
       var currentUser = { id:'a', role:'admin' };
       var sample = { ok:true, current:'1.0.47', latest:'9.9.9', updateAvailable:true,

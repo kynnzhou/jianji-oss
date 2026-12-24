@@ -32,6 +32,17 @@ backend/.venv/Scripts/python.exe tools/sync-oss.py --target <jianji-oss本地目
 backend/.venv/Scripts/python.exe tools/sync-oss.py --target <jianji-oss本地目录> --apply --commit "sync: v<版本号>" --push
 ```
 
+**这一版改了依赖锁（`backend/requirements-locked.txt`）时要多一步。** 开源仓的 `licenses/` 是它自己维护的：`licenses/python/PYTHON-SOURCES.json` 记着每个 Python 依赖的版本与许可证文件，开源仓 CI 会逐项核对；依赖锁一变而它没跟上，推上去必红。预演会直接报出来（`[WARN] 开源仓许可证清单与待同步的依赖锁不一致`）。这时改成四步：
+
+```powershell
+backend/.venv/Scripts/python.exe tools/sync-oss.py --target <jianji-oss本地目录> --apply      # 1. 先落盘，不提交
+backend/.venv/Scripts/python.exe tools/oss-licenses.py --target <jianji-oss本地目录>          # 2. 预览要刷新哪些包
+backend/.venv/Scripts/python.exe tools/oss-licenses.py --target <jianji-oss本地目录> --apply  # 3. 从 PyPI 取源码包，刷新许可证材料
+backend/.venv/Scripts/python.exe tools/sync-oss.py --target <jianji-oss本地目录> --commit "sync: v<版本号>" --push  # 4. 提交推送
+```
+
+第 4 步在提交之前会先在本地跑一遍开源仓自己的许可证检查（`tools/test-license-materials.py`，与开源仓 CI 是同一条命令），不过就停在提交之前（退出码 3），别绕过去硬推。带了 `--commit` / `--push` 却还有没同步的改动时也会直接报错（退出码 2），不会只做预演就当完成。两个工具的自检：`tools/test-sync-oss.py`、`tools/test-oss-licenses.py`（都不出网、不碰真实的开源仓检出）。
+
 发行物：
 
 - `backend/dist/jianji/`：目录式程序，用于安装包取材和现场诊断。
@@ -113,7 +124,7 @@ python tools\image-check.py --version <版本号> --image docker.io/kynnzhou/jia
 > 标签触发的运行用的是**标签所指提交上的流程文件**。1.0.50 的补发走的还是旧流程（当时得先删掉公开仓的 Release 再挪标签）；
 > 从下一个带新流程的版本起，才能直接挪标签。
 
-版本互斥由库内 `app_meta.schema_version` 把守（1.0.38 = 2，1.0.39 起 = 3）：**新代码 + 旧库**可以启动（迁移幂等）；**旧代码 + 新库**会在启动时直接拒绝（防旧代码误写新结构）。因此「换回旧包」之前必须先把库回退到旧版本对应的结构——用升级前快照盖回去。
+版本互斥由库内 `app_meta.schema_version` 把守（1.0.38 = 2，1.0.39 起 = 3，Round68 的注册申请表起 = 4）：**新代码 + 旧库**可以启动（迁移幂等）；**旧代码 + 新库**会在启动时直接拒绝（防旧代码误写新结构）。因此「换回旧包」之前必须先把库回退到旧版本对应的结构——用升级前快照盖回去。
 
 升级前快照（1.0.39 起）：库里的结构版本低于程序时，启动会**先**留一份完整的升级前快照再动结构，快照里的版本号仍是旧的；之后同一版本的启动不再留新的。快照备完即做完整性校验（`quick_check`），校验不过的当场删除并在日志里记 `[MIGRATE] 迁移前备份失败`。没备成时升级照常进行——那种情况只能退回每日备份（`data-*.db`）再升级。
 

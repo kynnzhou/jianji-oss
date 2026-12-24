@@ -6,7 +6,14 @@
 
 API（除标注外均需请求头 X-Auth-Token，无效/缺失 → 401 JSON {detail}）：
 - GET  /api/health                       健康检查（无鉴权）
-- POST /api/auth/register                注册（users 为空时允许且 role=admin；否则需 admin token）
+- GET  /api/access/hint                  本次访问的加密状态 https / lan / plain（无鉴权，登录页也用）
+- GET  /api/auth/policy                  注册方式与「这次注册要不要验证码」（无鉴权，登录页用；Round68）
+- GET  /api/auth/captcha                 取一张图片验证码（无鉴权，有频率限制；Round68）
+- GET  /api/access/guide                 「访问加密」指引要的实例信息：部署形态 + 管理员名字
+- GET  /api/access/addresses             「手机上用」卡片要的局域网地址候选（本机地址打开设置时用）
+- POST /api/auth/register                注册（users 为空时允许且 role=admin；否则需 admin token，
+                                         或有效的邀请链接；Round68 起管理台可切「需管理员审核 / 自由注册」，
+                                         这两档要带验证码，审核档只留申请、由管理员通过后建号）
 - POST /api/auth/login                   登录 → {token, user, users, notes}
 - POST /api/auth/logout                  登出（删除 token）
 - GET  /api/me                           当前用户
@@ -105,6 +112,10 @@ import textguard
 import ai_tasks
 import instance_backup_api
 import attachment_access
+import access_hint
+import captcha
+import deploy_kind
+import registration
 
 # ENEX/DOCX 的 XML 解析防实体攻击（billion laughs）依赖 Python 3.11+ 的 expat 默认加固，
 # 不声明兼容下限——低于 3.11 直接拒启（审计 R4：全仓此前无任何版本守卫）。
@@ -144,10 +155,11 @@ APP_VERSION = _load_app_version()
 # schema_version 差异决定是否补迁移前冷备。审计 R5-L8：这个值此前恒为 1、从未递增，
 # 那条护栏形同装饰。1.0.12 之后的结构变更（sessions.token_hash 等）记为 2；
 # 3 = 1.0.39：Round51 的 content_source / ai_excluded 两列，连同此前积压未升号的全部结构变更。
+# 4 = Round68：注册申请表 registration_requests 与注册 / 取验证码的频率记录表 throttle_attempts。
 # ⚠️ 规则：以后每次新增列/表都要 +1，否则护栏继续是纸面的。
 # 版本一升，旧版本程序就打不开升级后的库（这是本护栏的目的）：跨版本升级会在动结构之前
 # 留一份升级前快照，退回旧版本时把它盖回去（docs/release.md「回滚」）。
-DB_SCHEMA_VERSION = 3
+DB_SCHEMA_VERSION = 4
 
 CONFIG_PATH = Path(os.environ.get("JIANJI_CONFIG_PATH") or (RUNTIME_DIR / "config.yaml"))
 # 默认 <RUNTIME_DIR>/data.db；NOTES_APP_DB 继续兼容既有测试与部署脚本。
@@ -189,6 +201,9 @@ def load_config():
         "attachments_quota_mb": max(0, int(cfg.get("attachments_quota_mb", 1024))),
         # 管理员停用的 MCP 工具名列表（空 = 全部启用；tools/list 隐藏 + tools/call 拦截）
         "mcp_disabled_tools": [str(x) for x in (cfg.get("mcp_disabled_tools") or []) if isinstance(x, str) and x.strip()],
+        # 注册方式（Round68）：invite 仅邀请（默认，老行为）/ approve 需管理员审核 / open 自由注册。
+        # 管理控制台切换时写回本项；认不出的值一律按最严的「仅邀请」处理。
+        "registration_mode": registration.normalize_mode(cfg.get("registration_mode")),
     }
 
 
@@ -265,6 +280,35 @@ LOCK_MAX_PUBLIC = 5                        # 公网来源阈值（与 WMS 看板
 LOCK_MAX_TRUSTED = 20                      # 本机/局域网阈值（放宽，避免自己手输错被锁在外面）
 LOCK_MAX_PER_IP = 30                        # B1：单 IP 跨账号失败总闸（防分布式换用户名爆破）
 _SETUP_CODE_FILE = RUNTIME_DIR / "setup.code"
+# 非空库、未登录且没带邀请链接时的注册拒绝文案（说清下一步，不说「未登录」）
+INVITE_ONLY_DETAIL = "这台服务器只接受邀请注册：请找管理员要邀请链接，打开链接后再设置用户名和密码"
+# Round68：给程序读的错误码放响应头，响应体仍是 {detail: "中文"}——老客户端只读 detail，照旧显示中文；
+# 新网页与安卓按这个头分支（「申请已提交、等审核」不能当成失败）。取值见 registration / captcha。
+ERR_CODE_HEADER = "X-Jianji-Error-Code"
+
+
+def coded_error(status: int, code: str, detail: str, headers: dict | None = None) -> HTTPException:
+    extra = dict(headers or {})
+    extra[ERR_CODE_HEADER] = code
+    return HTTPException(status_code=status, detail=detail, headers=extra)
+
+
+def _throttle_guard(conn, kind: str, ip: str, request: Request) -> None:
+    """注册 / 取验证码的频率闸（Round68）：先看这个来源在窗口内是不是已经到上限，没到就记一笔再看一次
+    （并发批同时挤进来时，后到的会在「记一笔之后」被拦下——同登录失败锁定的「记录与裁决」顺序）。
+    记录先落盘再往下走：之后的注册流程要在同一个连接上 BEGIN IMMEDIATE，不能留着未提交的写。"""
+    def _judge(remain: int) -> None:
+        if remain > 0:
+            raise coded_error(429, "rate_limited", f"操作太频繁，请 {registration.minutes_ceiling(remain)} 分钟后再试",
+                              {"Retry-After": str(max(1, remain // 1000))})
+
+    trusted = is_trusted_ip(ip)
+    _judge(registration.throttle_state(conn, kind, ip, trusted, now_ms()))
+    registration.record_throttle(conn, kind, ip, now_ms())
+    conn.commit()
+    # 记账后再判一次（并发批同时挤进来时，超出额度的那几条在这里被拦下）。
+    # 这一笔自己算在额度内，所以放宽一次：刚好到达上限的那次放行，下一条才拦。
+    _judge(registration.throttle_state(conn, kind, ip, trusted, now_ms(), slack=1))
 
 
 def _pending_setup_code() -> str:
@@ -1094,6 +1138,8 @@ def init_db():
         conn.execute("CREATE INDEX IF NOT EXISTS idx_agent_ops_batch ON agent_ops(user_id, batch_id)")
         # Round62：AI 定时任务与运行记录表（外键级联，幂等建表）
         ai_tasks.install_schema(conn)
+        # Round68：注册申请 + 注册 / 取验证码的频率记录（幂等建表）
+        registration.install_schema(conn)
         # FTS5 全文索引：索引同步全靠触发器（新增/修改/删除路径自动覆盖，调用方无需记得维护）。
         # notes 是 TEXT 主键的普通 rowid 表，触发器里用 new.rowid/old.rowid 对齐两边。
         fts_ok = True
@@ -1150,6 +1196,10 @@ def init_db():
         cutoff = now_ms() - SESSION_TTL_MS
         conn.execute("DELETE FROM sessions WHERE COALESCE(last_used_at, created_at, 0) < ?", (cutoff,))
         conn.execute("DELETE FROM login_attempts WHERE created_at < ?", (now_ms() - 7 * 24 * 3600 * 1000,))
+        # Round68：进程重启后内存里的验证码已清空，过老的频率记录与到期申请顺手一并清掉
+        _reg_purged = registration.purge(conn, now_ms())
+        if any(_reg_purged.values()):
+            _boot_log("[PURGE] 启动清理（注册申请 / 频率记录）：" + " ".join(f"{k}={v}" for k, v in _reg_purged.items() if v))
         conn.commit()
         # 回收站到期彻底删除（阶段一）：与上面同一次启动清理里顺带跑
         purge_expired_trash(conn)
@@ -1214,6 +1264,8 @@ def purge_stale_rows(conn):
     # IFNULL 兜底历史上可能存在的 fetched_at 为 NULL 的行，避免永不清除（2026-09-28 审计 L7）。
     conn.execute("DELETE FROM link_previews WHERE IFNULL(fetched_at, 0) < ?",
                  (now - 7 * day_ms,))
+    # Round68：到期的注册申请（没人处理的、被拒后过展示期的）与过老的注册频率记录
+    registration.purge(conn, now)
     # 导入指纹、向量与周报索引只要目标笔记已彻底删除，就不再有业务价值。
     conn.execute("DELETE FROM import_fingerprints WHERE note_id NOT IN (SELECT id FROM notes)")
     conn.execute("DELETE FROM note_vectors WHERE note_id NOT IN (SELECT id FROM notes)")
@@ -1641,6 +1693,10 @@ class RegisterRequest(BaseModel):
     password: str = Field(default="", alias="pass")  # 明文（后端算 argon2id）
     setupCode: str = ""     # B1：公网暴露实例首个管理员注册须带的部署口令
     inviteToken: str = ""   # M2：邀请链接令牌（有效邀请等同管理员授权）
+    # Round68：自助注册（需审核 / 自由注册两档）才要的验证码与申请说明；邀请链接、管理员建号不用带
+    captchaId: str = ""
+    captchaAnswer: str = ""
+    note: str = ""
     # 第十三轮·B1：旧 passHash/salt 通道已关闭——前端算哈希会绕过口令长度校验，属纯攻击面
 
 
@@ -1675,6 +1731,113 @@ def health():
                 "appVersion": APP_VERSION, "schemaVersion": DB_SCHEMA_VERSION}
     finally:
         conn.close()
+
+
+@app.get("/api/auth/policy")
+def auth_policy():
+    """登录页要的注册方式（Round68；不要求登录）。回「现在哪一档」「库里有没有账号」「这次注册要不要验证码」
+    ——空库时永远不要验证码：第一位注册者就是管理员本人。hasUsers 与 /api/health 是同一个已公开的事实。"""
+    conn = get_db()
+    try:
+        has_users = _has_users(conn)
+    finally:
+        conn.close()
+    return {"ok": True, **registration.public_policy(CFG.get("registration_mode"), has_users)}
+
+
+@app.get("/api/auth/captcha")
+def auth_captcha(request: Request):
+    """取一张图片验证码（Round68；不要求登录）。有频率限制：出图要耗 CPU，且每张图都是一次猜测机会。"""
+    conn = get_db()
+    try:
+        _throttle_guard(conn, registration.KIND_CAPTCHA, client_ip(request), request)
+    finally:
+        conn.close()
+    return {"ok": True, **captcha.issue()}
+
+
+@app.get("/api/access/hint")
+def api_access_hint(request: Request):
+    """明文 HTTP 从公网访问的判定依据（登录页就要用，所以不要求登录）。
+
+    只反映这一次请求自身的三个事实（协议、访问地址、来源），不含任何实例信息；怎么提示由前端决定。
+    state 三态：https 已加密 / plain 公网地址 + 未加密（要提醒）/ lan 未加密但不出内网。
+    publicHost：访问地址像不像公网地址（公网域名或公网 IP）——「手机上用」卡片据此说明人在外面能不能连。
+    判定规则与误报边界见 access_hint.py。
+    """
+    host = request.headers.get("host") or ""
+    return {"ok": True, "state": access_hint.access_state(
+        "https" if _is_https(request) else "http", host, client_ip(request)),
+        "publicHost": access_hint.host_is_public(host)}
+
+
+def _access_state_of(request: Request) -> str:
+    """本次请求的访问状态——hint 与 guide 两个接口共用同一份判定。"""
+    return access_hint.access_state(
+        "https" if _is_https(request) else "http", request.headers.get("host") or "", client_ip(request))
+
+
+@app.get("/api/access/guide")
+def api_access_guide(request: Request, user: dict = Depends(get_current_user)):
+    """「访问加密」指引弹窗要的实例信息（要登录，所以不放进无鉴权的 hint）：
+    - serverPlatform / updateChannel：按安装方式给做法（飞牛商店版、Docker、Windows 各不相同）；
+    - admins：管理员的显示名（没设置显示名就用登录名）——普通成员版指路「发给管理员」用，最多 5 个。
+    """
+    kind = deploy_kind.current()
+    conn = get_db()
+    try:
+        admins = [(r["display_name"] if r["display_name"] else r["name"]) for r in conn.execute(
+            "SELECT name, display_name FROM users WHERE role = 'admin' ORDER BY created_at LIMIT 5").fetchall()]
+    finally:
+        conn.close()
+    return {"ok": True, "state": _access_state_of(request), "serverPlatform": kind,
+            "updateChannel": deploy_kind.current_update_channel(kind), "admins": admins}
+
+
+def local_ipv4_addresses() -> list:
+    """这台机器上非回环的 IPv4 地址，默认出口网卡上的排第一。要套接字，所以和纯判断分开放
+    （拼地址、排序在 access_hint.candidate_addresses）。
+
+    出口地址：对一个外部地址 connect 一个 UDP 套接字再读本地端——不会真的发包，只是让系统选路。
+    其余地址靠主机名解析补齐（多网卡、虚拟网卡会有好几个）。全程不出网；任何一步失败都只是少一个候选。
+    """
+    found = []
+
+    def add(ip):
+        if ip and ip not in found and ":" not in ip:
+            found.append(ip)
+
+    for target in ("223.5.5.5", "8.8.8.8", "192.168.255.255", "10.255.255.255"):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.connect((target, 9))
+            add(sock.getsockname()[0])
+            break
+        except OSError:
+            pass
+        finally:
+            sock.close()
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            add(info[4][0])
+    except (OSError, UnicodeError):
+        pass
+    return found
+
+
+@app.get("/api/access/addresses")
+def api_access_addresses(request: Request, user: dict = Depends(get_current_user)):
+    """「手机上用」卡片的局域网地址候选（要登录）。
+
+    设置页是用本机地址（localhost / 127.0.0.1）打开时前端才会来问：手机连不上本机地址，
+    要换成这台机器在局域网里的地址。端口取自当前访问地址，协议与判定加密状态用的是同一份逻辑。
+    探测可能不准（多网卡、虚拟网卡、容器内部网络）——所以给的是候选列表，前端可切换、可手填。
+    """
+    host = request.headers.get("host") or ""
+    port = access_hint.split_port(host)
+    return {"ok": True, "addresses": access_hint.candidate_addresses(
+        local_ipv4_addresses(), "https" if _is_https(request) else "http", port),
+        "serverPlatform": deploy_kind.current()}
 
 
 # ---------- R7 二期：应用内更新检查 ----------
@@ -1923,6 +2086,32 @@ def register(req: RegisterRequest, request: Request, x_auth_token: str = Header(
         raise HTTPException(status_code=400, detail="用户名不能为空")
     conn = get_db()
     try:
+        # ---- Round68：拿写锁之前先把「谁在注册、要不要验证码」判清楚。----
+        # 会话解析放在锁外：resolve_session 续期 / 清理过期会话时会自己 commit，放在
+        # BEGIN IMMEDIATE 里面会把写锁提前放掉（2026-12-24 顺手修：此前管理员建号这条路的
+        # 「读人数 → 建号」其实没锁住，只是非空库下后果轻微）。
+        tok = ((request.cookies.get(SESSION_COOKIE) or "") or x_auth_token or "").strip()
+        admin_row = resolve_session(conn, tok) if tok else None
+        is_admin_call = admin_row is not None and is_admin(row_to_user(admin_row))
+        mode = registration.normalize_mode(CFG.get("registration_mode"))
+        ip = client_ip(request)
+        captcha_ok = False
+        if not is_admin_call:
+            # 没有管理员会话的注册尝试一律计入频率（邀请链接、首位管理员注册也在内）
+            _throttle_guard(conn, registration.KIND_REGISTER, ip, request)
+            if (mode != "invite" and not tok and not req.inviteToken
+                    and _has_users(conn)):
+                # 自助注册（需审核 / 自由注册）必须带一张有效的验证码。旧版网页 / 安卓不带 →
+                # 提示去刷新或更新，而不是报「验证码不正确」。
+                if not req.captchaId:
+                    raise coded_error(400, "captcha_required", "注册需要先输入验证码，请刷新页面或更新简记后再试")
+                verdict = captcha.verify(req.captchaId, req.captchaAnswer)
+                if verdict == "captcha_invalid":
+                    raise coded_error(400, verdict, "验证码不正确，请换一张重试")
+                if verdict:
+                    raise coded_error(400, verdict, "验证码已过期，请重新输入")
+                captcha_ok = True
+
         # 并发竞态修复（2026-09-28 审计）：「查空库 → 定角色 → 插入」是 check-then-act，
         # 空库上两个不同名并发注册可双双读到 cnt==0 各自成为 admin。BEGIN IMMEDIATE
         # 在读 COUNT 前先拿写锁，把整段锁成串行临界区（并发方在 busy_timeout 10s 内
@@ -1931,23 +2120,30 @@ def register(req: RegisterRequest, request: Request, x_auth_token: str = Header(
         cnt = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
         # M2：有效邀请令牌等同管理员授权（邀请人即责任人）
         inviter = None
-        admin_row = None
         if req.inviteToken:
             inviter = conn.execute("SELECT * FROM invitations WHERE token = ?", (req.inviteToken,)).fetchone()
             if not inviter or inviter["used_at"] or (inviter["expires_at"] or 0) < now_ms():
                 raise HTTPException(status_code=400, detail="邀请链接无效或已过期")
         if cnt > 0 and not inviter:
-            # 非空库：必须带 admin 会话（cookie 或头）
-            tok = ((request.cookies.get(SESSION_COOKIE) or "") or x_auth_token or "").strip()
-            if not tok:
-                raise HTTPException(status_code=401, detail="未登录或会话已失效")
-            admin_row = resolve_session(conn, tok)
-            if not admin_row:
-                raise HTTPException(status_code=401, detail="未登录或会话已失效")
-            if not is_admin(row_to_user(admin_row)):
-                raise HTTPException(status_code=403, detail="仅管理员可注册新用户")
+            if tok:
+                # 带了会话：非空库下建号必须是管理员
+                if not admin_row:
+                    raise HTTPException(status_code=401, detail="未登录或会话已失效")
+                if not is_admin(row_to_user(admin_row)):
+                    raise HTTPException(status_code=403, detail="仅管理员可注册新用户")
+            elif mode == "invite":
+                # 未登录且没带邀请链接：回 403 + 下一步指引，而不是「未登录或会话已失效」——
+                # 想注册的人本来就没登录，看到那句只会更糊涂（网页注册入口 2026-12-24 起恒显示，
+                # 已有用户的服务器上这条是他们的必经提示）
+                raise HTTPException(status_code=403, detail=INVITE_ONLY_DETAIL,
+                                    headers={ERR_CODE_HEADER: "invite_only"})
+            elif not captcha_ok:
+                # 极少见：进门前库还是空的，等拿到写锁已经有人抢先建了号——这一下按自助注册算，要验证码
+                raise coded_error(400, "captcha_required", "注册需要先输入验证码，请刷新页面或更新简记后再试")
+            # 其余情形 = 自助注册（需审核 / 自由注册）：频率与验证码已在拿写锁之前过闸
         dup = conn.execute("SELECT id FROM users WHERE name = ?", (name,)).fetchone()
-        if dup:
+        # Round68：正被一份待审核申请占着的用户名同样算「已存在」，别人（含受邀人）不能抢注
+        if dup or registration.name_reserved(conn, name, now_ms()):
             raise HTTPException(status_code=400, detail="用户名已存在")
         uid = uuid.uuid4().hex
         role = "admin" if cnt == 0 else "user"
@@ -1959,6 +2155,20 @@ def register(req: RegisterRequest, request: Request, x_auth_token: str = Header(
         if not req.password:
             raise HTTPException(status_code=400, detail="必须提供明文口令 pass（旧 passHash 通道已关闭）")
         check_pass_len(req.password)
+        self_signup = cnt > 0 and not inviter and admin_row is None
+        if self_signup and mode == "approve":
+            # 需管理员审核：不建号，只留一份申请。口令在这里就按正式账号的同款参数算好哈希，
+            # 管理员通过时原样搬进 users——申请人用申请时设的密码登录。用户名随之占住（见上）。
+            if registration.pending_count(conn, now_ms()) >= registration.PENDING_CAP:
+                raise coded_error(429, "rate_limited", "当前申请较多，请稍后再试或联系管理员")
+            new_salt, new_hash = new_pass_fields(req.password)
+            rid = uuid.uuid4().hex
+            registration.upsert_request(conn, name, new_salt, new_hash, req.note, ip, now_ms(), rid)
+            audit(conn, {"id": "", "name": name}, "registration.apply", "registration_request", rid,
+                  f"申请注册 note_len={len(registration.clean_text(req.note, registration.NOTE_MAX))}", ip)
+            conn.commit()
+            # 403 + 错误码头 registration_pending：响应体形状与别的拒绝一致，老客户端也会原样显示这句
+            raise coded_error(403, "registration_pending", "申请已提交：管理员审核通过后即可登录")
         new_salt, new_hash = new_pass_fields(req.password)
         creator = ""
         if inviter:
@@ -1982,8 +2192,10 @@ def register(req: RegisterRequest, request: Request, x_auth_token: str = Header(
                 raise HTTPException(status_code=400, detail="邀请链接无效或已过期")
         actor = (row_to_user(admin_row) if admin_row else
                  ({"id": (inviter["created_by"] or ""), "name": "邀请链接"} if inviter else {"id": uid, "name": name}))
-        audit(conn, actor, "user.create", "user", uid,
-              f"{name} role={role} via={'invite' if inviter else ('admin' if admin_row else 'first')}")
+        via = ("invite" if inviter else
+               "admin" if admin_row else
+               "first" if cnt == 0 else "open")
+        audit(conn, actor, "user.create", "user", uid, f"{name} role={role} via={via}", ip)
         conn.commit()
         if cnt == 0:  # B1：首个管理员已建成，一次性口令作废
             try:
@@ -2173,7 +2385,17 @@ def login(req: LoginRequest, request: Request, response: Response):
 
         row = conn.execute("SELECT * FROM users WHERE name = ?", (req.name,)).fetchone()
         if not row:
-            _dummy_verify()
+            # Round68：这个用户名可能是一份还没处理的注册申请。**密码输对才告知状态**——外人猜用户名
+            # 得到的仍是「用户名或密码错误」，无从得知有没有人用这个名字申请过。耗时刻意与「查无此人」
+            # 持平：有申请就只验这一份，没有才走同参数的假校验，两种情形都恰好一次 argon2。
+            pend = registration.find_request(conn, req.name, now_ms())
+            if pend:
+                if verify_pass(pend["pass_hash"], pend["salt"], req.password):
+                    # 待审核 / 被拒都不算登录失败：不计入失败锁定
+                    raise coded_error(403, "registration_pending" if pend["status"] == "pending"
+                                      else "registration_rejected", registration.login_status_message(pend))
+            else:
+                _dummy_verify()
             _record_fail_and_judge()
         if not verify_pass(row["pass_hash"], row["salt"], req.password):
             _record_fail_and_judge()
@@ -2663,6 +2885,126 @@ def invite_delete(iid: str, request: Request, user: dict = Depends(get_current_u
     finally:
         conn.close()
     return {"ok": True}
+
+
+# ==================== 注册方式与待审核的申请（Round68） ====================
+# 三档：invite 仅邀请 / approve 需管理员审核 / open 自由注册。规则见 registration.py。
+# 四个接口都沿用「邀请管理」的管理员权限：管的都是「谁能加入」。
+
+class RegistrationPolicyUpdate(BaseModel):
+    mode: str
+
+
+class RegistrationRejectRequest(BaseModel):
+    reason: str = ""   # 可留空；申请人登录时看得到
+
+
+def _has_users(conn) -> bool:
+    return conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
+
+
+@app.get("/api/registration/policy")
+def registration_policy_get(user: dict = Depends(get_current_user)):
+    require(user, "invitation.manage")
+    conn = get_db()
+    try:
+        pending = registration.pending_count(conn, now_ms())
+    finally:
+        conn.close()
+    return {"ok": True, "mode": registration.normalize_mode(CFG.get("registration_mode")),
+            "pending": pending, "pendingCap": registration.PENDING_CAP}
+
+
+@app.put("/api/registration/policy")
+def registration_policy_put(req: RegistrationPolicyUpdate, request: Request,
+                            user: dict = Depends(get_current_user)):
+    require(user, "invitation.manage")
+    mode = str(req.mode or "").strip().lower()
+    if mode not in registration.MODES:
+        raise HTTPException(status_code=400, detail="未知的注册方式")
+    with AI_CFG_LOCK:
+        old = registration.normalize_mode(CFG.get("registration_mode"))
+        changed = mode != old
+        if changed:
+            # 同「个人 AI 服务限制」开关：先落盘再改内存——写盘失败时两边都保持原值，
+            # 不留「这次生效、重启后悄悄变回去」的状态。值没变不写盘、不留审计。
+            try:
+                _write_top_level_scalar("registration_mode", mode)
+            except OSError as e:
+                _quiet_log(f"写入 registration_mode 失败：{e!r}")
+                raise HTTPException(status_code=500,
+                                    detail="这项设置没能写入配置文件，本次没有生效（请检查 config.yaml 是否可写）")
+            CFG["registration_mode"] = mode
+    if changed:
+        conn = get_db()
+        try:
+            audit(conn, user, "registration.policy", "registration", "", f"{old} → {mode}", client_ip(request))
+            conn.commit()
+        finally:
+            conn.close()
+    return {"ok": True, "mode": mode}
+
+
+@app.get("/api/registration/requests")
+def registration_request_list(user: dict = Depends(get_current_user)):
+    """待审核的申请（最早的在前，最多 200 条；不含口令哈希）。"""
+    require(user, "invitation.manage")
+    conn = get_db()
+    try:
+        items = registration.list_pending(conn, now_ms())
+    finally:
+        conn.close()
+    return {"ok": True, "items": items}
+
+
+@app.post("/api/registration/requests/{rid}/approve")
+def registration_request_approve(rid: str, request: Request, user: dict = Depends(get_current_user)):
+    """通过：按申请时设的口令哈希直接建号（普通成员），申请人随后用那个密码登录。"""
+    require(user, "invitation.manage")
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        applied = registration.get_pending(conn, rid, now_ms())
+        if applied is None:
+            raise HTTPException(status_code=404, detail="这份申请不存在或已处理")
+        if conn.execute("SELECT 1 FROM users WHERE name = ?", (applied["name"],)).fetchone():
+            raise HTTPException(status_code=409,
+                                detail=f"用户名「{applied['name']}」已被占用，请先处理同名账号，或拒绝这份申请")
+        uid = uuid.uuid4().hex
+        conn.execute(
+            "INSERT INTO users (id, name, role, salt, pass_hash, created_at, created_by)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (uid, applied["name"], "user", applied["salt"], applied["pass_hash"], now_ms(), user["id"]))
+        conn.execute("DELETE FROM registration_requests WHERE id = ?", (rid,))
+        audit(conn, user, "registration.approve", "registration_request", rid, applied["name"], client_ip(request))
+        audit(conn, user, "user.create", "user", uid, f"{applied['name']} role=user via=approve", client_ip(request))
+        conn.commit()
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        return {"ok": True, "user": row_to_user(row)}
+    finally:
+        conn.close()
+
+
+@app.post("/api/registration/requests/{rid}/reject")
+def registration_request_reject(rid: str, request: Request,
+                                req: Optional[RegistrationRejectRequest] = None,
+                                user: dict = Depends(get_current_user)):
+    """拒绝：不删记录，留 7 天——申请人用账号密码登录时会看到「未通过」和原因。"""
+    require(user, "invitation.manage")
+    reason = registration.clean_text(req.reason if req else "", registration.REASON_MAX)
+    conn = get_db()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        applied = registration.get_pending(conn, rid, now_ms())
+        if applied is None:
+            raise HTTPException(status_code=404, detail="这份申请不存在或已处理")
+        registration.reject_request(conn, rid, reason, user["id"], now_ms())
+        audit(conn, user, "registration.reject", "registration_request", rid,
+              f"{applied['name']} reason={reason}", client_ip(request))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
 
 
 # ==================== 凭据版本吊销（B1） ====================
@@ -9493,6 +9835,19 @@ def skill_zip():
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
 
 
+def uvicorn_launch_options() -> dict:
+    """uvicorn.run 的固定启动参数——生产入口与守卫测试共用这一份（改这里两处同时生效）。
+
+    proxy_headers=False（2026-12-24 安全更正）：uvicorn 自带的代理头处理默认是「直连来源是
+    127.0.0.1 就采信 X-Forwarded-For / X-Forwarded-Proto」，而且在本文件的 client_ip / _is_https
+    之前就把 request.client 和 scheme 改掉了——安全专项 #8（2026-11-24）「XFF 只信登记过的反代」
+    因此在真实服务上从未生效：经本机隧道 / 端口转发暴露时，直连来源正是回环，伪造 XFF 即可无限
+    轮换「来源 IP」绕过登录锁定（当时只用 ASGI 测试客户端验证，不经过 uvicorn，没发现）。
+    关掉之后，来源与协议只由本文件按 trusted_proxy 判定，docs/https.md 写的行为才真正落地：
+    已登记的反代照常采信；没登记的同机反代，所有用户都记成 127.0.0.1（日志会提示登记）。"""
+    return {"proxy_headers": False}
+
+
 def _cli_entry() -> int:
     """exe 多合一子命令（装机后机器上没有 Python，应急工具必须跟着 exe 走）：
       jianji.exe                 启动服务（默认）
@@ -9524,7 +9879,7 @@ def _cli_entry() -> int:
     try:
         import uvicorn
         _boot_log(f"启动 {host}:{CFG['port']}（frozen={FROZEN}，APP_DIR={APP_DIR}）")
-        kwargs = {}
+        kwargs = uvicorn_launch_options()
         if FROZEN or sys.stdout is None or sys.stderr is None:
             # windowed exe 与 watchdog 的 pythonw 都没有控制台：uvicorn 默认 log_config
             # 探测 stdout/stderr.isatty 会因 None 直接退出。跳过控制台 formatter，日志落 server.log。

@@ -43,6 +43,14 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="jianji" android:host="quick"/>
             </intent-filter>
+            <!-- Round67：「手机上用」深链 jianji://connect?server=<地址>（网页设置里的二维码 / 扫码落地页发出）。
+                 可从浏览器直接拉起，所以必须带 BROWSABLE -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="jianji" android:host="connect"/>
+            </intent-filter>
             <!-- Round29 A1：系统分享面板捕获（Keep 流派：轻捕获页一步保存） -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>

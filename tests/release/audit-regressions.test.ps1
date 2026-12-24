@@ -271,6 +271,23 @@ foreach ($r7page in @('frontend\index.html', 'frontend\share.html', 'frontend\ad
 }
 $swRaw = Get-Content (Join-Path $root 'frontend\sw.js') -Raw -Encoding UTF8
 Need ($swRaw.Contains("'/shared.js'")) 'R7 回归：sw.js 预缓存清单缺少 shared.js'
+# Round67：「手机上用」扫码落地页、画码脚本、二维码库都要进 SW 预缓存（断网兜底时不缺页）
+Need ($swRaw.Contains("'/mobile.html'") -and $swRaw.Contains("'/mobile.js'") -and $swRaw.Contains("'/mobile-entry.js'") -and $swRaw.Contains("'/vendor/qrcode-generator.js'")) 'Round67：sw.js 预缓存清单缺少「手机上用」的落地页 / 脚本 / 二维码库'
+$mobilePageRaw = Get-Content (Join-Path $root 'frontend\mobile.html') -Raw -Encoding UTF8
+Need ($mobilePageRaw.Contains('<script src="shared.js"></script>') -and $mobilePageRaw.Contains('<script src="mobile-entry.js"></script>') -and $mobilePageRaw.Contains('<script src="mobile.js"></script>')) 'Round67：mobile.html 必须挂载 shared.js / mobile-entry.js / mobile.js'
+# Round67：深链契约——网页端发的链接必须正是安卓认的那个，两边各改各的就会「点了没反应」。
+# 链接格式只在 mobile-entry.js 一处拼（落地页调用它）；安卓清单的 connect 入口要能从浏览器拉起（BROWSABLE）；
+# 安卓侧先经用户确认才生效（任何网页都能发这个链接）。
+$entryJsRaw = Get-Content (Join-Path $root 'frontend\mobile-entry.js') -Raw -Encoding UTF8
+Need ($entryJsRaw.Contains("'jianji://connect?server=' + encodeURIComponent(origin)")) 'Round67：网页端深链格式应为 jianji://connect?server=<编码后的服务器地址>'
+$bridgeJsRaw = Get-Content (Join-Path $root 'frontend\mobile.js') -Raw -Encoding UTF8
+Need ($bridgeJsRaw.Contains('mobileEntryDeepLink(addr)') -and -not $bridgeJsRaw.Contains("'jianji://")) 'Round67：落地页应调用 mobileEntryDeepLink，不手拼深链'
+$androidManifestRaw = Get-Content (Join-Path $root 'mobile\android\app\src\main\AndroidManifest.xml') -Raw -Encoding UTF8
+$connectFilters = @([regex]::Matches($androidManifestRaw, '(?s)<intent-filter>.*?</intent-filter>') | Where-Object { $_.Value.Contains('android:host="connect"') })
+Need ($connectFilters.Count -eq 1) 'Round67：安卓清单应有且只有一个 jianji://connect 入口'
+Need ($connectFilters[0].Value.Contains('android:scheme="jianji"') -and $connectFilters[0].Value.Contains('android.intent.action.VIEW') -and $connectFilters[0].Value.Contains('android.intent.category.BROWSABLE')) 'Round67：安卓 jianji://connect 入口必须带 BROWSABLE（从浏览器扫码后拉起）'
+$connectDartRaw = Get-Content (Join-Path $root 'mobile\lib\features\auth\server_connect.dart') -Raw -Encoding UTF8
+Need ($connectDartRaw.Contains("MethodChannel('jianji/connect')") -and $connectDartRaw.Contains('await confirmConnect(') -and $connectDartRaw.Contains('if (!ok || !mounted) return;')) 'Round67：安卓收到连接请求必须先经用户确认才生效'
 # Round31：sw.js 预缓存清单与磁盘实际文件一致性——W1 拆分后新增模块未进清单曾致离线壳
 # 缺文件（v41 审计同型问题），字符串断言只能点名防漏，逐文件存在性检查才能治「漂移」。
 # Round35 修正：旧正则只能匹配「整行单条目」，此前全清单恰好只有 hljs 一行单条目才没炸
@@ -311,5 +328,24 @@ $indexRaw = Get-Content (Join-Path $root 'frontend\index.html') -Raw -Encoding U
 Need ($indexRaw.Contains('data-ac="about"') -and $indexRaw.Contains('id="acAbout"')) 'R7 回归：设置中心「关于与更新」入口缺失'
 Need ($indexRaw.Contains('<script src="update.js">')) 'R7 回归：index.html 未挂载 update.js'
 Need ($swRaw.Contains("'/update.js'")) 'R7 回归：sw.js 预缓存清单缺少 update.js'
+
+# 2026-12-24：注册入口不得按协议隐藏。2026-08-22 起 events.js 只要页面是 https 就把「创建新用户」藏起来，
+# 而空库的第一个管理员只能靠它创建——新装的服务器用 https 打开就谁都登不进去（1.0.51 上架后用户实测）。
+# 行为守卫在 tests/frontend/register-entry.test.cjs（真实 https 源上开页面）；这里钉三处源码锚点。
+$registerBtnMatches = @([regex]::Matches($indexRaw, '<button[^>]*id="btnShowRegister"[^>]*>'))
+Need ($registerBtnMatches.Count -eq 1 -and -not $registerBtnMatches[0].Value.Contains('hidden')) '注册入口：登录视图里的「创建新用户」按钮不得带 hidden 属性'
+$frontendJsAll = (Get-ChildItem (Join-Path $root 'frontend') -Filter *.js -File | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
+Need (([regex]::Matches($frontendJsAll, 'btnShowRegister')).Count -eq 1) '注册入口：前端脚本里对「创建新用户」入口只允许一处引用（点击切到注册视图），不许在别处按协议隐藏'
+Need ($backend.Contains('detail=INVITE_ONLY_DETAIL')) '注册入口：后端拒绝「没带邀请链接的注册」时应回说清下一步的指引（INVITE_ONLY_DETAIL）'
+
+# 2026-12-24 Round68：注册方式（仅邀请 / 需管理员审核 / 自由注册）与审核。行为守卫在
+# tests/frontend/auth-registration.test.cjs 与 tests/frontend/admin-registration.test.cjs；这里钉接线：
+# 两个新模块入列加载并被 SW 预缓存、控制台有「注册」栏、前后端用同一个错误码响应头。被搜的字面量保持 ASCII。
+$adminPage = Get-Content (Join-Path $root 'frontend\admin.html') -Raw -Encoding UTF8
+Need ($indexRaw.Contains('<script src="auth-registration.js"></script>')) '注册方式：index.html 未挂载 auth-registration.js'
+Need ($adminPage.Contains('data-view="register"') -and $adminPage.Contains('id="viewRegister"') -and $adminPage.Contains('<script src="admin-registration.js" defer>')) '注册方式：控制台缺「注册」栏，或未挂载 admin-registration.js'
+Need ($swRaw.Contains("'/auth-registration.js'") -and $swRaw.Contains("'/admin-registration.js'")) '注册方式：sw.js 预缓存清单缺少新模块'
+Need ($backend.Contains('ERR_CODE_HEADER = "X-Jianji-Error-Code"') -and $api.Contains("res.headers.get('X-Jianji-Error-Code')")) '注册方式：前后端的错误码响应头名字必须一致'
+Need ($backend.Contains('DB_SCHEMA_VERSION = 4') -and $backend.Contains('registration.install_schema(conn)')) '注册方式：库结构版本与注册申请表的建表接线缺失'
 
 Write-Host 'AUDIT_REGRESSIONS_OK'

@@ -22,9 +22,12 @@
   <div class="ac-shell">
     <nav class="ac-nav">
       <div class="ac-nav-grp">管理</div>
-      <button class="ac-nav-it on" data-view="users">👥 用户</button>
-      <button class="ac-nav-it" data-view="invites">✉️ 邀请</button>
-      <button class="ac-nav-it" data-view="audit">📜 审计日志</button>
+      <!-- 图标自带一层标签 .ac-nav-ico：窄屏下靠它放大（原来的 ::first-letter 写法对按钮不生效，手机上导航一直是空白） -->
+      <button class="ac-nav-it on" data-view="users"><span class="ac-nav-ico">👥</span> 用户</button>
+      <button class="ac-nav-it" data-view="invites"><span class="ac-nav-ico">✉️</span> 邀请</button>
+      <!-- Round68：「注册」栏——谁可以注册 + 待审核的申请；有待审核时导航上显示数字（admin-registration.js） -->
+      <button class="ac-nav-it" data-view="register"><span class="ac-nav-ico">📝</span> 注册<span class="ac-nav-badge" id="navRegBadge" hidden></span></button>
+      <button class="ac-nav-it" data-view="audit"><span class="ac-nav-ico">📜</span> 审计日志</button>
     </nav>
     <main class="ac-main">
       <section id="viewUsers">
@@ -50,7 +53,25 @@
         </div>
         <table class="ac-grid">
           <thead><tr><th>备注</th><th>链接</th><th>有效期</th><th>状态</th><th>使用者</th><th></th></tr></thead>
-          <tbody id="iRows"></tbody>
+        <tbody id="iRows"></tbody>
+      </table>
+    </section>
+
+      <!-- Round68：注册（design/round68-admin-register.html；逻辑 admin-registration.js）。
+           上半「谁可以注册」三选一，点了立即生效；下半待审核的申请 -->
+      <section id="viewRegister" hidden>
+        <div class="ac-sub"><h3>谁可以注册</h3><span class="ac-hint">切换后立即生效，不用重启</span></div>
+        <div class="ac-opts" id="regModes" role="radiogroup" aria-label="谁可以注册">
+          <label class="ac-opt" data-m="invite" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>仅邀请链接<i class="badge act" hidden>当前</i></b><span>只有拿到管理员邀请链接的人能注册</span></span></label>
+          <label class="ac-opt" data-m="approve" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>注册需管理员审核<i class="badge act" hidden>当前</i></b><span>任何人都能提交申请（要过验证码），你通过后对方才能登录</span></span></label>
+          <label class="ac-opt" data-m="open" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>自由注册<i class="badge act" hidden>当前</i></b><span>任何人都能直接创建账号；公网实例慎选</span></span></label>
+        </div>
+        <p class="ac-mode-note" id="regModeNote"></p>
+
+        <div class="ac-sub"><h3>待审核</h3><span class="badge mem num" id="regQueueBadge">0</span><span class="ac-hint">7 天没人处理自动过期 · 这期间对方登录会看到「正在等待管理员审核」</span><span class="ac-sp"></span><button class="ghost-btn" id="btnRegRefresh" title="重新读取注册方式与待审核列表">刷新</button></div>
+        <table class="ac-grid reg-req">
+          <thead><tr><th>用户名</th><th>申请说明</th><th>申请时间</th><th>来源地址</th><th></th></tr></thead>
+          <tbody id="reqRows"><tr><td colspan="5" class="dim" style="text-align:center;padding:24px">读取中…</td></tr></tbody>
         </table>
       </section>
 
@@ -81,5 +102,7 @@
   <!-- shared.js（R7 审计 D3-002）：esc 等跨页原语单源，defer 保证先于 admin.js 执行 -->
   <script src="shared.js?v=2" defer></script>
   <script src="admin.js" defer></script>
+  <!-- Round68：「注册」栏。排在 admin.js 之后——admin.js 的 switchView / boot 用 typeof 守卫调用这里的函数 -->
+  <script src="admin-registration.js" defer></script>
 </body>
 </html>

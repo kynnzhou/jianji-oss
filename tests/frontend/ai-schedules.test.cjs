@@ -61,7 +61,7 @@ test('接线、SW 预缓存与 300 行上限守卫（Round62 AI 定时任务）'
   assert.ok(index.includes('id="aiSchedules"'), 'index.html 必须包含 #aiSchedules 卡片容器');
   assert.ok(index.includes('<script src="ai-schedules.js"></script>'), 'index.html 必须挂载 ai-schedules.js');
   assert.ok(sw.includes("'/ai-schedules.js'"), 'sw.js 必须预缓存 /ai-schedules.js');
-  assert.ok(sw.includes('jianji-static-v96'), 'sw.js 缓存版本必须升至 v95');
+  assert.ok(sw.includes('jianji-static-v98'), 'sw.js 缓存版本必须升至 v95');
   assert.ok(users.includes("loadAiSchedules()"), 'users.js acSwitchTab(ai) 必须驱动 loadAiSchedules()');
   assert.ok(users.includes("clearAiSchedulesUi()"), 'users.js 登出必须清理 clearAiSchedulesUi()');
   assert.ok(css.includes('.ai-schedules'), 'style.css 必须包含 .ai-schedules 样式');

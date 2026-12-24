@@ -33,9 +33,11 @@ function isAdminUser(u, users) {
 // 前端不再算哈希 —— 那个 cyrb53 降级分支（非加密、输出仅 53 位）随之彻底消失。
 // 注：登录接口本来就发明文，前端哈希从不保护传输（哈希值本身即口令等价物）。
 // 2026-09-20：密保找回体系移除，注册不再收集密保问题/答案。
-async function createUser(name, pass) {
+// Round68：extra = 自助注册才要的验证码与申请说明（auth-registration.js 传入）；邀请链接、管理员建号不带。
+async function createUser(name, pass, extra) {
   const body = { name: name, pass: pass };
   if (INVITE_TOKEN) body.inviteToken = INVITE_TOKEN;  // M3：受邀注册免管理员
+  if (extra) Object.assign(body, extra);
   const data = await apiFetch('/api/auth/register', { method: 'POST', body: body });
   const user = data.user;
   if (!usersCache.some(u => u.id === user.id)) usersCache.push(user);
@@ -492,6 +494,8 @@ function acSwitchTab(name) {
   if (name === 'ai' && typeof loadAiSchedules === 'function') loadAiSchedules(); // Round62：AI 定时任务卡（同源页签唯一驱动点）
   if (name === 'dev' && typeof loadMcpAdminTools === 'function') loadMcpAdminTools(); // Round65：管理员逐个开关 MCP 工具
   if (name === 'data' && typeof loadInstanceBackups === 'function') loadInstanceBackups(); // Round61：管理员整实例备份卡
+  if (name === 'security' && typeof accessHintOnTabShown === 'function') accessHintOnTabShown(); // Round67：访问加密一节按最新判定重画（打开设置默认就停在这一页）
+  if (name === 'about' && typeof mobileEntryOnTabShown === 'function') mobileEntryOnTabShown(); // Round67：「手机上用」卡片（地址二维码）
 }
 
 function openAccountCenter() {
@@ -565,6 +569,8 @@ async function revokeOtherSessions() {
 function showAuthScreen() {
   $('#authScreen').hidden = false;
   showAuthView(INVITE_TOKEN ? 'register' : 'login');  // M3：带邀请令牌直达注册
+  // Round68：登录页一出来就先取注册方式（人点「创建新用户」时说明已经就位）
+  if (typeof authRegistrationEnter === 'function') authRegistrationEnter('login');
 }
 
 // 切换登录 / 注册 / 忘记密码视图
@@ -573,6 +579,8 @@ function showAuthView(view) {
   $('#authRegisterView').hidden = view !== 'register';
   $('#authForgotView').hidden = view !== 'forgot';
   showAuthError('');
+  // Round68：「申请已提交」页与登录时的审核状态条随视图切换收起；进注册视图时按注册方式重画
+  if (typeof authRegistrationEnter === 'function') authRegistrationEnter(view);
 }
 
 function hideAuthScreen() {
@@ -612,31 +620,18 @@ async function handleAuthLogin() {
   try {
     await performLogin(name, pass);
   } catch (e) {
-    showAuthError(e.message || '登录失败');
+    // Round68：这个账号在审核中 / 被拒时，后端用错误码说明——显示状态条而不是「用户名或密码错误」
+    if (typeof showLoginFailure === 'function') showLoginFailure(e);
+    else showAuthError(e.message || '登录失败');
   } finally {
     authBusy = false;
   }
 }
 
 async function handleAuthRegister() {
-  if (authBusy) return;
-  const name = $('#regName').value.trim();
-  const pass = $('#regPass').value;
-  const pass2 = $('#regPass2').value;
-  if (!name) { showAuthError('请输入用户名'); return; }
-  if (pass.length < 8) { showAuthError('密码至少 8 位'); return; }
-  if (pass !== pass2) { showAuthError('两次输入的密码不一致'); return; }
-  if (getUsers().some(u => u.name === name)) { showAuthError('用户名已存在'); return; }
-  authBusy = true;
-  try {
-    await createUser(name, pass);
-    // 注册成功后自动登录（调 login 接口拿 token + 全量数据）
-    await performLogin(name, pass);
-  } catch (e) {
-    showAuthError('创建失败：' + e.message);
-  } finally {
-    authBusy = false;
-  }
+  // Round68：注册提交（验证码 / 申请说明 / 「申请已提交」）整体搬到 auth-registration.js——
+  // 本文件早已超过单文件 300 行上限，只留这一句转交。
+  await submitRegistration();
 }
 
 // 账户安全弹窗（当前用户：改密；密保找回体系 2026-09-20 移除）

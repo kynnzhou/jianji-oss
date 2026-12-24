@@ -104,10 +104,49 @@ select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-
 .ac-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(16px); background: var(--text-1); color: var(--bg-surface); font-size: var(--fs-2); padding: 8px 16px; border-radius: var(--r-full); opacity: 0; pointer-events: none; z-index: var(--z-float, 400); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); transition: opacity var(--dur-overlay) var(--ease), transform var(--dur-overlay) var(--ease-spring, ease); }
 .ac-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ==================== Round68：「注册」栏（design/round68-admin-register.html；逻辑 admin-registration.js） ==================== */
+/* 栏内的小标题：此前每栏只有一个主题、靠导航项当标题；「注册」栏有上下两块 */
+.ac-sub { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; flex-wrap: wrap; }
+.ac-sub h3 { font-size: var(--fs-3); font-weight: var(--fw-semi); letter-spacing: var(--track-head, -0.015em); }
+.ac-sub .ac-hint { flex: 1 1 200px; min-width: 0; } /* 窄屏放不下时整句换到下一行，不被挤成一条竖字 */
+/* 三选一：沿用删除用户弹窗里的单选卡片 .ac-opt，这里排成一行 */
+.ac-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.ac-opts .ac-opt { margin-bottom: 0; }
+.ac-opts .ac-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 「当前」用 <i>：.ac-opt span span 那条规则会把嵌在说明里的 span 变成独占一行 */
+.ac-opts .ac-opt b .badge { margin-left: 6px; vertical-align: 1px; font-style: normal; }
+.ac-mode-note { font-size: var(--fs-1); color: var(--text-2); line-height: 1.7; margin: 0 0 22px; padding: 8px 12px;
+  border-radius: var(--r-sm); background: var(--bg-surface); border: 1px solid var(--line); }
+.ac-mode-note.warn { color: var(--text-1); border-color: color-mix(in srgb, var(--warn) 34%, var(--line));
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg-surface)); }
+/* 待审核表：说明列限宽；操作列是两个带文字的按钮 */
+.ac-grid.reg-req td.note { color: var(--text-2); max-width: 320px; }
+.rowacts.acts { gap: 6px; }
+.reg-req .ghost-btn:disabled { opacity: .5; cursor: wait; }
+/* 导航上的待审核数字 */
+.ac-nav-it { position: relative; }
+.ac-nav-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+/* 拒绝原因用多行框（申请人看得到，一句话常说不完） */
+.ac-dlg textarea.ac-inp2 { width: 100%; height: 76px; margin: 2px 0 10px; padding: 8px 10px; resize: vertical;
+  font-family: inherit; line-height: 1.5; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--bg-sub); color: var(--text-1); outline: none; }
+.ac-dlg textarea.ac-inp2:focus { border-color: var(--accent); box-shadow: 0 0 0 3.5px var(--accent-ring, rgba(0,113,227,.12)); }
+/* 顺手修（原有的问题）：窄屏导航的图标一直不显示——原写法靠 .ac-nav-it::first-letter 放大表情，
+   但按钮是弹性布局，::first-letter 对它不生效，手机上四个导航项是空白的。改成图标自带一层标签。 */
+.ac-nav-ico { display: inline-block; }
+@media (max-width: 900px) { .ac-opts { grid-template-columns: 1fr; } }
+
 @media (max-width: 768px) {
   .ac-nav { width: 56px; padding: 10px 6px; }
   .ac-nav-grp, .ac-nav-it { font-size: 0; padding: 10px 6px; text-align: center; }
-  .ac-nav-it::first-letter { font-size: var(--fs-4); }
+  .ac-nav-it .ac-nav-ico { font-size: var(--fs-4); line-height: 1; }
   .ac-main { padding: 12px 12px 40px; }
   .ac-grid th:nth-child(5), .ac-grid td:nth-child(5), .ac-grid th:nth-child(6), .ac-grid td:nth-child(6) { display: none; }
+  /* 待审核的数字改成角标，贴在图标右上角 */
+  .ac-nav-badge { position: absolute; top: 2px; right: 4px; margin: 0; min-width: 14px; height: 14px; padding: 0 4px;
+    border-radius: 7px; font-size: 10px; line-height: 14px; }
+  /* 待审核表：藏「申请时间」「来源地址」，保留用户名、说明和操作（通用规则藏的是第 5、6 列，这里第 5 列是操作） */
+  .ac-grid.reg-req th:nth-child(3), .ac-grid.reg-req td:nth-child(3),
+  .ac-grid.reg-req th:nth-child(4), .ac-grid.reg-req td:nth-child(4) { display: none; }
+  .ac-grid.reg-req th:nth-child(5), .ac-grid.reg-req td:nth-child(5) { display: table-cell; }
 }

@@ -25,7 +25,7 @@ function wiringChecks() {
   assert.ok(order.every((i) => i > 0), 'index.html 必须入列加载 users.js / mcp-remote.js / events-settings.js');
   assert.ok(order[0] < order[1] && order[1] < order[2], `mcp-remote.js 必须在 users.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-remote.js'"), 'SW 预缓存清单必须含 mcp-remote.js（离线壳缺它 = 打开设置页脚本报错）');
-  assert.ok(sw.includes('jianji-static-v96'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v98'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   // 单一数据源：配置生成只在 mcp-remote.js
   const all = ['users.js', 'events-settings.js', 'events-modals.js', 'events.js'].map(fe).join('\n');
   for (const name of ['renderMcpTokens', 'renderMcpConfig', 'copyMcpConfig', 'mcpConfigText', 'mcpTokenState']) {

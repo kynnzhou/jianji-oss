@@ -2,9 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
-import '../../core/brand_mark.dart';
+import '../../core/password_rule.dart';
+import '../../core/registration_policy.dart';
 import '../../core/theme.dart';
 import 'auth_controller.dart';
+import 'auth_shell.dart';
+import 'captcha_field.dart';
+import 'register_extras.dart';
+import 'server_connect.dart';
+import 'server_dialog.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -18,18 +24,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _server;
   String? _error;
   bool _busy = false;
+  // Round67：地址是「手机上用」深链带过来并经用户确认后填上的（不是手输）——多一句说明，手动改地址后摘掉
+  bool _autoFilled = false;
+  // Round68：这台服务器的注册方式（没取到 = null，按上一版的样子走）；「申请已提交」页；登录时账号在审核中 / 未通过
+  RegistrationPolicy? _policy;
+  bool _submitted = false;
+  ApiFailure? _loginStatus;
 
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _pass = TextEditingController();
   final _pass2 = TextEditingController();
   final _invite = TextEditingController();
+  final _note = TextEditingController();
+  late final CaptchaController _captcha;
   bool _showPass = false;
 
   @override
   void initState() {
     super.initState();
+    _captcha = CaptchaController(ref.read(authRepositoryProvider).api);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // 深链带来的地址排在已保存的服务器之前：它更近、且是用户刚在别处确认过的
+      final prefill = ref.read(connectPrefillProvider);
+      if (prefill != null) return _applyPrefill(prefill);
       final saved = await ref.read(authRepositoryProvider).selectedServer();
       if (mounted) setState(() => _server = saved);
     });
@@ -41,51 +59,91 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _pass.dispose();
     _pass2.dispose();
     _invite.dispose();
+    _note.dispose();
+    _captcha.dispose();
     super.dispose();
+  }
+
+  /// 深链确认后填入地址：取走即清（只填一次），用户之后的操作不受它牵制。
+  void _applyPrefill(String? url) {
+    if (url == null || !mounted) return;
+    ref.read(connectPrefillProvider.notifier).set(null);
+    _rebindServer(url, autoFilled: true);
+  }
+
+  /// 服务器地址变了：上一台的注册方式与验证码都不作数，注册页按新服务器重问一次。
+  void _rebindServer(String url, {required bool autoFilled}) {
+    setState(() {
+      _server = url;
+      _autoFilled = autoFilled;
+      _error = null;
+      _loginStatus = null;
+      _policy = null;
+    });
+    _captcha.discard();
+    if (_registerMode) _loadPolicy();
   }
 
   void _switchMode(bool toRegister) {
     setState(() {
       _registerMode = toRegister;
       _error = null;
+      _submitted = false;
+      _loginStatus = null;
     });
+    if (toRegister) _loadPolicy();
   }
 
-  String? _validatePass(String? v) {
-    if (!_registerMode) return null;
-    if ((v ?? '').length < 8) return '密码至少 8 位';
-    return null;
+  /// 问服务器现在是哪种注册方式（Round68）。取不到就维持上一版的样子，提交时听服务端的。
+  Future<void> _loadPolicy() async {
+    final server = _server;
+    if (server == null || JianjiApi.validateBaseUrl(server) != null) return;
+    final policy = await fetchRegistrationPolicy(ref.read(authRepositoryProvider).api, server);
+    if (!mounted || server != _server) return; // 等待期间换了服务器：这份不作数
+    setState(() => _policy = policy);
+    _fetchCaptchaIfNeeded();
   }
+
+  void _fetchCaptchaIfNeeded() {
+    if (registerFormSpec(_policy).captcha && !_captcha.ready && !_captcha.loading) _captcha.refresh();
+  }
+
+  /// 人一开始改账号或密码，上一回的「审核中 / 未通过」说明就收起——留着会让人以为这次也被拒了。
+  /// 普通的红字（密码错误等）照旧留到下一次提交，行为不变。
+  void _editLoginStatus() {
+    final s = _loginStatus;
+    if (s != null && isReviewStatus(s.code)) setState(() => _loginStatus = null);
+  }
+
+  String? _validatePass(String? v) => _registerMode ? passLenError(v) : null;
+
+  /// 注册提交前的本地检查：两次密码一致、验证码有图也填了。返回给人看的一句；null = 可以提交。
+  String? _registerProblem() => _pass.text != _pass2.text
+      ? '两次输入的密码不一致'
+      : registerProblem(registerFormSpec(_policy), captchaReady: _captcha.ready, captchaAnswer: _captcha.answer.text);
 
   Future<void> _submit() async {
-    if (_server == null || _server!.isEmpty) {
-      setState(() => _error = '请先填写简记服务器地址');
-      return;
-    }
-    final addrErr = JianjiApi.validateBaseUrl(_server!);
-    if (addrErr != null) {
-      setState(() => _error = addrErr);
+    if (_busy) return; // 连点、还没回：后一下不算
+    final problem = _server == null || _server!.isEmpty ? '请先填写简记服务器地址' : JianjiApi.validateBaseUrl(_server!);
+    final blocked = _registerMode ? _registerProblem() : null;
+    if (problem != null || blocked != null) {
+      setState(() => _error = problem ?? blocked);
       return;
     }
     if (!(_formKey.currentState?.validate() ?? true)) return;
-    if (_registerMode && _pass.text != _pass2.text) {
-      setState(() => _error = '两次输入的密码不一致');
-      return;
-    }
     setState(() {
       _busy = true;
       _error = null;
+      _loginStatus = null;
     });
     final ctrl = ref.read(authControllerProvider.notifier);
     try {
-      final err = _registerMode
-          ? await ctrl.register(
-              serverUrl: _server!, name: _name.text.trim(),
-              password: _pass.text, inviteToken: _invite.text.trim())
-          : await ctrl.login(
-              serverUrl: _server!, name: _name.text.trim(), password: _pass.text);
-      if (!mounted) return;
-      setState(() => _error = err);
+      if (_registerMode) {
+        await _register(ctrl);
+      } else {
+        final failure = await ctrl.login(serverUrl: _server!, name: _name.text.trim(), password: _pass.text);
+        if (mounted) setState(() => _loginStatus = failure);
+      }
     } catch (e) {
       // 兜底：任何漏网异常都转可见文案（红线 10），绝不让按钮无声卡死
       if (!mounted) return;
@@ -95,291 +153,135 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _register(AuthController ctrl) async {
+    final spec = registerFormSpec(_policy);
+    final r = await ctrl.register(
+        serverUrl: _server!,
+        name: _name.text.trim(),
+        password: _pass.text,
+        inviteToken: spec.inviteField ? _invite.text.trim() : '',
+        captchaId: spec.captcha ? (_captcha.challenge?.id ?? '') : '',
+        captchaAnswer: spec.captcha ? _captcha.answer.text.trim() : '',
+        note: spec.noteField ? _note.text.trim() : '');
+    if (!mounted) return;
+    final failure = r.failure;
+    setState(() {
+      _policy = policyAfterRegisterFailure(_policy, failure?.code ?? '') ?? _policy;
+      if (r.outcome == RegisterOutcome.pending) {
+        _submitted = true; // 「申请已提交」页：密码不留，用户名留着（回去登录时已填好）
+        _pass.clear();
+        _pass2.clear();
+      } else {
+        _error = failure?.message; // 被拒：已填的内容都留着，改一下再提交
+      }
+    });
+    if (failure != null && captchaStaleAfter(failure.code)) {
+      _captcha.refresh(); // 答错了：那张图已作废，换一张
+    } else {
+      _fetchCaptchaIfNeeded(); // 刚被服务端要求验证码：图还没取
+    }
+  }
+
   Future<void> _editServer() async {
     final url = await showDialog<String>(
       context: context,
       builder: (ctx) => ServerDialog(initial: _server ?? '', remembered: _server),
     );
-    if (url != null && url.isNotEmpty) setState(() => _server = url.trim());
+    if (!mounted || url == null || url.isEmpty || url.trim() == _server) return;
+    _rebindServer(url.trim(), autoFilled: false); // 换成自己填的地址：不再说「已自动填好」
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final state = ref.watch(authControllerProvider);
     // 冷启动被静默登出（非 401：服务器不可达等）时原因必须可见（红线 10）
     ref.listen<AuthState>(authControllerProvider, (prev, next) {
       if (next is AuthUnauthenticated && next.bootError != null) {
-        setState(() =>
-            _error = '会话恢复失败：${next.bootError}，请确认服务器地址后重新登录');
+        setState(() => _error = '会话恢复失败：${next.bootError}，请确认服务器地址后重新登录');
       }
     });
+    // 登录页已经开着时又确认了一个连接请求：当场填入
+    ref.listen<String?>(connectPrefillProvider, (prev, next) => _applyPrefill(next));
+    if (_submitted) {
+      return AuthScaffold(
+          child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [const AuthHeader(), PendingSubmittedPanel(onBack: () => _switchMode(false))]));
+    }
+    final spec = registerFormSpec(_policy);
     final busy = state is AuthBusy || _busy;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 360),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(child: BrandMark(size: 64)),
-                    const SizedBox(height: 14),
-                    Center(
-                      child: Text('简记',
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: scheme.onSurface)),
-                    ),
-                    const SizedBox(height: 4),
-                    Center(
-                      child: Text('三栏笔记 · 多用户 · AI 助手',
-                          style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
-                    ),
-                    const SizedBox(height: 24),
-                    _ServerChip(url: _server, onTap: _editServer),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _name,
-                      autofillHints: const [AutofillHints.username],
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(hintText: '用户名'),
-                      validator: (v) => (_name.text.trim().isEmpty) ? '请输入用户名' : null,
-                    ),
-                    const SizedBox(height: 10),
-                    TextFormField(
-                      controller: _pass,
-                      obscureText: !_showPass,
-                      textInputAction: _registerMode ? TextInputAction.next : TextInputAction.done,
-                      onFieldSubmitted: (_) => _registerMode ? null : _submit(),
-                      autofillHints: const [AutofillHints.password],
-                      validator: _validatePass,
-                      decoration: InputDecoration(
-                        hintText: _registerMode ? '密码（至少 8 位）' : '密码',
-                        suffixIcon: IconButton(
-                          tooltip: _showPass ? '隐藏密码' : '显示密码',
-                          icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                              size: 20, color: scheme.onSurfaceVariant),
-                          onPressed: () => setState(() => _showPass = !_showPass),
-                        ),
-                      ),
-                    ),
-                    if (_registerMode) ...[
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: _pass2,
-                        obscureText: !_showPass,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(hintText: '确认密码'),
-                      ),
-                      const SizedBox(height: 10),
-                      TextFormField(
-                        controller: _invite,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        decoration: const InputDecoration(
-                          hintText: '邀请码（可选）',
-                          helperText: '已有用户的服务器需管理员邀请链接开通；留空则联系管理员',
-                          helperMaxLines: 2,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Text(_error!, style: TextStyle(color: scheme.error, fontSize: 13)),
-                      ),
-                    FilledButton(
-                      onPressed: busy ? null : _submit,
-                      child: busy
-                          ? const SizedBox(
-                              width: 20, height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                          : Text(_registerMode ? '创建并进入' : '登 录'),
-                    ),
-                    const SizedBox(height: 6),
-                    TextButton(
-                      onPressed: busy ? null : () => _switchMode(!_registerMode),
-                      child: Text(_registerMode ? '已有账号？返回登录' : '没有账号？创建新用户'),
-                    ),
-                    Center(
-                      child: Text(
-                        '忘记密码请联系管理员重置；登录令牌仅存本机 Keystore；内网 http 为明文连接，公网访问请部署 HTTPS',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ServerChip extends StatelessWidget {
-  const _ServerChip({required this.url, required this.onTap});
-
-  final String? url;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: scheme.onSurface.withValues(alpha: 0.08)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.cloud_outlined, size: 18, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                url == null || url!.isEmpty ? '未设置服务器地址' : url!,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontFamily: 'monospace',
-                  color: url == null || url!.isEmpty ? scheme.onSurfaceVariant : scheme.onSurface,
-                ),
-              ),
-            ),
-            Text('切换', style: TextStyle(fontSize: 12, color: scheme.primary)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ServerDialog extends ConsumerStatefulWidget {
-  const ServerDialog({super.key, required this.initial, this.remembered});
-
-  final String initial;
-  final String? remembered;
-
-  @override
-  ConsumerState<ServerDialog> createState() => _ServerDialogState();
-}
-
-class _ServerDialogState extends ConsumerState<ServerDialog> {
-  late final TextEditingController _url = TextEditingController(text: widget.initial);
-  String? _healthLine;
-  bool _healthOk = false;
-
-  @override
-  void dispose() {
-    _url.dispose();
-    super.dispose();
-  }
-
-  Future<void> _probe() async {
-    final addrErr = JianjiApi.validateBaseUrl(_url.text);
-    if (addrErr != null) {
-      setState(() {
-        _healthOk = false;
-        _healthLine = addrErr;
-      });
-      return;
-    }
-    final api = JianjiApi();
-    try {
-      api.setBaseUrl(_url.text.trim());
-      final h = await api.health();
-      if (!mounted) return;
-      setState(() {
-        _healthOk = true;
-        _healthLine = '连接成功 · 简记 ${h.appVersion}';
-      });
-    } on ApiFailure catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _healthOk = false;
-        _healthLine = e.message;
-      });
-    } finally {
-      await api.close();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final remembered = ref.watch(rememberedServersProvider).value ?? const <String>[];
-    return AlertDialog(
-      title: const Text('简记服务器'),
-      content: SizedBox(
-        width: 420,
+    final status = _loginStatus;
+    final review = status != null && isReviewStatus(status.code); // 审核中 / 未通过：说明条代替红字
+    final error = status != null && !review ? status.message : _error;
+    return AuthScaffold(
+      child: Form(
+        key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              controller: _url,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                hintText: 'http://192.168.1.100:18000',
-                helperText: '模拟器调试本机服务用 http://10.0.2.2:8008；局域网填 NAS/电脑 IP',
+            const AuthHeader(),
+            const SizedBox(height: 24),
+            ServerChip(url: _server, onTap: _editServer),
+            if (_autoFilled) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Icon(Icons.check_circle_outline, size: 14, color: JianjiTokens.ok),
+                const SizedBox(width: 6),
+                Text('服务器地址已自动填好', style: TextStyle(fontSize: 12, color: JianjiTokens.ok)),
+              ]),
+            ],
+            const SizedBox(height: 12),
+            if (_registerMode && spec.note != RegisterNote.none) RegisterModeBanner(note: spec.note),
+            TextFormField(
+              controller: _name,
+              autofillHints: const [AutofillHints.username],
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => _editLoginStatus(),
+              decoration: const InputDecoration(hintText: '用户名'),
+              validator: (v) => (_name.text.trim().isEmpty) ? '请输入用户名' : null,
+            ),
+            const SizedBox(height: 10),
+            TextFormField(
+              controller: _pass,
+              obscureText: !_showPass,
+              textInputAction: _registerMode ? TextInputAction.next : TextInputAction.done,
+              onFieldSubmitted: (_) => _registerMode ? null : _submit(),
+              onChanged: (_) => _editLoginStatus(),
+              autofillHints: const [AutofillHints.password],
+              validator: _validatePass,
+              decoration: InputDecoration(
+                hintText: _registerMode ? '密码（至少 $kMinPassLen 位）' : '密码',
+                suffixIcon: IconButton(
+                  tooltip: _showPass ? '隐藏密码' : '显示密码',
+                  icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  onPressed: () => setState(() => _showPass = !_showPass),
+                ),
               ),
             ),
-            if (_healthLine != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(_healthLine!,
-                    style: TextStyle(fontSize: 12, color: _healthOk ? JianjiTokens.ok : scheme.error)),
+            if (_registerMode) ...[
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _pass2,
+                obscureText: !_showPass,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(hintText: '确认密码'),
               ),
-            if (remembered.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in remembered)
-                    ActionChip(
-                      label: Text(s, style: const TextStyle(fontSize: 12)),
-                      onPressed: () => setState(() => _url.text = s),
-                    ),
-                ],
-              ),
-            ],
+              const SizedBox(height: 10),
+              RegisterExtras(spec: spec, captcha: _captcha, note: _note, invite: _invite, onDone: _submit),
+            ] else if (review)
+              LoginStatusBanner(failure: status),
+            const SizedBox(height: 14),
+            if (error != null) AuthErrorText(error),
+            AuthSubmitButton(label: _registerMode ? spec.submitLabel : '登 录', busy: busy, onPressed: _submit),
+            AuthFooter(
+              switchLabel: _registerMode ? '已有账号？返回登录' : '没有账号？创建新用户',
+              onSwitch: busy ? null : () => _switchMode(!_registerMode),
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(onPressed: _probe, child: const Text('测试连接')),
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
-        FilledButton(
-          onPressed: () {
-            final addrErr = JianjiApi.validateBaseUrl(_url.text);
-            if (addrErr != null) {
-              setState(() {
-                _healthOk = false;
-                _healthLine = addrErr;
-              });
-              return;
-            }
-            Navigator.pop(context, _url.text.trim());
-          },
-          child: const Text('使用'),
-        ),
-      ],
     );
   }
 }
-
-final rememberedServersProvider = FutureProvider<List<String>>(
-    (ref) => ref.watch(authRepositoryProvider).serverList());

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<!-- 扫码落地页：不需要被搜索引擎收录 -->
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>在手机上使用简记</title>
+<!-- Round67「手机上用」扫码落地页（设计稿 design/round67-mobile-entry.html 第三节）。
+     设置里「手机上用」卡片的二维码指向 <服务器地址>/mobile.html——普通网页地址，相机、微信、浏览器扫都能开。
+     这里不加载整套应用：只挂主题预置、样式表、shared.js（发布页地址）、mobile-entry.js（安卓深链格式）与 mobile.js。
+     本页没有内联脚本（CSP script-src 'self'）。 -->
+<script src="boot.js"></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dark.css">
+<style>
+/* 本页专属的排布。按钮、提示、图标复用 style.css 里的 .auth-btn / .ghost-btn / .auth-link / .modal-info / .ic */
+html { background: var(--bg-page); }
+html, body { min-height: 100%; }
+body { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  padding: 28px 22px calc(28px + env(safe-area-inset-bottom)); color: var(--text-1); }
+.m-page { width: 100%; max-width: 360px; display: flex; flex-direction: column; }
+.m-brand { width: 60px; height: 60px; margin: 0 auto; }
+.m-page h1 { font-size: var(--fs-title); font-weight: var(--fw-bold); text-align: center; margin: 14px 0 4px; letter-spacing: var(--track-display); }
+.m-sub { font-size: var(--fs-2); color: var(--text-2); text-align: center; line-height: var(--lh-normal); }
+.m-addr { margin: 16px 0 18px; padding: 9px 12px; border-radius: var(--r-sm); background: var(--bg-surface); border: 1px solid var(--line);
+  text-align: center; font-family: var(--mono-apple); font-size: var(--fs-1); color: var(--text-1); word-break: break-all; }
+.m-addr small { display: block; margin-bottom: 2px; font-size: var(--fs-meta); color: var(--text-2); }
+.m-page .auth-btn { margin-top: 0; }
+.m-page .ghost-btn.full { width: 100%; height: 46px; justify-content: center; margin-top: 10px; border: 1px solid var(--line-2); }
+.m-page .auth-link { display: block; margin: 14px auto 0; }
+.m-tip { margin-top: 18px; }
+</style>
+</head>
+<body>
+<!-- 图标原样取自 index.html 的图标集 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#0071e3"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+</defs></svg>
+
+<main class="m-page">
+  <svg class="brand-mark m-brand" aria-hidden="true"><use href="#i-mark"/></svg>
+  <h1>在手机上使用简记</h1>
+  <div class="m-sub">连上这台服务器，随时记、随时看</div>
+  <div class="m-addr"><small>服务器地址</small><span id="mAddr"></span></div>
+  <button type="button" class="auth-btn" id="mOpen">打开简记 App</button>
+  <a class="ghost-btn full" id="mDownload" target="_blank" rel="noopener noreferrer" title="在新窗口打开下载页，选名字带 android 的安装包"><svg class="ic"><use href="#i-external"/></svg>还没装？下载安卓安装包</a>
+  <button type="button" class="auth-link" id="mBrowser">先用浏览器打开</button>
+  <div class="modal-info m-tip" id="mTip" role="status">打开后会自动填好上面的地址，登录一下就能用。</div>
+</main>
+
+<script src="shared.js"></script>
+<script src="mobile-entry.js"></script>
+<script src="mobile.js"></script>
+</body>
+</html>

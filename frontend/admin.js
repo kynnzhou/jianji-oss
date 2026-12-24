@@ -399,7 +399,9 @@ async function newInvite() {
 }
 
 /* ---------------- 审计视图 ---------------- */
-const AUDIT_ACTIONS = ['user.create', 'user.rename', 'user.reset_pass', 'user.delete', 'user.status', 'user.role', 'user.ai_toggle', 'session.revoke', 'session.revoke_others', 'invitation.create', 'invitation.revoke', 'pat.create', 'pat.delete', 'webhook.save'];
+const AUDIT_ACTIONS = ['user.create', 'user.rename', 'user.reset_pass', 'user.delete', 'user.status', 'user.role', 'user.ai_toggle', 'session.revoke', 'session.revoke_others', 'invitation.create', 'invitation.revoke', 'pat.create', 'pat.delete', 'webhook.save',
+  // Round68：注册方式与审核
+  'registration.policy', 'registration.apply', 'registration.approve', 'registration.reject'];
 let auditBefore = 0, auditItems = [];
 
 function fillAuditTargets() {
@@ -438,6 +440,9 @@ function switchView(v) {
   $('#viewAudit').hidden = v !== 'audit';
   if (v === 'invites') loadInvites();
   if (v === 'audit') loadAudit(true);
+  // Round68：「注册」栏（admin-registration.js）。本文件早已超过单文件 300 行上限，这里只留一句转交
+  $('#viewRegister').hidden = v !== 'register';
+  if (typeof regViewEnter === 'function') regViewEnter(v);
 }
 
 async function boot() {
@@ -486,6 +491,7 @@ async function boot() {
     if (!ME || ME.role !== 'admin') { $('#gateNoAuth').hidden = false; return; }
     $('#whoami').textContent = displayNameOf(ME) + '（管理员）';
     await loadUsers();
+    if (typeof regBoot === 'function') regBoot();   // Round68：「注册」栏的绑定与首次读取
   } catch (e) {
     $('#gateNoAuth').hidden = false;
   }

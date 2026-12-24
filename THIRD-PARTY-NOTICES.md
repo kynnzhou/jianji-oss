@@ -22,7 +22,7 @@ Windows 打包配置、Dockerfile 和 Android Gradle 配置均显式收录根目
 | PyYAML | 6.0.3 | MIT |
 | argon2-cffi | 25.1.0 | MIT |
 | pypdfium2 | 5.15.2 | Apache-2.0 / BSD-3-Clause（含 PDFium BSD-3-Clause） |
-| PyNaCl | 1.5.0 | Apache-2.0 |
+| PyNaCl | 1.6.2 | Apache-2.0 |
 | MCP Python SDK | 2.2.0 | MIT |
 
 **PDF 解析组件说明（1.0.45 起）：** 服务端已将原 AGPL-3.0 / 商业双许可的 PyMuPDF 替换为宽松许可的 `pypdfium2==5.15.2`，不再捆绑或依赖 MuPDF 原生引擎。`pypdfium2` 5.15.2 官方源码归档（`pypdfium2-5.15.2.tar.gz`，SHA-256 `0185193bbdf0cc39f0bf31954c25f12edb81048bcb628ea4fc3dccf8d2ce2aef`，已与 `backend/requirements-locked.txt` 核对一致）内的全部上游许可文本已收录在 `licenses/python/pypdfium2/`。详见 [`docs/corresponding-source.md`](docs/corresponding-source.md)。

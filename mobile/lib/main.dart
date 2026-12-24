@@ -9,6 +9,7 @@ import 'features/ai/ai_chat_screen.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/providers.dart';
+import 'features/auth/server_connect.dart';
 import 'features/notes/notes_list_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/capture/intent_bridge.dart';
@@ -40,10 +41,16 @@ class JianjiApp extends ConsumerWidget {
       builder: (context, child) => MaterialUiCompatibilityBridge( // ignore: deprecated_member_use
         child: LockGate(child: child ?? const SizedBox.shrink()),
       ),
-      home: switch (state) {
-        AuthUnknown() || AuthBusy() => const _Splash(),
-        _ => AuthGate(state: state),
-      },
+      home: ConnectRequestBridge(
+        // Round67：「手机上用」深链的接住处包在最外层——启动画面 / 登录页 / 主界面切换时它不重建，
+        // App 在任何状态下收到「连到这台服务器」都不会漏
+        // 启动画面只在「启动恢复会话」期间出现。登录 / 注册进行中（AuthBusy）登录页要留在原地：
+        // 换成启动画面会把它销毁，登录失败时原因没人显示（2026-12-24 模拟器实测抓到）
+        child: switch (state) {
+          AuthUnknown() || AuthRestoring() => const _Splash(),
+          _ => AuthGate(state: state),
+        },
+      ),
     );
   }
 }

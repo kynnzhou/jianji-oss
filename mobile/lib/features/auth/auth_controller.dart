@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../../core/registration_policy.dart';
 import 'auth_repository.dart';
 import 'providers.dart';
 
@@ -27,6 +28,14 @@ class AuthUnauthenticated extends AuthState {
 
 class AuthBusy extends AuthState {
   const AuthBusy();
+}
+
+/// 冷启动恢复会话进行中：正在用本地令牌向服务器核对身份。
+/// 与登录 / 注册进行中的 AuthBusy 分开——启动画面只在本状态（和 AuthUnknown）下显示；
+/// 登录进行中登录页必须留在原地，失败时才有人接得住原因并显示出来（2026-12-24 模拟器实测：
+/// 此前登录一进行就换成启动画面，登录页被销毁再重建，错误提示丢失、刚填的账号密码被清空）。
+class AuthRestoring extends AuthState {
+  const AuthRestoring();
 }
 
 class AuthAuthenticated extends AuthState {
@@ -60,7 +69,7 @@ class AuthController extends Notifier<AuthState> {
     _repo.api
       ..token = token
       ..setBaseUrl(server);
-    state = const AuthBusy();
+    state = const AuthRestoring();
     try {
       final user = await _repo.api.me();
       // 镜像归属校验（审计 H3）：恢复会话同样可能换人，owner 不符/待补清即全清
@@ -113,7 +122,8 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  Future<String?> login({required String serverUrl, required String name, required String password}) async {
+  /// 登录；成功返回 null，被拒返回原因（[ApiFailure.code] 区分「审核中 / 未通过」等，Round68）。
+  Future<ApiFailure?> login({required String serverUrl, required String name, required String password}) async {
     state = const AuthBusy();
     try {
       _repo.api.setBaseUrl(serverUrl);
@@ -124,34 +134,47 @@ class AuthController extends Notifier<AuthState> {
       return null;
     } on ApiFailure catch (e) {
       state = const AuthUnauthenticated();
-      return e.message;
+      return e;
     } catch (e) {
       // 兜底：坏地址等非 Dio 异常（FormatException/ArgumentError/存储失败）也转可见文案，
       // 不外抛——1.0.19 实测外抛会让 _submit 的 _busy 永不复位、按钮无限转圈零提示
       state = const AuthUnauthenticated();
-      return '登录失败：$e';
+      return ApiFailure('登录失败：$e');
     }
   }
 
-  /// 注册新账号（非空库需邀请令牌）；成功后用同一口令自动登录。返回 null=成功，否则错误文案。
-  Future<String?> register({
+  /// 注册新账号。返回 outcome：success = 已建号并登录；pending = 「需管理员审核」那档，申请已提交、没建号；
+  /// failed = 被拒（failure 带原因与错误码）。带不带验证码 / 申请说明由调用方按 RegisterFormSpec 决定。
+  Future<({RegisterOutcome outcome, ApiFailure? failure})> register({
     required String serverUrl,
     required String name,
     required String password,
     String inviteToken = '',
+    String captchaId = '',
+    String captchaAnswer = '',
+    String note = '',
   }) async {
     state = const AuthBusy();
     try {
       _repo.api.setBaseUrl(serverUrl);
-      await _repo.api.register(name: name, password: password, inviteToken: inviteToken);
+      await _repo.api.register(
+        name: name,
+        password: password,
+        inviteToken: inviteToken,
+        captchaId: captchaId,
+        captchaAnswer: captchaAnswer,
+        note: note,
+      );
     } on ApiFailure catch (e) {
       state = const AuthUnauthenticated();
-      return e.message;
+      final pending = isRegisterPending(e.code);
+      return (outcome: pending ? RegisterOutcome.pending : RegisterOutcome.failed, failure: e);
     } catch (e) {
       state = const AuthUnauthenticated();
-      return '注册失败：$e';
+      return (outcome: RegisterOutcome.failed, failure: ApiFailure('注册失败：$e'));
     }
-    return login(serverUrl: serverUrl, name: name, password: password);
+    final failed = await login(serverUrl: serverUrl, name: name, password: password);
+    return (outcome: failed == null ? RegisterOutcome.success : RegisterOutcome.failed, failure: failed);
   }
 
   /// 会话在运行中失效（401）：只清凭据回登录页，本地镜像保留——

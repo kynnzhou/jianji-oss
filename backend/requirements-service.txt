@@ -9,4 +9,6 @@ mcp==2.2.0
 pyyaml==6.0.3
 argon2-cffi==25.1.0
 pypdfium2==5.15.2
-pynacl==1.5.0
+# 只用于更新信息与安装包的 Ed25519 签名校验（backend/update_check.py）。2026-12-24 由 1.5.0 升级：
+# 1.5.0 捆绑的 libsodium 在 CVE-2025-69277（拒绝清单不完整）影响范围内，修复版为 1.6.2。
+pynacl==1.6.2

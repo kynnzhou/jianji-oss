@@ -16,9 +16,9 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-# 与根 VERSION 同步（当前 1.0.51）；tools/build-android.ps1 会用 --build-name/--build-number 覆盖，
-# 此处同步仅为绕过脚本直接 flutter build 时版本也不出错。versionCode = 1*10000+0*100+51。
-version: 1.0.51+10051
+# 与根 VERSION 同步（当前 1.0.52）；tools/build-android.ps1 会用 --build-name/--build-number 覆盖，
+# 此处同步仅为绕过脚本直接 flutter build 时版本也不出错。versionCode = 1*10000+0*100+52。
+version: 1.0.52+10052
 
 environment:
   sdk: ^3.13.4

@@ -753,8 +753,9 @@ select.modal-input { cursor: pointer; }
 
 /* ---------- Round 24：独立设置中心 ---------- */
 .settings-mask { padding: 24px; z-index: 270; }
-/* 设置中心高于移动端三栏；由设置中心触发的密码/确认弹窗再高一层。 */
-#securityModal, .ui-dlg-mask { z-index: 290; }
+/* 设置中心高于移动端三栏；由设置中心触发的密码/确认弹窗再高一层。
+   Round67：加密指引弹窗也会从「访问加密」一节打开，同样提到这一层（否则被设置中心盖住、点不到）。 */
+#securityModal, #accessGuideModal, .ui-dlg-mask { z-index: 290; }
 .settings-center {
   width: min(1080px, calc(100vw - 48px)); height: min(760px, calc(100dvh - 48px));
   min-height: 520px; overflow: hidden; display: flex; flex-direction: column;
@@ -2617,3 +2618,127 @@ body { padding-top: env(safe-area-inset-top); }
 .drop-md-choice span { font-size: var(--fs-1); color: var(--text-2); }
 .drop-md-foot { justify-content: space-between; align-items: center; }
 .drop-md-remember { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-1); color: var(--text-2); cursor: pointer; }
+
+/* ==================== Round67：访问加密提醒（design/round67-plain-http-hint.html；逻辑 access-hint.js / access-guide.js） ==================== */
+/* 行内文字按钮：看着是链接、键盘可达（「怎么加密？」「撤销」「识别错了」） */
+.link-btn { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--accent); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px; }
+.link-btn:hover { color: var(--accent-hover); }
+.link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+
+/* ① 登录卡片上的提醒条：不拦登录，「怎么加密？」在卡片内展开 */
+.auth-hint { display: flex; gap: 8px; align-items: flex-start; margin: -12px 0 18px; padding: 10px 12px; text-align: left;
+  border: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line)); border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg-surface)); font-size: var(--fs-1); line-height: var(--lh-normal); color: var(--text-1); }
+.auth-hint .ic { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--warn); }
+.auth-hint .tx { min-width: 0; }
+.auth-hint #authMore { margin-top: 6px; color: var(--text-2); }
+.auth-hint #authMore p { margin: 4px 0 0; }
+
+/* ② 登录后的顶部提示条：占一行，把工作区往下挤而不是盖住内容。
+   层级压在弹窗遮罩（--z-modal 200）之下：开着弹窗时它也该被盖住 */
+.http-banner { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 16px; border-bottom: 1px solid color-mix(in srgb, var(--warn) 34%, var(--line));
+  background: color-mix(in srgb, var(--warn) 9%, var(--bg-surface)); color: var(--text-1); font-size: var(--fs-2);
+  line-height: var(--lh-normal); animation: http-banner-in var(--dur-panel) var(--ease); }
+@keyframes http-banner-in { from { opacity: 0; transform: translateY(-6px); } }
+.http-banner > .ic { flex: none; width: 16px; height: 16px; color: var(--warn); }
+.http-banner > .ic.ok { color: var(--ok); }
+.http-banner .tx { flex: 1; min-width: 0; }
+.http-banner .tx.undo { color: var(--text-2); }
+.http-banner .ghost-btn { flex: none; }
+.http-banner .ghost-btn.link { color: var(--accent); font-weight: var(--fw-med); }
+/* 提示条显示时页面改成纵向弹性布局：.app 默认占满整个视口高度，不改会把底栏顶出屏幕 */
+body.http-banner-on { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden; }
+body.http-banner-on > #app { flex: 1 1 0; min-height: 0; height: auto; }
+
+/* ③ 设置「账号与安全 → 访问加密」：复用 .conn-indicator。这里只展示、不可点——去掉手型与悬停变色；
+   地址一行放得下时仍是单行，放不下允许换行而不是截成省略号（「建议开启加密」不能被吞掉） */
+.conn-indicator.static { cursor: default; }
+.conn-indicator.static:hover { border-color: var(--line); background: var(--bg-surface); }
+.conn-indicator.static[data-state="pending"]:hover { border-color: color-mix(in srgb, var(--warn) 34%, var(--line)); background: color-mix(in srgb, var(--warn) 6%, var(--bg-surface)); }
+.conn-indicator.static .conn-copy strong, .conn-indicator.static .conn-copy small { white-space: normal; overflow-wrap: anywhere; }
+
+/* ④ 加密指引弹窗（管理员三条路线 / 成员一句话） */
+.modal.access-guide { width: 560px; }
+.guide-intro { margin: -4px 0 14px; font-size: var(--fs-2); color: var(--text-2); line-height: var(--lh-normal); }
+.guide-intro code, .guide-route code { font-family: var(--mono-apple); font-size: .92em; color: var(--text-1); overflow-wrap: anywhere; }
+.guide-route { padding: 11px 12px; margin-top: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-surface); }
+.guide-route h5 { margin: 0; font-size: var(--fs-2); font-weight: var(--fw-bold); display: flex; gap: 8px; align-items: center; }
+.guide-route h5 .n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-sel); color: var(--accent);
+  font-size: 11px; display: grid; place-items: center; }
+.guide-route p { margin: 6px 0 0; font-size: var(--fs-1); line-height: var(--lh-normal); }
+.guide-route p.fit { color: var(--text-2); }
+.guide-lead { margin: 0; font-size: var(--fs-2); line-height: var(--lh-normal); }
+.guide-quote { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg-page);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: var(--fs-2); line-height: var(--lh-normal); }
+.guide-foot { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.guide-foot .sp { flex: 1; }
+.guide-wrong { font-size: var(--fs-1); color: var(--text-2); }
+@media (max-width: 768px) {
+  .http-banner { padding: 8px 14px; }
+  .http-banner .tx { flex: 1 1 100%; }
+  .http-banner > .ic { display: none; }
+}
+
+/* ==================== Round67：设置「关于与更新」里的「手机上用」卡片（design/round67-mobile-entry.html；逻辑 mobile-entry.js） ==================== */
+.mobile-entry { display: flex; gap: 18px; align-items: flex-start; }
+.mobile-entry-qr { flex: none; width: 150px; height: 150px; padding: 6px; background: #fff; border: 1px solid var(--line);
+  border-radius: var(--r-sm); } /* 白底写死：二维码必须白底黑块，深色模式下也不反色 */
+.mobile-entry-qr .qr-svg { display: block; width: 100%; height: 100%; }
+.mobile-entry-steps { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.mobile-entry-steps li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--fs-2); line-height: var(--lh-normal); }
+.mobile-entry-steps .n { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--accent-sel);
+  color: var(--accent); font-size: 11px; font-weight: var(--fw-bold); display: grid; place-items: center; }
+.mobile-entry-steps .tx { min-width: 0; }
+.mobile-entry-steps .on-phone { display: none; } /* 窄屏 + 安卓才显示，见本节末尾的媒体查询 */
+.mobile-entry-steps .mobile-entry-dl { margin-top: 4px; padding: 0; color: var(--accent); }
+.mobile-entry-addr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--line); font-size: var(--fs-2); color: var(--text-2); }
+.mobile-entry-addr > code { font-family: var(--mono-apple); font-size: var(--fs-2); color: var(--text-1);
+  -webkit-user-select: all; user-select: all; } /* 点一下整段选中，不用拖着选 */
+.mobile-entry-hint { margin-top: 10px; }
+.mobile-entry .copied { color: var(--ok); font-weight: var(--fw-med); }
+@media (max-width: 768px) {
+  .mobile-entry-qr, .mobile-entry-steps .qr-only { display: none; } /* 手机自己扫自己没意义 */
+  #mobileEntryCard[data-android="1"] .mobile-entry-steps .on-phone { display: flex; }
+}
+
+/* ==================== Round68：登录卡片上的注册方式 / 图片验证码 / 申请说明 / 申请已提交 / 审核状态（design/round68-auth-register.html；逻辑 auth-registration.js） ==================== */
+/* ① 注册视图顶部的模式说明：告诉人「这台服务器怎么才能注册」，不用填完提交才知道 */
+.reg-mode { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin: 0 0 var(--sp-3); padding: 9px 12px;
+  border-radius: var(--r-sm); font-size: var(--fs-1); line-height: var(--lh-normal); color: var(--text-1);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); background: color-mix(in srgb, var(--accent) 6%, var(--bg-surface)); }
+.reg-mode .ic { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--accent); }
+.reg-mode.warn { border-color: color-mix(in srgb, var(--warn) 34%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, var(--bg-surface)); }
+.reg-mode.warn .ic { color: var(--warn); }
+/* ② 验证码：图在左、输入框在右；图本身是「换一张」的按钮 */
+.reg-captcha { display: flex; gap: 10px; align-items: center; margin-bottom: var(--fs-3); }
+.reg-captcha .cap-img { flex: none; width: 180px; height: 60px; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-md);
+  background: #f7f8fa; cursor: pointer; overflow: hidden; transition: box-shadow 0.15s, border-color 0.15s; }
+.reg-captcha .cap-img:hover { border-color: var(--accent); }
+.reg-captcha .cap-img:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.reg-captcha .cap-img img { display: block; width: 180px; height: 60px; }
+.reg-captcha .cap-img.loading img { opacity: 0.35; } /* 换图期间原图变淡，新图到了自动替换 */
+.reg-captcha .cap-img.failed { display: flex; align-items: center; justify-content: center; padding: 0 10px; text-align: center; line-height: 1.5;
+  font-size: var(--fs-meta); color: var(--danger); background: var(--bg-surface); }
+.reg-captcha input { flex: 1; min-width: 0; margin-bottom: 0; }
+.cap-tip { display: flex; justify-content: space-between; gap: 8px; margin: calc(-1 * var(--fs-3)) 0 var(--sp-3); text-align: left;
+  font-size: var(--fs-meta); color: var(--text-3); }
+/* ③ 申请说明：多行、可选（只有「需管理员审核」那档显示） */
+.auth-textarea { display: block; height: auto; min-height: 76px; padding: 11px var(--sp-3); line-height: 1.5; resize: vertical; }
+/* ④ 「申请已提交」 */
+.auth-done { padding: 4px 0 2px; }
+.auth-done .big { width: 48px; height: 48px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.auth-done .big .ic { width: 24px; height: 24px; }
+.auth-done h3 { font-size: var(--fs-4); font-weight: var(--fw-semi); margin: 0 0 6px; }
+.auth-done p { margin: 0; text-align: left; font-size: var(--fs-2); color: var(--text-2); line-height: 1.75; }
+/* ⑤ 登录时的审核状态：不是「用户名或密码错误」，用说明条而不是红字。审核中 = 琥珀（待处理），未通过 = 红（结果是否定的） */
+.auth-note { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin-top: var(--fs-1); padding: 10px 12px;
+  border-radius: var(--r-sm); font-size: var(--fs-2); line-height: var(--lh-normal); color: var(--text-1);
+  border: 1px solid color-mix(in srgb, var(--warn) 36%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--bg-surface)); }
+.auth-note .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--warn); }
+.auth-note.bad { border-color: color-mix(in srgb, var(--danger) 32%, var(--line)); background: color-mix(in srgb, var(--danger) 7%, var(--bg-surface)); }
+.auth-note.bad .ic { color: var(--danger); }
+.auth-note .tx { min-width: 0; }

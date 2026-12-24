@@ -7,7 +7,7 @@ const { fe, buildPage, withPage } = require('./_fixture.cjs');
 async function main() {
   assert.ok(fe('sw.js').includes("'/update-docker.js'"));
   const html = buildPage({
-    load: ['update-docker.js', 'update.js'],
+    load: ['shared.js', 'update-docker.js', 'update.js'], // UPD_RELEASES_URL 自 Round67 起定义在 shared.js
     init: `
       var currentUser = { id:'a', role:'admin' };
       var sample = { ok:true, current:'1.0.40', latest:'9.9.9', updateAvailable:true,

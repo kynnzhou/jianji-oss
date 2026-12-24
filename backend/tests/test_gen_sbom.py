@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -73,6 +74,22 @@ class TestGenSbom(unittest.TestCase):
             self.assertEqual(rc, 0)
             errs = gen_sbom.verify_sbom(sbom_file, ROOT / "backend" / "requirements.txt")
             self.assertEqual(errs, [])
+
+
+class TestShippedPins(unittest.TestCase):
+    """实际打进产物里的版本 = 依赖锁里的版本。"""
+
+    def test_ci_build_step_pins_pynacl_at_the_locked_version(self):
+        """release.yml 装完依赖锁之后还会显式再装一次 pynacl（与 PyInstaller 同一步）：它钉的版本必须与
+        backend/requirements-service.txt 一致——钉旧了，进安装包的就是这一行盖回去的旧版。
+        2026-12-24 把锁升到 1.6.2（CVE-2025-69277）时这一行还留着 1.5.0。"""
+        locked = re.search(r"^pynacl==(\S+)",
+                           (ROOT / "backend" / "requirements-service.txt").read_text(encoding="utf-8"), re.M)
+        pinned = re.search(r"pip install [^\n]*\bpynacl==(\S+)",
+                           (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8"))
+        self.assertIsNotNone(locked, "依赖锁里应有 pynacl")
+        self.assertIsNotNone(pinned, "release.yml 构建步骤应显式安装 pynacl；不再显式安装时请连同本用例一起删")
+        self.assertEqual(pinned.group(1), locked.group(1), "流水线钉的 pynacl 与依赖锁不一致，安装包里装的不是锁里的版本")
 
 
 if __name__ == "__main__":

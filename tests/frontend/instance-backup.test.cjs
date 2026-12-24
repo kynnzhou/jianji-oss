@@ -71,7 +71,7 @@ test('接线、SW 预缓存与 300 行上限守卫（Round61 实例备份）', (
   assert.ok(index.includes('id="instanceBackupCard"'), 'index.html 必须包含 #instanceBackupCard');
   assert.ok(index.includes('<script src="instance-backup.js"></script>'), 'index.html 必须挂载 instance-backup.js');
   assert.ok(sw.includes("'/instance-backup.js'"), 'sw.js 必须预缓存 /instance-backup.js');
-  assert.ok(sw.includes('jianji-static-v96'), 'sw.js 缓存版本必须升至 v95');
+  assert.ok(sw.includes('jianji-static-v98'), 'sw.js 缓存版本必须升至 v95');
   assert.ok(users.includes('loadInstanceBackups()'), 'users.js acSwitchTab(data) 必须驱动 loadInstanceBackups()');
   assert.ok(users.includes('clearInstanceBackupsUi()'), 'users.js 登出必须清理 clearInstanceBackupsUi()');
   assert.ok(css.includes('.ib-record'), 'style.css 必须包含 Round61 实例备份样式');

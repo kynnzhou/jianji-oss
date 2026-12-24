@@ -21,6 +21,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingNoteId: String? = null
     // Round49：App 已在前台时收到意图，主动通知 Dart 消费（不等生命周期事件）
     private var intentChannel: MethodChannel? = null
+    // Round67：「手机上用」深链 jianji://connect?server=<地址> 暂存，Dart 侧经 jianji/connect consumeConnect 取走
+    private var pendingConnectServer: String? = null
+    private var connectChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -68,6 +71,19 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Round67：「手机上用」深链通道。和 jianji/intent 分开：那条通道的 Dart 处理器只在登录后存在，
+        // 而连接请求在登录页上也要接得住。
+        connectChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "jianji/connect")
+        connectChannel?.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "consumeConnect" -> {
+                        val server = pendingConnectServer
+                        pendingConnectServer = null
+                        result.success(server)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,18 +93,25 @@ class MainActivity : FlutterFragmentActivity() {
             WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE,
         )
-        consumeQuickDeepLink(intent)
-        consumeNoteDeepLink(intent)
+        takeIntents(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        consumeQuickDeepLink(intent)
-        consumeNoteDeepLink(intent)
+        takeIntents(intent)
         // App 已在前台时，Dart 侧不能指望一定有 resumed 生命周期事件来触发消费
         //（本次模拟器上 resumed 都到了，但那是窗口焦点变化的副产物，不该依赖）——
         // 有新的待处理意图就主动通知一声，与生命周期触发发重了也无妨（消费是幂等的）。
         if (pendingQuick || pendingNoteId != null) intentChannel?.invokeMethod("pendingIntent", null)
+        if (pendingConnectServer != null) connectChannel?.invokeMethod("pendingConnect", null)
+    }
+
+    // 所有深链都从这一处收：冷启动（onCreate）与已在前台（onNewIntent）两个入口都走这里。
+    // 新增深链只改这个函数，两个入口自动都认——不会出现「App 没开时点有效、开着时点没反应」的半截入口。
+    private fun takeIntents(intent: Intent?) {
+        consumeQuickDeepLink(intent)
+        consumeNoteDeepLink(intent)
+        consumeConnectDeepLink(intent)
     }
 
     private fun consumeQuickDeepLink(intent: Intent?) {
@@ -104,6 +127,14 @@ class MainActivity : FlutterFragmentActivity() {
     private fun consumeNoteDeepLink(intent: Intent?) {
         val s = intent?.dataString ?: return
         if (s.startsWith("jianji://note/")) pendingNoteId = s.removePrefix("jianji://note/")
+    }
+
+    private fun consumeConnectDeepLink(intent: Intent?) {
+        // jianji://connect?server=<地址>：只取 server 参数原样交给 Dart——地址像不像服务器只在 Dart 一处判
+        //（parseConnectServer），生效前必经用户确认。getQueryParameter 已做 URL 解码；畸形 URI 会抛，兜住等同没收到。
+        val uri = intent?.data ?: return
+        if (uri.scheme != "jianji" || uri.host != "connect") return
+        pendingConnectServer = runCatching { uri.getQueryParameter("server") }.getOrNull()
     }
 
     override fun onStop() {

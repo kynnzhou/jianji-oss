@@ -84,8 +84,16 @@
            蓝色写死不走 CSS 变量——favicon data-URI 与 PWA 栅格化（tools/gen-pwa-icons.cjs 同源几何）都要求自包含；
            亮/暗两 theme 同值成立（容器不再铺底色，mark 自身即完整图形） -->
       <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#0071e3"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <!-- Round67：访问加密提醒用——警示三角（Lucide triangle-alert）与外链（Lucide external-link）；「手机上用」用手机（Lucide smartphone） -->
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
     </defs>
   </svg>
+
+  <!-- Round67：明文 HTTP 公网访问提醒条。只在「公网地址 + 未加密」且未收起时显示，把下面的工作区往下挤
+       （body.http-banner-on）；「知道了」30 天内不再提醒、可撤销。逻辑在 access-hint.js。 -->
+  <div class="http-banner" id="httpBanner" role="status" hidden></div>
 
   <div class="app chat-hidden" id="app">
 
@@ -401,6 +409,16 @@
             <button class="ghost-btn" id="btnSelfDisplay"><svg class="ic"><use href="#i-edit"/></svg>改显示名</button>
           </div>
         </div>
+        <!-- Round67：访问加密——如实显示当前连接的加密状态（已加密 / 局域网内访问 / 未加密的公网连接），
+             点按钮看加密做法（弹窗分管理员 / 普通成员两版）。渲染在 access-hint.js -->
+        <div class="um-section">
+          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-shield"/></svg> 访问加密</h4>
+          <div class="conn-indicator static" id="secAccessState" data-state="">
+            <span class="dot"></span>
+            <span class="conn-copy"><strong id="secStateTitle">读取中…</strong><small id="secStateSub">正在判断当前连接</small></span>
+          </div>
+          <button class="ghost-btn" id="btnAccessGuide" style="margin-top:8px"><svg class="ic"><use href="#i-shield"/></svg><span id="btnAccessGuideTx">查看加密方法</span></button>
+        </div>
         <div class="um-section">
           <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> 活跃会话
             <button class="ghost-btn sm" id="btnRevokeOthers" style="float:right" hidden>全部下线（保留此设备）</button></h4>
@@ -619,6 +637,29 @@
           <div class="modal-info" id="updLastCheck">上次检查：—</div>
           <div class="modal-info" id="updVerifyHint" hidden>更新来源与校验机制：docs/updates-json.md（ed25519 清单签名 + SHA-256 双重校验，镜像仅作通道）；各端「最后一步」见上方下载列表行内说明。</div>
         </section>
+        <!-- Round67：「手机上用」卡片（设计稿 design/round67-mobile-entry.html）——服务器地址二维码 + 安卓安装包地址。
+             二维码里是普通网页地址（/mobile.html），相机、微信、浏览器扫都能开；落地页再引导打开 App 并自动填好地址。
+             窄屏不显示二维码，安卓直接给「打开简记 App」按钮。渲染在 mobile-entry.js，所有登录用户可见 -->
+        <section class="settings-card" id="mobileEntryCard">
+          <div class="settings-card-head"><div><h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px;color:var(--accent)"><use href="#i-phone"/></svg> 手机上用</h4><p>手机扫码就能连上这台服务器，不用手输地址。</p></div></div>
+          <div class="mobile-entry">
+            <div class="mobile-entry-qr" id="mobileEntryQr" role="img" aria-label="服务器地址二维码"></div>
+            <ol class="mobile-entry-steps">
+              <li><span class="n">1</span><span class="tx">安卓手机上装好「简记」App<br><a class="ghost-btn sm mobile-entry-dl" id="mobileEntryDl" target="_blank" rel="noopener noreferrer" title="在新窗口打开下载页，选名字带 android 的安装包"><svg class="ic"><use href="#i-external"/></svg>下载安装包</a></span></li>
+              <li class="qr-only"><span class="n">2</span><span class="tx">用手机相机或微信扫左边的码</span></li>
+              <li class="qr-only"><span class="n">3</span><span class="tx">点「打开简记」，服务器地址会自动填好</span></li>
+              <li class="on-phone"><span class="n">2</span><span class="tx">点「打开简记 App」，服务器地址会自动填好<br><button type="button" class="ghost-btn sm" id="btnMobileEntryOpen"><svg class="ic"><use href="#i-external"/></svg>打开简记 App</button></span></li>
+            </ol>
+          </div>
+          <div class="mobile-entry-addr">
+            <span>服务器地址</span>
+            <code id="mobileEntryAddr"></code>
+            <button type="button" class="ghost-btn sm" id="btnMobileEntryCopy" title="复制这个地址，发到手机上也能用"><svg class="ic"><use href="#i-copy"/></svg><span>复制</span></button>
+            <span class="copied" id="mobileEntryCopied" hidden><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-check"/></svg> 已复制</span>
+            <span class="sel-wrap" id="mobileEntryPick" hidden><select class="modal-input sel" id="mobileEntrySel" style="height:32px;font-size:var(--fs-2);min-width:230px" title="手机扫了连不上时，在这里换一个地址"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+          </div>
+          <div class="modal-info mobile-entry-hint" id="mobileEntryHint"></div>
+        </section>
           </div>
         </main>
       </div>
@@ -699,12 +740,71 @@
     </div>
   </div>
 
+  <!-- Round67：加密访问指引弹窗（管理员 / 普通成员各一版；文案按角色、连接状态、安装方式在 access-hint.js 里拼） -->
+  <div class="modal-mask" id="accessGuideModal" hidden>
+    <div class="modal access-guide" role="dialog" aria-modal="true" aria-labelledby="accessGuideTitle">
+      <div id="accessGuideAdmin">
+        <h3 id="accessGuideTitle">给简记开启加密访问</h3>
+        <p class="guide-intro" id="accessGuideIntro"></p>
+        <div class="guide-route">
+          <h5><span class="n">1</span>最省事：出门在外时「回家」再访问</h5>
+          <p class="fit">适合不想买域名、不想在路由器上开端口的情况。</p>
+          <p>手机和电脑装上 Tailscale（或 WireGuard），登录同一个账号。在外面上网时先连上它，再用家里的内网地址打开简记。全程加密，简记什么都不用改。</p>
+        </div>
+        <div class="guide-route">
+          <h5><span class="n">2</span>有域名：反向代理 + 免费证书</h5>
+          <p class="fit">适合想随时随地直接打开的情况。</p>
+          <p>在运行简记的那台机器（或 NAS）上装 Caddy，两三行配置就会自动申请、自动续期证书，再转发给简记。然后在简记的 <code>config.yaml</code> 里登记两项：<code>trusted_proxy</code>（代理所在地址，同机就填 <code>127.0.0.1</code>）和 <code>public_host</code>（你的域名）。最后把网页和安卓 App 的服务器地址换成 <code>https://你的域名</code>。</p>
+          <p class="fit" style="margin-top:8px">按你的安装方式补充：<span id="accessGuideDeploy"></span></p>
+          <p class="fit">拿不准 <code>trusted_proxy</code> 填什么：配好代理后，用新的浏览器窗口经代理登录一次，再到「账号与安全 → 活跃会话」里看这台设备显示的地址。改完配置要重启简记才生效。</p>
+        </div>
+        <div class="guide-route">
+          <h5><span class="n">3</span>在用内网穿透：换成带 https 的隧道</h5>
+          <p>用 frp、花生壳、cpolar 等把家里的简记映射到公网的，这些服务都提供 https 地址或 https 选项，改用它们；不要再直接用 <code>http://</code> 的隧道地址。</p>
+        </div>
+        <div class="guide-foot">
+          <button type="button" class="ghost-btn" id="btnAccessCopyAddr" title="复制当前访问地址"><svg class="ic"><use href="#i-copy"/></svg>复制当前地址</button>
+          <a class="ghost-btn" id="btnAccessDoc" href="https://github.com/kynnzhou/jianji-oss/blob/main/docs/https.md" target="_blank" rel="noopener noreferrer" title="在新标签页打开完整说明（需联网）"><svg class="ic"><use href="#i-external"/></svg>完整说明</a>
+          <span class="sp"></span>
+          <span class="guide-wrong" id="accessGuideWrong">识别错了？<button type="button" class="link-btn" data-access-mute>我在内网或加密网络里，不再提醒</button></span>
+        </div>
+      </div>
+      <div id="accessGuideMember" hidden>
+        <h3 id="accessGuideTitleMember">简记的加密访问由管理员设置</h3>
+        <p class="guide-intro" id="accessGuideMemberIntro"></p>
+        <div id="accessGuideMemberAsk">
+          <p class="guide-lead">可以把下面这句话发给管理员（<span id="accessGuideAdmins"></span>）：</p>
+          <div class="guide-quote" id="accessGuideQuote"></div>
+          <div class="guide-foot">
+            <button type="button" class="ghost-btn primary" id="btnAccessCopyQuote"><svg class="ic"><use href="#i-copy"/></svg>复制这句话</button>
+            <span class="sp"></span>
+            <span class="guide-wrong" id="accessGuideWrongMember">识别错了？<button type="button" class="link-btn" data-access-mute>我在内网或加密网络里，不再提醒</button></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="btnAccessGuideClose"><svg class="ic"><use href="#i-x"/></svg>关闭</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 登录 / 注册界面 -->
   <div class="auth-mask" id="authScreen" hidden>
     <div class="auth-card">
       <div class="auth-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg></div>
       <h2>简记</h2>
       <p class="auth-sub">三栏笔记 · 多用户 · AI 助手</p>
+      <!-- Round67：公网地址 + 未加密时的提醒条（不拦登录；「怎么加密？」在卡片内展开）。access-hint.js 控制 -->
+      <div class="auth-hint" id="authHint" role="note" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div class="tx">现在是通过<b>公网地址、未加密</b>访问的，密码和笔记在传输途中可能被他人看到。
+          <button type="button" class="link-btn" id="authMoreLink" aria-expanded="false" aria-controls="authMore">怎么加密？</button>
+          <div id="authMore" hidden>
+            <p>加密需要管理员在服务器上设置，分三种情况：出门在外用 Tailscale 这类组网工具「回家」访问（最省事）；有自己的域名，用 Caddy 这类反向代理配免费证书；在用内网穿透的，换成带 https 的地址。</p>
+            <p>设置好之前，请避免在公共 Wi-Fi 下登录。</p>
+          </div>
+        </div>
+      </div>
       <div id="authLoginView">
         <input class="auth-input" id="authName" placeholder="用户名" autocomplete="username">
         <input class="auth-input" type="password" id="authPass" placeholder="密码" autocomplete="current-password">
@@ -713,16 +813,42 @@
         <button class="auth-link" id="btnShowForgot">忘记密码？</button>
       </div>
       <div id="authRegisterView" hidden>
+        <!-- Round68：这台服务器怎么才能注册，一进来就说清（auth-registration.js 按注册方式填，design/round68-auth-register.html） -->
+        <div class="reg-mode" id="regModeNote" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>
+          <div class="tx" id="regModeText"></div>
+        </div>
         <input class="auth-input" id="regName" placeholder="新用户名" autocomplete="username">
         <input class="auth-input" type="password" id="regPass" placeholder="密码（至少 8 位）" autocomplete="new-password">
         <input class="auth-input" type="password" id="regPass2" placeholder="确认密码" autocomplete="new-password">
+        <!-- 图片验证码：需审核 / 自由注册两档才显示；图在左、输入框在右，点图片换一张 -->
+        <div class="reg-captcha" id="regCaptcha" hidden>
+          <button type="button" class="cap-img" id="capImg" title="看不清？点一下换一张" aria-label="验证码图片，看不清就点一下换一张"><img id="capPic" alt="验证码图片" width="180" height="60" hidden><span id="capFail" hidden>验证码加载失败<br>点此重试</span></button>
+          <input class="auth-input" id="regCap" placeholder="验证码" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4">
+        </div>
+        <div class="cap-tip" id="capTip" hidden><span id="capTipHow">看不清？点图片换一张</span><span>不区分大小写</span></div>
+        <textarea class="auth-input auth-textarea" id="regNote" rows="2" maxlength="200" placeholder="申请说明（可选）：给管理员看的一句话，比如你的名字" hidden></textarea>
         <button class="auth-btn" id="btnAuthRegister">创建并进入</button>
         <button class="auth-link" id="btnShowLogin">已有账号？返回登录</button>
+      </div>
+      <!-- Round68：「需管理员审核」那档提交成功后的单独一页 -->
+      <div id="authPendingView" hidden>
+        <div class="auth-done">
+          <div class="big"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <h3>申请已提交</h3>
+          <p>管理员审核通过后，用刚才设置的账号和密码就能登录。<br>审核期间尝试登录，会看到「正在等待管理员审核」。</p>
+        </div>
+        <button class="auth-link" id="btnPendingBack">返回登录</button>
       </div>
       <div id="authForgotView" hidden>
         <div class="modal-info">忘记密码请联系管理员：管理员可在「管理控制台 → 用户」中帮你重置。
 若你本人是管理员，请在服务器上运行 backend/reset_password.py 应急脚本重置。</div>
         <button class="auth-link" id="btnForgotBack">返回登录</button>
+      </div>
+      <!-- Round68：登录时的审核状态（审核中 / 未通过）。不是「用户名或密码错误」，用说明条而不是红字 -->
+      <div class="auth-note" id="authNote" role="status" hidden>
+        <svg class="ic" aria-hidden="true"><use id="authNoteUse" href="#i-clock"/></svg>
+        <div class="tx" id="authNoteText"></div>
       </div>
       <div class="auth-error" id="authError"></div>
     </div>
@@ -906,6 +1032,9 @@
   <script src="vendor/katex/katex.min.js"></script>
   <script src="shared.js"></script>
   <script src="markdown-extras.js"></script>
+  <!-- Round67：「手机上用」卡片画服务器地址二维码（本地 vendor，CSP self 合规；MIT，见 THIRD-PARTY-NOTICES.md）。
+       放在 markdown-extras 之后：前四个脚本的位置被后端守卫钉死（boot → hljs → katex → shared） -->
+  <script src="vendor/qrcode-generator.js"></script>
   <!-- Round35 B1：CM6 编辑器门面四件套（pure→live→ta→editor；vendor bundle 由门面按需异步注入） -->
   <script src="cm6-pure.js"></script>
   <script src="cm6-live.js"></script>
@@ -928,6 +1057,7 @@
   <script src="history-diff.js"></script>
   <script src="history.js"></script>
   <script src="users.js"></script>
+  <script src="auth-registration.js"></script>
   <script src="mcp-remote.js"></script>
   <script src="mcp-safety.js"></script>
   <script src="mcp-write-log.js"></script>
@@ -973,6 +1103,9 @@
   <script src="smart-view-editor.js"></script>
   <script src="events-smart.js"></script>
   <script src="events-status.js"></script>
+  <script src="access-hint.js"></script>
+  <script src="access-guide.js"></script>
+  <script src="mobile-entry.js"></script>
   <script src="url-state.js"></script>
   <script src="events.js"></script>
   <script src="efficiency.js"></script>

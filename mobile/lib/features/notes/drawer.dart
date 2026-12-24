@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/brand_mark.dart';
+import '../../core/logout_warning.dart';
 import '../../core/tags.dart';
 import '../../data/app_database.dart';
 import '../auth/auth_controller.dart';
@@ -167,9 +168,9 @@ class DrawerBody extends ConsumerWidget {
   /// 仍会尽力推送一次，仍失败的按弹窗文案如实告知丢失。
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final (pending, conflicts) = await ref.read(syncEngineProvider).pendingAndConflictCounts();
-    final detail = (pending > 0 || conflicts > 0)
-        ? '有 $pending 项未同步改动、$conflicts 份冲突副本：退出前会先尝试上传，仍失败的将丢失。'
-        : '退出前会先尝试上传未同步的改动。';
+    // 这句话只在一处定义（core/logout_warning.dart）——「切换到另一台服务器」同样要登出，用的是同一句
+    final warning = unsyncedWarning(pending, conflicts, action: '退出');
+    final detail = warning.isEmpty ? '退出前会先尝试上传未同步的改动。' : warning;
     if (!context.mounted) return;
     final scheme = Theme.of(context).colorScheme;
     final ok = await showDialog<bool>(

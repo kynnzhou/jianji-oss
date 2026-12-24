@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/api_client.dart';
+import '../../core/password_rule.dart';
 import '../../core/relative_time.dart';
 import '../../core/theme.dart';
 import '../auth/auth_controller.dart';
@@ -199,8 +200,8 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
 
   Future<void> _changePass() async {
     final messenger = ScaffoldMessenger.of(context);
-    if (_new1.text.length < 6) {
-      messenger.showSnackBar(const SnackBar(content: Text('新密码至少 6 位')));
+    if (_new1.text.length < kMinPassLen) {
+      messenger.showSnackBar(const SnackBar(content: Text('新密码至少 $kMinPassLen 位')));
       return;
     }
     if (_new1.text != _new2.text) {
@@ -256,7 +257,7 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
                   const SizedBox(height: 10),
                   TextField(controller: _old, obscureText: true, decoration: const InputDecoration(hintText: '当前密码')),
                   const SizedBox(height: 8),
-                  TextField(controller: _new1, obscureText: true, decoration: const InputDecoration(hintText: '新密码（至少 6 位）')),
+                  TextField(controller: _new1, obscureText: true, decoration: const InputDecoration(hintText: '新密码（至少 $kMinPassLen 位）')),
                   const SizedBox(height: 8),
                   TextField(controller: _new2, obscureText: true, decoration: const InputDecoration(hintText: '再输一遍新密码')),
                   const SizedBox(height: 12),

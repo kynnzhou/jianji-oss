@@ -157,6 +157,17 @@ try {
         node tests/frontend/security-hardening.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '前端安全回归测试失败（渲染器注入/分享链接/更新入口/剪藏）。' }
 
+        # 2026-12-24：注册入口不得按协议隐藏（新装的服务器用 https 打开时建不出第一个管理员）
+        node tests/frontend/register-entry.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw '注册入口守卫失败（http 与 https 下都必须显示「创建新用户」）。' }
+
+        # Round68：注册方式（仅邀请 / 需管理员审核 / 自由注册）——登录卡片（真实 http / https 源）与管理控制台「注册」栏
+        node tests/frontend/auth-registration.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw '登录卡片注册方式守卫失败（三档说明 / 验证码 / 申请已提交 / 审核状态 / 退路）。' }
+
+        node tests/frontend/admin-registration.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw '控制台「注册」栏守卫失败（三选一 / 通过拒绝 / 导航数字 / 窄屏图标 / 非管理员）。' }
+
         node tests/e2e/smoke.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '浏览器端核心流程测试失败。' }
 

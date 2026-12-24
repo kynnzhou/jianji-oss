@@ -15,6 +15,10 @@
  * ========================================================================= */
 'use strict';
 
+// 公开发布页（各端安装包都在这里）的唯一出处：「关于与更新」的退路链接（update.js / update-docker.js）、
+// 设置里的「手机上用」卡片（mobile-entry.js）、扫码落地页（mobile.html 挂的 mobile.js）三处共用。
+const UPD_RELEASES_URL = 'https://github.com/kynnzhou/jianji-release/releases';
+
 function esc(s) {
   return String(s)
     .replace(/&/g, '&amp;')

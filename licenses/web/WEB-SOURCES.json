@@ -36,6 +36,20 @@
       "license_sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
       "distributed_bundle": "frontend/vendor/katex/katex.min.js",
       "distributed_bundle_sha256": "fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc"
+    },
+    {
+      "name": "qrcode-generator",
+      "version": "2.0.4",
+      "license": "MIT",
+      "registry_url": "https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz",
+      "source_archive_sha256": "02e2e18a99a90b02dad940851f59b7c3c5fd1ab79cbdece8595cb06328878159",
+      "license_source_url": "https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8/LICENSE",
+      "license_source_revision": "83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8",
+      "license_path": "licenses/web/qrcode-generator/LICENSE",
+      "license_sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c",
+      "distributed_bundle": "frontend/vendor/qrcode-generator.js",
+      "distributed_bundle_sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+      "provenance": "npm package/dist/qrcode.js is byte-identical to the distributed bundle. The npm archive ships no LICENSE file; the license text is taken verbatim from upstream tag js2.0.4."
     }
   ],
   "codemirror_bundle_dependencies": [
@@ -337,7 +351,8 @@
     "frontend/vendor/katex/katex.min.css": "fee530f17401430d694d521db1e6aa6676398986874bf18dfaa3565d52d9f2ac",
     "frontend/vendor/cm6/cm6.bundle.js": "181eb9a9dd0470ca0318e0501d7da09ffb893295e3bc1c27c29aca1e88621ad5",
     "frontend/vendor/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
-    "frontend/vendor/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+    "frontend/vendor/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+    "frontend/vendor/qrcode-generator.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
   },
   "npm_lock_packages": [
     {

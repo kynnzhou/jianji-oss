@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -17,6 +18,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# 开源仓的许可证清单跟着依赖锁走：PYTHON-SOURCES.json 记每个包的版本与许可证文件，CI 逐项核对
+LOCK_FILE = "backend/requirements-locked.txt"
+LICENSE_SOURCES = "licenses/python/PYTHON-SOURCES.json"
+LICENSE_TEST = "tools/test-license-materials.py"
+PIN_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])?==([^\s\\]+)")
 
 # Top-level files/dirs eligible for syncing into the public OSS repo (LICENSE & OSS-owned files are preserved on target).
 ROOT_ALLOW_FILES = {
@@ -80,8 +87,11 @@ SKIP_SRC_SYNC_FILES = PRESERVE_TARGET_FILES | {
     "tools/check-fcitx-ime.py",
     "tools/dump-ui-text.py",
     "tools/get-public-repo.py",
+    "tools/oss-licenses.py",  # 刷新开源仓自己的许可证材料，只在私有仓里用
     "tools/watch-ci.py",
     "tools/test-release-tools.py",  # 自检里整跑 watch-ci.py（不发开源仓），发了在开源仓里跑不起来
+    "tools/test-sync-oss.py",  # 自检会起临时 git 仓，属于私有仓的发版工具自检
+    "tools/test-oss-licenses.py",
 }
 SKIP_SRC_SYNC_PREFIXES = (
     ".github/workflows/",
@@ -286,6 +296,50 @@ def apply_sync(dst_root: Path, src_files: dict[str, Path], added: list[str], upd
         dp.write_bytes(_render_sync_bytes(rel, sp))
 
 
+def lock_pins(lock_text: str) -> dict[str, str]:
+    """依赖锁里的「包名==版本」（带 extras 的写法按包名归并，键统一小写）。"""
+    pins = {}
+    for line in lock_text.splitlines():
+        m = PIN_RE.match(line)
+        if m:
+            pins[m.group(1).lower()] = m.group(2)
+    return pins
+
+
+def license_drift(src_root: Path, dst_root: Path) -> list[str]:
+    """开源仓许可证清单里与待同步的依赖锁对不上的包；空列表 = 一致（或目标仓没有这份清单）。
+
+    开源仓 CI 会核对这份清单——依赖锁变了而清单没跟着刷新，推上去必红，所以在预演阶段就报出来。
+    """
+    sources, lock = dst_root / LICENSE_SOURCES, src_root / LOCK_FILE
+    if not (sources.is_file() and lock.is_file()):
+        return []
+    try:
+        packages = json.loads(sources.read_text("utf-8")).get("packages") or []
+    except (ValueError, OSError) as err:
+        return [f"{LICENSE_SOURCES} 读不出来（{err}）"]
+    pins = lock_pins(lock.read_text("utf-8", errors="replace"))
+    listed, drift = {}, []
+    for pkg in packages:
+        # 清单里带可选组件的包按锁里的原样登记（如 pyjwt[crypto]），对账要去掉方括号再比
+        name = str(pkg.get("locked_name") or "").split("[", 1)[0].strip().lower()
+        listed[name] = pkg.get("version")
+        if pins.get(name) != pkg.get("version"):
+            drift.append(f"{name}（许可证清单 {pkg.get('version')} → 依赖锁 {pins.get(name, '已移除')}）")
+    drift += [f"{name}（许可证清单缺这一条，依赖锁 {ver}）" for name, ver in sorted(pins.items()) if name not in listed]
+    return drift
+
+
+def target_license_check(dst_root: Path) -> tuple[int, str]:
+    """在目标仓里跑它自己的许可证材料检查——与开源仓 CI 的「Check license materials」是同一条命令。"""
+    test = dst_root / LICENSE_TEST
+    if not test.is_file():
+        return 0, ""
+    res = subprocess.run([sys.executable, str(test), "--root", str(dst_root)], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    return res.returncode, (res.stdout or "") + (res.stderr or "")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sync clean snapshot to kynnzhou/jianji-oss (dry-run by default).")
     parser.add_argument("--source", default=str(ROOT), help="Source private repo root")
@@ -307,27 +361,54 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     added, updated, removed, src_files = plan_sync(src_root, dst_root)
+    drift = license_drift(src_root, dst_root)
+    if drift:
+        print(f"[WARN] 开源仓许可证清单与待同步的依赖锁不一致（{len(drift)} 项）——推送前须先刷新 licenses/，否则开源仓 CI 必红：")
+        for item in drift[:30]:
+            print(f"    {item}")
+        print("    做法：先 --apply（不提交）→ tools/oss-licenses.py --target <开源仓> --apply → 再带 --commit / --push 重跑")
+
     if not added and not updated and not removed:
-        print("[FAIL] secret scan blocked sync or invalid arguments" if not src_files else "[OK] jianji-oss already up to date (0 diffs)")
-        return 0
+        if not src_files:
+            print("[FAIL] secret scan blocked sync or invalid arguments")
+            return 2
+        if not (args.commit or args.push):
+            print("[OK] jianji-oss already up to date (0 diffs)")
+            return 0
+        # 同步内容 0 差异但仍要求提交：目标仓里往往只剩「许可证材料」这类保留文件的手动刷新，继续走提交前检查
+        print("[OK] jianji-oss already up to date (0 synced diffs); checking target before commit")
+    else:
+        print(f"Sync plan ({src_root} -> {dst_root}):")
+        print(f"  source files: {len(src_files)}")
+        print(f"  added:        {len(added)}")
+        print(f"  updated:      {len(updated)}")
+        print(f"  removed:      {len(removed)}")
+        for label, lst in (("ADD", added), ("UPD", updated), ("DEL", removed)):
+            for item in lst[:30]:
+                print(f"    [{label}] {item}")
+            if len(lst) > 30:
+                print(f"    [{label}] ... +{len(lst) - 30} more")
 
-    print(f"Sync plan ({src_root} -> {dst_root}):")
-    print(f"  source files: {len(src_files)}")
-    print(f"  added:        {len(added)}")
-    print(f"  updated:      {len(updated)}")
-    print(f"  removed:      {len(removed)}")
-    for label, lst in (("ADD", added), ("UPD", updated), ("DEL", removed)):
-        for item in lst[:30]:
-            print(f"    [{label}] {item}")
-        if len(lst) > 30:
-            print(f"    [{label}] ... +{len(lst) - 30} more")
+        if not args.apply:
+            print("Dry-run complete. Re-run with --apply to write changes to target.")
+            if args.commit or args.push:
+                # 「先 --apply、再单独 --commit --push」是推荐流程；若还有没同步的改动却要求提交，别静默只做预演
+                print("[FAIL] 还有未同步的改动，却要求提交/推送：请加 --apply，或先完成同步再提交", file=sys.stderr)
+                return 2
+            return 0
 
-    if not args.apply:
-        print("Dry-run complete. Re-run with --apply to write changes to target.")
-        return 0
+        apply_sync(dst_root, src_files, added, updated, removed)
+        print("[OK] Files synced to target (target LICENSE, licenses/, OSS workflows and .git preserved).")
 
-    apply_sync(dst_root, src_files, added, updated, removed)
-    print("[OK] Files synced to target (target LICENSE, licenses/, OSS workflows and .git preserved).")
+    if args.commit or args.push:
+        # 提交前在本地跑一遍开源仓自己的许可证材料检查（CI 里同一条命令）：依赖锁变了而 licenses/ 没跟着刷新，
+        # 在这里拦下，别等推上去才看到开源仓 CI 红（2026-12-24 PyNaCl 升级时补）。
+        code, output = target_license_check(dst_root)
+        if code != 0:
+            print(f"[FAIL] 目标仓的许可证材料检查未通过（{LICENSE_TEST}，退出码 {code}），已停在提交之前：", file=sys.stderr)
+            print(output.strip()[-2000:], file=sys.stderr)
+            print("先跑 tools/oss-licenses.py --target <开源仓> --apply 刷新，再重跑本命令。", file=sys.stderr)
+            return 3
 
     if args.commit:
         subprocess.run(["git", "-C", str(dst_root), "add", "-A"], check=True)

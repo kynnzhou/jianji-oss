@@ -453,8 +453,11 @@ class TestStaticRoot(unittest.TestCase):
         listed = re.findall(r'<script\s+src="([^"]+)"></script>', html)
         # share.js 由 share.html 挂载、admin.js 由 admin.html 挂载（分享页/控制台专属，
         # 不在 index.html 的加载序列里）；sw.js 自注册
+        # Round67：mobile.js 由 mobile.html（「手机上用」扫码落地页）挂载，同理不进 index 的序列
+        # Round68：admin-registration.js 由 admin.html（控制台「注册」栏）挂载，同理；auth-registration.js
+        # 是登录卡片上的，挂在 index.html 里
         # Round28 W1：vendor/katex/（公式渲染）与 Round31 W2 新模块一并计入磁盘清单
-        on_disk = sorted([p.name for p in root.glob("*.js") if p.name not in ("sw.js", "share.js", "admin.js")] +
+        on_disk = sorted([p.name for p in root.glob("*.js") if p.name not in ("sw.js", "share.js", "admin.js", "mobile.js", "admin-registration.js")] +
                          ["vendor/" + p.name for p in (root / "vendor").glob("*.js")] +
                          ["vendor/katex/" + p.name for p in (root / "vendor" / "katex").glob("*.js")])
         self.assertEqual(sorted(listed), on_disk,
@@ -2827,6 +2830,48 @@ class TestM2_Lifecycle(unittest.TestCase):
         Hm = self._login("M2接收丁", "m2pass-d1")
         self.assertEqual(self.client.get("/api/invitations", headers=Hm).status_code, 403)
 
+    def test_06b_tokenless_register_points_to_invite(self):
+        # 本条自带前提、不靠运行顺序：先看库里有没有用户。
+        conn = main.get_db()
+        try:
+            empty = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"] == 0
+        finally:
+            conn.close()
+        admin_c, admin_h = self.client, self.H
+        if empty:
+            # 空库：第一个注册者就是管理员——新装服务器建第一个账号的唯一通道，必须永远走得通
+            # （网页注册入口 2026-08-22 起 https 下一律隐藏，新装的用 https 打开就建不出第一个管理员、
+            # 谁都登不进去；2026-12-24 修复并钉死）
+            c0 = TestClient(main.app)
+            r = c0.post("/api/auth/register", json={"name": "M2首管戊", "pass": "m2pass-d1"})
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertEqual(r.json()["user"]["role"], "admin")
+            admin_c = TestClient(main.app)
+            d = admin_c.post("/api/auth/login", json={"name": "M2首管戊", "pass": "m2pass-d1"}).json()
+            admin_h = {"X-Auth-Token": d["token"]}  # 测试客户端走令牌通道（同 _login）
+        # 非空库、未登录、没带邀请链接：403 + 下一步指引。此前回的是 401「未登录或会话已失效」——
+        # 想注册的人本来就没登录，看到那句只会更糊涂。网页注册入口 2026-12-24 起恒显示，
+        # 已有用户的服务器上这条提示是他们的必经之路。
+        c2 = TestClient(main.app)
+        r = c2.post("/api/auth/register", json={"name": "M2无邀戊", "pass": "m2pass-e1"})
+        self.assertEqual(r.status_code, 403, r.text)
+        self.assertEqual(r.json()["detail"], main.INVITE_ONLY_DETAIL)
+        self.assertIn("邀请链接", r.json()["detail"])
+        self.assertNotIn("未登录", r.json()["detail"])
+        self.assertEqual(c2.get("/api/me").status_code, 401, "被拒的注册不得留下任何登录态")
+        # 普通用户登录了也不能建号；带着失效的会话来才是 401（与「没登录」区分开）
+        r = admin_c.post("/api/auth/register", json={"name": "M2普通己", "pass": "m2pass-g1"}, headers=admin_h)
+        self.assertEqual(r.status_code, 200, r.text)
+        c3 = TestClient(main.app)
+        d3 = c3.post("/api/auth/login", json={"name": "M2普通己", "pass": "m2pass-g1"}).json()
+        r = c3.post("/api/auth/register", json={"name": "M2普通人建的", "pass": "m2pass-h1"},
+                    headers={"X-Auth-Token": d3["token"]})
+        self.assertEqual(r.status_code, 403)
+        self.assertEqual(r.json()["detail"], "仅管理员可注册新用户")
+        r = TestClient(main.app).post("/api/auth/register", json={"name": "M2假会话", "pass": "m2pass-i1"},
+                                      headers={"X-Auth-Token": "not-a-session"})
+        self.assertEqual(r.status_code, 401)
+
     def test_07_sessions_mine_revoke(self):
         self._mkuser("M2会话己", "m2pass-f1")
         c2 = TestClient(main.app)
@@ -3971,10 +4016,12 @@ class TestRound23Concurrency(unittest.TestCase):
                 ("竞态甲", {"name": "竞态甲", "pass": "racepass-1"}),
                 ("竞态乙", {"name": "竞态乙", "pass": "racepass-1"}),
             ])
-            # 串行化后：先拿到锁者成为首注册（200 admin），后者读到非空库且无凭据 → 401 拒绝。
+            # 串行化后：先拿到锁者成为首注册（200 admin），后者读到非空库且无凭据 → 拒绝。
             # 修复前两者都会 200 且均为 admin。
-            self.assertEqual(sorted(results.values()), [200, 401],
-                             f"应一成一败（败者以 401 拒绝）: {results}")
+            # 拒绝码 2026-12-24 由 401「未登录」改为 403「只接受邀请注册」（说清下一步，
+            # 见 TestM2_Lifecycle.test_06b）：被拒的本质是「这台已有管理员、自助注册关着」，不是要对方去登录。
+            self.assertEqual(sorted(results.values()), [200, 403],
+                             f"应一成一败（败者以 403 拒绝）: {results}")
             conn = main.get_db()
             try:
                 total = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
@@ -8321,7 +8368,9 @@ class TestRound52SchemaVersion(unittest.TestCase):
         db, d = self._v2_database("a")
         self._init(db, d)
         stamp, cols = self._stamp_and_cols(db)
-        self.assertEqual((stamp, set(self.NEW_COLS) <= set(cols)), ("3", True), "正式库：版本号 3，两列已补上")
+        # 版本号跟随程序的当前值（Round68 起为 4）：这里验的是「升级后写的是当前版本号」，不是某个固定数字
+        self.assertEqual((stamp, set(self.NEW_COLS) <= set(cols)),
+                         (str(main.DB_SCHEMA_VERSION), True), "正式库：版本号升到当前值，两列已补上")
         snaps = self._snaps(d)
         self.assertEqual(len(snaps), 1, "跨版本升级恰好留一份快照（动结构前那份；收尾不再重复留）")
         stamp, cols = self._stamp_and_cols(snaps[0])
@@ -8405,7 +8454,7 @@ class TestRound52SchemaVersion(unittest.TestCase):
         snaps = self._snaps(d)
         self.assertEqual(len(snaps), 2, "同一秒内两份冷备都要在（另起文件名，不盖前一份）")
         for f in snaps:
-            self.assertEqual(self._stamp_and_cols(f)[0], "3", "每一份都是完整的库")
+            self.assertEqual(self._stamp_and_cols(f)[0], str(main.DB_SCHEMA_VERSION), "每一份都是完整的库")
 
     def test_f_a_snapshot_that_fails_the_integrity_check_is_deleted_and_reported(self):
         """备完要验：校验不过的快照当场删掉、如实报没备成（不留一份看起来在的坏文件）。"""

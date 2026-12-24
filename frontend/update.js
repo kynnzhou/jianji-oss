@@ -7,7 +7,7 @@
 const UPD_LAST_CHECK_KEY = 'jianji.updLastCheck';   // localStorage：上次检查完成的时间戳
 const UPD_AUTO_INSTALL_KEY = 'jianji.updAutoInstall'; // 自动升级开关（设备级偏好）
 const UPD_AUTO_INTERVAL = 24 * 60 * 60 * 1000;      // 每天至多自动检查一次
-const UPD_RELEASES_URL = 'https://github.com/kynnzhou/jianji-release/releases';
+// UPD_RELEASES_URL（公开发布页）定义在 shared.js，与「手机上用」卡片、扫码落地页共用
 
 function updAutoInstallEnabled() {
   try { return localStorage.getItem(UPD_AUTO_INSTALL_KEY) === '1'; } catch (_) { return false; }

@@ -10,6 +10,7 @@ fastapi / uvicorn / pyyaml —— 2026-08-22 审计时发现整套测试因此�
     AsgiClient(app).post("/api/x", json={...}, headers={...})
     AsgiClient(app).get("/api/x", params={...}, headers={...})
     .request(method, path, ...) / .get / .post / .put / .delete
+默认 Host 是 127.0.0.1:8008、来源是 127.0.0.1；headers 里带 host 即替换 Host，client=("IP", 端口) 指定来源地址。
 返回对象提供 .status_code / .json() / .text / .content / .headers
 """
 import asyncio
@@ -47,7 +48,7 @@ class AsgiClient:
         self.app = app
 
     def request(self, method: str, path: str, json=None, headers=None, params=None, data=None,
-                hold_open: bool = False, lifespan: bool = False) -> Response:
+                hold_open: bool = False, lifespan: bool = False, client=None) -> Response:
         if params:
             path = f"{path}?{urlencode(params)}"
         # M1：本 harness 是「程序化客户端」——登录自动声明 mode=token，
@@ -66,10 +67,12 @@ class AsgiClient:
         custom_ct = next((str(v).encode() for k, v in (headers or {}).items()
                           if str(k).lower() == "content-type"), None)
         hdrs = [
-            (b"host", b"127.0.0.1:8008"),
             (b"content-type", custom_ct or default_ct),
             (b"content-length", str(len(raw)).encode()),
         ]
+        # Host 默认 127.0.0.1:8008；调用方自带 host 头时以调用方的为准（Starlette 取第一个同名头）
+        if not any(str(k).lower() == "host" for k in (headers or {})):
+            hdrs.insert(0, (b"host", b"127.0.0.1:8008"))
         for k, v in (headers or {}).items():
             hdrs.append((str(k).lower().encode(), str(v).encode()))
         p, _, q = path.partition("?")
@@ -84,7 +87,7 @@ class AsgiClient:
             "query_string": q.encode(),
             "root_path": "",
             "headers": hdrs,
-            "client": ("127.0.0.1", 12345),
+            "client": client or ("127.0.0.1", 12345),  # 需要模拟别的来源地址时传 client=("1.2.3.4", 端口)
             "server": ("127.0.0.1", 8008),
         }
         chunks, status, out_headers = [], {}, []

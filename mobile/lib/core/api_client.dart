@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'attachment_url.dart';
 import 'models.dart';
 import 'network_errors.dart';
+import 'registration_policy.dart';
 
 /// 后端契约（backend/main.py，2026-09-29 逐行核实）：
 /// - POST /api/auth/login {name, pass, mode:"token"} → {ok, token, user, users, notes}
@@ -15,10 +16,15 @@ import 'network_errors.dart';
 /// - GET /api/health → {ok, hasUsers, v, appVersion, schemaVersion}（无鉴权）
 /// 鉴权走 X-Auth-Token 头通道；头鉴权不受 CSRF 校验约束（main.py:253-256）。
 class ApiFailure implements Exception {
-  ApiFailure(this.message, {this.statusCode});
+  ApiFailure(this.message, {this.statusCode, this.code = ''});
 
   final String message;
   final int? statusCode;
+
+  /// 后端的稳定错误码（响应头 X-Jianji-Error-Code，Round68）：registration_pending / registration_rejected /
+  /// captcha_required / captcha_invalid / rate_limited / invite_only。界面据此走不同分支，文案仍以 message 为准。
+  /// 老版本后端没有这个头 = 空串，各处按原来的「只看 message」走。
+  final String code;
 
   bool get isUnauthenticated => statusCode == 401;
 
@@ -163,11 +169,13 @@ class JianjiApi {
   Future<void> close() async => _dio.close(force: true);
 
   /// 统一错误出口：后端 {detail} 优先，网络/超时/证书/DNS 走单一分类器（network_errors.dart）。
+  /// 后端带了错误码响应头（X-Jianji-Error-Code）时一并带出（Dio 的响应头名一律小写）。
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();
     } on DioException catch (e) {
-      throw ApiFailure(friendlyDioError(e), statusCode: e.response?.statusCode);
+      throw ApiFailure(friendlyDioError(e),
+          statusCode: e.response?.statusCode, code: e.response?.headers.value('x-jianji-error-code') ?? '');
     }
   }
 
@@ -225,12 +233,36 @@ class JianjiApi {
         return (token: token, user: JianjiUser.fromJson(j['user'] as Map<String, dynamic>));
       });
 
-  /// POST /api/auth/register {name, pass, inviteToken}；非空库需邀请令牌或 admin 会话，
-  /// 被拒时后端给可读 detail（401/403/400），原样上抛展示。响应不含 token，注册成功后须再 login。
-  Future<void> register({required String name, required String password, String inviteToken = ''}) => _guard(() async {
-        await _dio.post<Map<String, dynamic>>('/api/auth/register',
-            data: {'name': name, 'pass': password, 'inviteToken': inviteToken});
+  /// POST /api/auth/register {name, pass, inviteToken, captchaId, captchaAnswer, note}；非空库需邀请令牌或 admin 会话，
+  /// 被拒时后端给可读 detail（401/403/400/429）并在响应头带错误码，原样上抛展示。
+  /// Round68：验证码与申请说明只有自助注册（需审核 / 自由注册）才带，带没带由 RegisterFormSpec 决定。
+  /// 响应不含 token，建号成功后须再 login；「需审核」回 403 + registration_pending，不建号。
+  Future<void> register({
+    required String name,
+    required String password,
+    String inviteToken = '',
+    String captchaId = '',
+    String captchaAnswer = '',
+    String note = '',
+  }) =>
+      _guard(() async {
+        await _dio.post<Map<String, dynamic>>('/api/auth/register', data: {
+          'name': name,
+          'pass': password,
+          'inviteToken': inviteToken,
+          if (captchaId.isNotEmpty) 'captchaId': captchaId,
+          if (captchaId.isNotEmpty) 'captchaAnswer': captchaAnswer,
+          if (note.isNotEmpty) 'note': note,
+        });
       });
+
+  /// 注册方式（GET /api/auth/policy，无鉴权；Round68）。
+  Future<RegistrationPolicy> registrationPolicy() => _guard(() async =>
+      RegistrationPolicy.fromJson((await _dio.get<Map<String, dynamic>>('/api/auth/policy')).data ?? const {}));
+
+  /// 取一张图片验证码（GET /api/auth/captcha；Round68）：5 分钟有效、用一次作废。
+  Future<CaptchaChallenge> fetchCaptcha() => _guard(() async =>
+      CaptchaChallenge.fromJson((await _dio.get<Map<String, dynamic>>('/api/auth/captcha')).data ?? const {}));
 
   Future<JianjiUser> me() => _guard(() async {
         final r = await _dio.get<Map<String, dynamic>>('/api/me');

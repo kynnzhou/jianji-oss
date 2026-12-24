@@ -219,6 +219,13 @@ SCHEMA_ADDITIONS = {
         'ai_prefs': 'daily_limit chat_mode chat_base_url chat_api_key chat_model chat_protocol custom_instructions',
         'agent_ops': 'id user_id batch_id op args_json before_json created_at reverted_at',
     },
+    # Round68（v4）：注册方式那一轮加的两张表——待审核的注册申请、注册与取验证码的频率计数。
+    # 旧备份（v3 及以前）没有它们：恢复到新版上首次启动会补建，不算残缺。
+    4: {
+        'registration_requests': ('id name pass_hash salt note ip created_at expires_at '
+                                  'status decided_at decided_by reason'),
+        'throttle_attempts': 'id kind client_ip created_at',
+    },
 }
 
 

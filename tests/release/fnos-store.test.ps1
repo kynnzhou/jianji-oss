@@ -35,8 +35,16 @@ foreach ($file in $actual) {
 }
 $manifest = (Read-Stage 'manifest') -split "`n"
 foreach ($line in @('appname=jianji',"version=$version",'display_name=简记','source=thirdparty','platform=all',
-                     'os_min_version=1.2.1200','service_port=${wizard_port}','checkport=true','desktop_applaunchname=jianji.main')) {
+                     'os_min_version=1.2.1200','service_port=${wizard_port}','checkport=true','desktop_applaunchname=jianji.main',
+                     'disable_authorization_path=true')) {
     Assert-Store ($manifest -ccontains $line) "清单缺少 $line"
+}
+# 简记不使用飞牛的目录授权：不声明的话应用设置页会多出一个没用的「授权目录」入口（官方文档建议这种情况设为 true）。
+# 更新说明：首个商店版本 1.0.51 写的是「首次登陆」；之后每个版本都必须换成当版的更新内容，别把这句原样带上去。
+$changelogLine = @($manifest | Where-Object { $_.StartsWith('changelog=') })
+Assert-Store ($changelogLine.Count -eq 1 -and $changelogLine[0].Length -gt 40) '清单缺少更新说明（changelog）'
+if ($version -ne '1.0.51') {
+    Assert-Store ($changelogLine[0] -notmatch '首次登陆') "版本 $version 的更新说明还是首次上架的那句——改成当版 RELEASE-NOTES.md 里的内容"
 }
 $priv = Read-Stage 'config/privilege' | ConvertFrom-Json
 Assert-Store ($priv.defaults.'run-as' -eq 'package' -and $priv.username -eq 'jianji' -and $priv.groupname -eq 'jianji' -and !$priv.'join-groups' -and !$priv.root) '必须用专属应用用户'

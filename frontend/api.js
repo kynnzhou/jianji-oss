@@ -77,6 +77,10 @@ async function apiFetch(path, opts) {
     const msg = (data && (data.detail || data.error || data.msg)) || ('HTTP ' + res.status);
     const err = new Error(msg);
     err.status = res.status;
+    // Round68：后端对「页面要走不同分支」的出错带一个稳定的错误码（响应头 X-Jianji-Error-Code），
+    // 如 registration_pending / captcha_invalid / rate_limited；文案仍以 detail 为准。
+    // 老版本后端没有这个头 → code 是空串，各处按原来的「只看 message」走。
+    err.code = (res.headers.get('X-Jianji-Error-Code') || '').trim();
     // 会话失效统一处理（2026-09-21 审计 Low）：此前过期后每个请求只抛错，
     // 整站只剩 toast，SSE 看门狗还拿死 token 每 15s 重连。登录接口自身除外，
     // 避免和「用户名或密码错误」提示打架。

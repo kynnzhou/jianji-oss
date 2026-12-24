@@ -1,7 +1,7 @@
 {
   "scope": "Collected source references and verbatim upstream legal text, not a final distribution SBOM",
   "lockfiles": {
-    "backend/requirements-locked.txt": "1ccd8925d338e4bf061b33aef7a85512fa50136012cd7f6530f9a080dd6ea588",
+    "backend/requirements-locked.txt": "4016b2e01fc40d3c1b07ba245c4fe3cae843e6d1a47bcebf2814e59c1797e48c",
     "package-lock.json": "3d87eec83f92843395569df6c6f50dcad97b0c71070503f5d7b2edfa2971d270",
     "mobile/pubspec.lock": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b"
   },
@@ -1048,7 +1048,7 @@
     },
     {
       "path": "licenses/python/pynacl/upstream/src/libsodium/LICENSE",
-      "sha256": "bb55dac9e65555b91aa790eb0655a523ab78f343ab500b326b1d51d7854abb9d",
+      "sha256": "508a76d186356c0dd807a670ef510964f8724557024796a2c426c6c0e19ab683",
       "bytes": 823
     },
     {
@@ -1263,8 +1263,8 @@
     },
     {
       "path": "licenses/python/PYTHON-SOURCES.json",
-      "sha256": "dea40dba954aa2c208e06516a49fd2c99665a6222a21a0048cc8a924fb7fb05a",
-      "bytes": 130967
+      "sha256": "29a7fa11cb320c54f54270cc5f741cdad46a61fe8dd98d7f47b76434f51316a7",
+      "bytes": 132364
     },
     {
       "path": "licenses/python/pywin32/licenses/adodbapi/license.txt",
@@ -1523,8 +1523,13 @@
     },
     {
       "path": "licenses/web/WEB-SOURCES.json",
-      "sha256": "697d7a01d406e62533b9139405f51dcf9f4d8871180d73ebe04c88ca204deea6",
-      "bytes": 38027
+      "sha256": "2b86fbe2932c77bf5feabca57b48feb0f5d668279b9d0f2464193f5550a8d5ad",
+      "bytes": 39189
+    },
+    {
+      "path": "licenses/web/qrcode-generator/LICENSE",
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c",
+      "bytes": 1071
     }
   ]
 }

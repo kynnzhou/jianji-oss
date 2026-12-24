@@ -48,11 +48,21 @@ function init() {
   $('#regPass2').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleAuthRegister();
   });
-  // 公网 HTTPS 下关闭自助注册（仅管理员可从「用户管理 → 新建用户」创建账号）
-  if (location.protocol === 'https:') {
-    const br = $('#btnShowRegister');
-    if (br) br.hidden = true;
-  }
+  // Round68：验证码（点图片换一张、输完回车提交）、「申请已提交」页的返回、登录时状态条的收起（auth-registration.js）
+  $('#capImg').addEventListener('click', refreshCaptcha);
+  $('#regCap').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleAuthRegister();
+  });
+  $('#btnPendingBack').addEventListener('click', () => {
+    showAuthView('login');
+    $('#authName').focus();
+  });
+  // 改了用户名或密码，上一回的审核状态就不再对得上这次输入：收起，免得误导
+  for (const sel of ['#authName', '#authPass']) $(sel).addEventListener('input', hideAuthNote);
+  // 注册入口恒显示、不按协议藏（2026-12-24 修）：2026-08-22 起页面只要用 https 打开就隐藏
+  // 「创建新用户」，可空库的第一个管理员只能靠它创建——新装的服务器用 https 打开就谁都登不进去
+  // （1.0.51 上架后用户实测）。谁能注册由后端 /api/auth/register 说了算：空库第一个注册者即管理员，
+  // 非空库必须带管理员发的邀请链接（?invite=）或由管理员在控制台建号。守卫：tests/frontend/register-entry.test.cjs
   bindBusyClick('#btnLogout', async () => {
     const ok = await uiConfirm({
       title: '退出当前账号？',
@@ -112,6 +122,7 @@ function init() {
       else if (!$('#cmdkModal').hidden) $('#cmdkModal').hidden = true;
       else if (!$('#helpModal').hidden) $('#helpModal').hidden = true;
       else if (!$('#importModal').hidden) closeImportCenter();
+      else if (typeof accessGuideClose === 'function' && accessGuideClose()) { /* Round67：加密指引弹窗叠在设置之上，先关它 */ }
       else if (!$('#securityModal').hidden) $('#securityModal').hidden = true;
       else if (!$('#userManageModal').hidden) $('#userManageModal').hidden = true;
       else if (!$('#templateModal').hidden) $('#templateModal').hidden = true;

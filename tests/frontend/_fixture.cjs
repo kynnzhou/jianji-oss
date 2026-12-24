@@ -89,4 +89,50 @@ async function until(page, fn, arg, msg) {
   });
 }
 
-module.exports = { fe, src, fnSource, buildPage, withPage, until };
+/* 在真实源上打开 frontend/ 下的真实页面，并跑完整的页面脚本（含 init / boot）。
+ * /api/* 交给 respond(pathname, body) 应答——返回 { status, body, headers? }，不出网，https 源也不需要证书；
+ * 其余路径按 frontend/ 下的真实静态文件应答。返回 { context, page, calls, errors }：
+ * calls 是每一次 /api 调用（路径、方法、JSON 体），errors 是未捕获的脚本错误（调用方断言为空）。
+ * 用它的守卫：register-entry / auth-registration / admin-registration（2026-12-24）。 */
+const REAL_HOST = 'jianji.test';
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon',
+};
+
+function staticFile(pathname) {
+  const rel = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
+  const file = path.resolve(root, 'frontend', rel);
+  return file.startsWith(path.join(root, 'frontend') + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile() ? file : null;
+}
+
+async function openRealPage(browser, origin, respond, opts) {
+  opts = opts || {};
+  const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: opts.width || 1100, height: opts.height || 900 } });
+  const calls = [];
+  await context.route(new RegExp('^' + origin.replace(/[.]/g, '\\.') + '/'), async (route) => {
+    const req = route.request();
+    const { pathname } = new URL(req.url());
+    if (pathname.startsWith('/api/')) {
+      let body = null;
+      try { body = req.postDataJSON(); } catch (_) { /* 没有 JSON 体 */ }
+      calls.push({ path: pathname, method: req.method(), body });
+      const r = respond(pathname, body);
+      return route.fulfill({ status: r.status, contentType: 'application/json', headers: r.headers || {}, body: JSON.stringify(r.body) });
+    }
+    const file = staticFile(pathname);
+    if (!file) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, contentType: MIME[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) });
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // opts.init：页面脚本执行前先注入的一段（如接管 setInterval 来手动触发定时刷新）
+  if (opts.init) await page.addInitScript(opts.init);
+  // init() 挂在 DOMContentLoaded 上：等到 load 就一定跑完了
+  await page.goto(origin + (opts.path || '/'), { waitUntil: 'load' });
+  return { context, page, calls, errors };
+}
+
+module.exports = { fe, src, fnSource, buildPage, withPage, until, openRealPage, REAL_HOST };

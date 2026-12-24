@@ -22,6 +22,7 @@ from xml.etree import ElementTree as ET
 
 import yaml
 
+import imgutil
 import importers_extra
 
 
@@ -496,25 +497,6 @@ def _docx_file(data: bytes, filename: str, notebook: str, source_path: str) -> t
                  source_path=source_path), assets, warnings
 
 
-def _rgb_png(width: int, height: int, rgb: bytes) -> bytes:
-    """纯标准库把 RGB24 原始像素编成 PNG（零 Pillow 依赖，供 PDF 扫描页渲染用）。"""
-    import struct
-    import zlib
-
-    stride = width * 3
-    raw = bytearray()
-    for y in range(height):
-        raw.append(0)  # PNG filter type 0 (None)
-        start = y * stride
-        raw.extend(rgb[start:start + stride])
-
-    def chunk(tag: bytes, payload: bytes) -> bytes:
-        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
-
-
 def _bitmap_to_png(bmp) -> bytes:
     """把 pypdfium2 PdfBitmap（BGR/BGRA/RGB）转为 PNG 字节流。"""
     w, h = int(bmp.width), int(bmp.height)
@@ -546,7 +528,7 @@ def _bitmap_to_png(bmp) -> bytes:
                 rgb[dst_off:dst_off + row_bytes:3] = g
                 rgb[dst_off + 1:dst_off + row_bytes:3] = g
                 rgb[dst_off + 2:dst_off + row_bytes:3] = g
-    return _rgb_png(w, h, bytes(rgb))
+    return imgutil.rgb_png(w, h, bytes(rgb))
 
 
 def _pdf_file(data: bytes, filename: str, notebook: str, source_path: str) -> tuple[dict, list[dict], list[dict]]:
