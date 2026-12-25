@@ -7,13 +7,13 @@ Widget _settingsGroup(ColorScheme scheme, String title, List<Widget> rows) =>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+            padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
             child: Text(
               title,
               style: TextStyle(
                 fontSize: JianjiType.caption,
                 fontWeight: FontWeight.w700,
-                letterSpacing: .05,
+                letterSpacing: .6,
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -34,10 +34,10 @@ Widget _settingsEntry(
   child: InkWell(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: scheme.outline.withValues(alpha: 0.10)),
+          bottom: BorderSide(color: scheme.outlineVariant),
         ),
       ),
       child: Row(

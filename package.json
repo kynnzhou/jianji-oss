@@ -3,7 +3,12 @@
   "private": true,
   "scripts": {
     "test:frontend": "node tests/frontend/recovery.test.cjs && node tests/frontend/sync-panel.test.cjs",
-    "test:e2e": "node tests/e2e/smoke.test.cjs"
+    "test:e2e": "node tests/e2e/smoke.test.cjs",
+    "build:ui": "node web/build.mjs",
+    "watch:ui": "npm run build:ui -- --watch",
+    "typecheck:ui": "vue-tsc -p web/tsconfig.json --noEmit",
+    "check:ui": "npm run typecheck:ui && node web/check.mjs",
+    "test:ui": "node tests/frontend/vue-admin.test.cjs && node tests/frontend/vue-workspace.test.cjs && node tests/frontend/lake-tools.test.cjs && node tests/frontend/lake-narrow.test.cjs"
   },
   "devDependencies": {
     "@codemirror/commands": "6.11.1",
@@ -15,6 +20,11 @@
     "@lezer/highlight": "1.2.5",
     "@lezer/markdown": "1.7.2",
     "@playwright/test": "1.63.0",
-    "esbuild": "0.28.2"
+    "@vitejs/plugin-vue": "6.1.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vue": "3.5.48",
+    "vue-tsc": "3.4.4"
   }
 }

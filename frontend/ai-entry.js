@@ -47,9 +47,6 @@ function applyAiEntryState() {
 document.addEventListener('DOMContentLoaded', () => {
   const go = $('#btnAiGoConfig');
   if (go) {
-    go.addEventListener('click', () => {
-      openAccountCenter(); // 设置中心（users.js）
-      acSwitchTab('ai');   // 直达「AI 与智能服务」页
-    });
+    go.addEventListener('click', () => openChatSettings());
   }
 });

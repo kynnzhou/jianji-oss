@@ -130,7 +130,7 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: _cfg?['configured'] == true ? JianjiTokens.ok : scheme.error),
+                          color: _cfg?['configured'] == true ? scheme.successInk : scheme.error),
                     ),
                   ]),
                   if (_cfg != null) ...[
@@ -177,7 +177,7 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
                     Text(_testMsg!,
                         style: TextStyle(
                           fontSize: 12,
-                          color: _testOk ? JianjiTokens.ok : scheme.error,
+                          color: _testOk ? scheme.successInk : scheme.error,
                         )),
                   ],
                 ],

@@ -7,100 +7,7 @@
  * ========================================================================= */
 'use strict';
 
-let _uiDialogSeq = 0; // 每个弹窗唯一 id，用于互斥键处理
-
-// 底层：构建并显示一个弹窗。opts.actions = [{text, primary, danger, value}]
-// 返回 Promise，resolve(action.value)；取消路径 resolve(null)。
-function _uiDialog(opts) {
-  return new Promise((resolve) => {
-    const id = 'uiDlg' + (++_uiDialogSeq);
-    const mask = document.createElement('div');
-    mask.className = 'modal-mask ui-dlg-mask';
-    mask.id = id;
-    const trigger = document.activeElement;
-    mask.setAttribute('role', 'dialog');
-    mask.setAttribute('aria-modal', 'true');
-    mask.setAttribute('aria-label', opts.title || '确认');
-
-    let html = '<div class="modal ui-dlg">';
-    if (opts.danger) html += '<span class="ui-dlg-warn"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>';
-    html += '<h3>' + (opts.icon ? '<svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#' + opts.icon + '"/></svg> ' : '') + esc(opts.title || '确认') + '</h3>';
-    if (opts.message) html += '<p class="ui-dlg-msg">' + esc(opts.message).replace(/\n/g, '<br>') + '</p>';
-    html += '<div class="ui-dlg-body" id="' + id + 'Body"></div>';
-    html += '<div class="ui-dlg-err" role="alert" id="' + id + 'Err"></div>';
-    html += '<div class="modal-actions">';
-    (opts.actions || []).forEach((a, idx) => {
-      html += '<button class="ghost-btn' + (a.danger ? ' danger' : a.primary ? ' primary' : '') +
-        '" data-ui-act="' + idx + '">' + (a.icon ? '<svg class="ic"><use href="#' + a.icon + '"/></svg>' : '') + esc(a.text) + '</button>';
-    });
-    html += '</div></div>';
-    mask.innerHTML = html;
-    document.body.appendChild(mask);
-
-    const inputs = [];
-    const body = mask.querySelector('#' + id + 'Body');
-    (opts.inputs || []).forEach((f) => {
-      const input = document.createElement(f.options ? 'select' : 'input');
-      input.className = f.options ? 'modal-input sel' : 'modal-input';
-      if (f.options) {
-        (f.options || []).forEach((opt) => {
-          const o = document.createElement('option');
-          o.value = String(opt.value);
-          o.textContent = opt.label;
-          input.appendChild(o);
-        });
-        if (f.value !== undefined) input.value = String(f.value);
-      } else {
-        input.type = f.type || 'text';
-        if (f.placeholder) input.placeholder = f.placeholder;
-        if (f.value !== undefined) input.value = f.value;
-        input.autocomplete = f.autocomplete || 'off';
-      }
-      if (f.label) {
-        const lb = document.createElement('label');
-        lb.className = 'modal-label';
-        input.id = id + 'Field' + inputs.length;
-        lb.htmlFor = input.id;
-        lb.textContent = f.label;
-        body.appendChild(lb);
-      }
-      body.appendChild(input);
-      inputs.push(input);
-    });
-
-    const done = (val) => {
-      document.removeEventListener('keydown', onKey, true);
-      mask.remove();
-      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-      resolve(val);
-    };
-    const confirmAct = () => {
-      const vals = inputs.map(x => x.value);
-      if (opts.validate) {
-        const err = opts.validate(vals);
-        if (err) { mask.querySelector('#' + id + 'Err').textContent = err; return; }
-      }
-      done(vals.length ? vals : true);
-    };
-    mask.addEventListener('click', (e) => {
-      if (e.target === mask) { done(null); return; }
-      const btn = e.target.closest ? e.target.closest('[data-ui-act]') : null;
-      if (!btn) return;
-      const act = (opts.actions || [])[Number(btn.dataset.uiAct)];
-      if (!act) return;
-      if (act.cancel) done(null);
-      else confirmAct();
-    });
-    const onKey = (e) => {
-      // capture 阶段先于全局 Esc 链；本弹窗存在期间按键只属于它
-      if (!document.getElementById(id)) { document.removeEventListener('keydown', onKey, true); return; }
-      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); done(null); }
-      else if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.stopPropagation(); e.preventDefault(); confirmAct(); }
-    };
-    document.addEventListener('keydown', onKey, true);
-    setTimeout(() => { (inputs[0] || mask.querySelector('[data-ui-act]') || mask).focus(); }, 0);
-  });
-}
+function _uiDialog(opts) { return JianjiWorkspace.dialog(opts); }
 
 // 确认弹窗 → Promise<boolean>
 function uiConfirm(o) {
@@ -217,15 +124,25 @@ function uiPrompt(o) {
 })();
 
 // 所有异步提交统一使用同一可见域的 busy 状态，防止连点重复写入。
+function setButtonBusy(button, busy) {
+  button.disabled = busy;
+  if (busy) button.setAttribute('aria-busy', 'true');
+  else button.removeAttribute('aria-busy');
+}
+
+// 登录与注册共用请求锁，回车和鼠标提交的反馈一致。
+function setAuthBusy(busy) {
+  authBusy = busy;
+  for (const sel of ['#btnAuthLogin', '#btnAuthRegister']) setButtonBusy($(sel), busy);
+}
+
 async function withButtonBusy(button, action) {
   if (!button || button.getAttribute('aria-busy') === 'true') return;
-  button.setAttribute('aria-busy', 'true');
-  button.disabled = true;
+  setButtonBusy(button, true);
   try {
     return await action();
   } finally {
-    button.disabled = false;
-    button.removeAttribute('aria-busy');
+    setButtonBusy(button, false);
   }
 }
 

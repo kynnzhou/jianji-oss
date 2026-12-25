@@ -60,7 +60,7 @@ class _AssistSheetBodyState extends State<AssistSheetBody> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Text('AI 摘要与标签', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+              child: Text('AI 摘要与标签', style: Theme.of(context).textTheme.titleLarge),
             ),
             if (_summary == null && _error == null)
               const Padding(

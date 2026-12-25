@@ -42,7 +42,7 @@ function syncWorkspaceLayout() {
   const pane = mobilePane();
   const expanded = (id, on) => $(id).setAttribute('aria-expanded', String(on));
   const compact = !mobile && context && matchMedia('(max-width: 1100px)').matches;
-  const books = !focus && !compact && (mobile ? pane === 'notebooks' : !app.classList.contains('left-hidden'));
+  const books = !focus && !compact && (mobile ? !smart && pane === 'notebooks' : !app.classList.contains('left-hidden'));
   const notes = !focus && !smart && !compact && (mobile ? pane === 'mid' : !app.classList.contains('mid-hidden'));
   $('#paneChat').dataset.context = _ctxTab;
   $('#paneChat').inert = !context;
@@ -54,7 +54,9 @@ function syncWorkspaceLayout() {
   expanded('#btnToggleChat', context && _ctxTab === 'ai');
   expanded('#btnOutline', context && _ctxTab === 'outline');
   for (const button of document.querySelectorAll('#mobileNav [data-pane]')) {
-    if (button.dataset.pane === (focus ? 'editor' : pane)) button.setAttribute('aria-current', 'page');
+    const selected = !smart && button.dataset.pane === (focus ? 'editor' : pane);
+    button.classList.toggle('on', selected);
+    if (selected) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   }
 }
@@ -85,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     wasFocused = focused;
   }
   new MutationObserver(update).observe(app, { attributes: true, attributeFilter: ['class', 'data-m-pane'] });
-  for (const width of [768, 1100]) window.matchMedia('(max-width: ' + width + 'px)').addEventListener('change', update);
+  mobileLayoutQuery?.addEventListener('change', update);
+  window.matchMedia('(max-width: 1100px)').addEventListener('change', update);
   update();
 });

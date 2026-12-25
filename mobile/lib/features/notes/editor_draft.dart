@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/tags.dart';
 import '../../data/app_database.dart';
 import '../../sync/sync_engine.dart';
+import 'editor_text_controller.dart';
 import 'editor_undo.dart';
 import 'markdown_insert.dart' as mi;
 
@@ -18,7 +19,6 @@ class EditorDraft {
     required this.nbAtOpen,
     required String? existingNoteId,
     this.onCreated,
-    this.onSaveFailed,
   }) : noteId = existingNoteId ?? randomHexId(),
        _phase = existingNoteId == null ? DraftPhase.fresh : DraftPhase.loading;
 
@@ -27,14 +27,14 @@ class EditorDraft {
   final String? nbAtOpen;
   final String noteId;
   final ValueChanged<String>? onCreated;
-  final VoidCallback? onSaveFailed;
+  bool saveFailed = false;
   DraftPhase _phase;
   DraftPhase get phase => _phase;
   bool get loaded => _phase == DraftPhase.fresh || noteExistsLocally;
   bool get noteExistsLocally => _phase == DraftPhase.ready;
 
   final title = TextEditingController();
-  final content = TextEditingController();
+  final content = SearchHighlightController();
   final tagInput = TextEditingController();
   final contentFocus = FocusNode();
   final tags = <String>[];
@@ -198,12 +198,16 @@ class EditorDraft {
       updatedAt = DateTime.now().millisecondsSinceEpoch;
       version.value++;
     }().then((_) {
-      if (!_disposed && _writing == writing && !pendingEdit) localSaved.value = true;
+      if (!_disposed && _writing == writing && !pendingEdit) {
+        saveFailed = false;
+        localSaved.value = true;
+      }
     }, onError: (Object error) {
       debugPrint('本地保存失败：$error');
       if (!_disposed && _writing == writing) {
         pendingEdit = true;
-        onSaveFailed?.call();
+        saveFailed = true;
+        version.value++;
       }
     });
     return _writing = writing;

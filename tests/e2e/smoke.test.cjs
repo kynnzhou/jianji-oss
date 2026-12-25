@@ -428,15 +428,19 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 800 });
     // 2026-11-29 修复：手机宽度上切过栏（此刻停在「笔记本」），拉回桌面宽度后桌面布局必须原样——
     // 笔记本栏、笔记列表照常显示。此前手机导航借用桌面端的折叠开关，拉宽后这两栏保持折叠。
-    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.pane-notes').getBoundingClientRect().width)),
-      { timeout: 5000, message: '拉回桌面宽度后笔记列表回到 280px（栏宽有 0.18s 过渡）' }).toBe(280);
+    // 晨雾：1280px 下两栏均取 clamp 的下限；等两栏过渡都结束再验折叠状态。
+    const desktopWidths = { notebooksW: 222, notesW: 300 };
+    await expect.poll(() => page.evaluate(() => ({
+      notebooksW: document.querySelector('.pane-notebooks').offsetWidth,
+      notesW: document.querySelector('.pane-notes').offsetWidth,
+    })), { timeout: 5000, message: '拉回桌面宽度后两栏恢复晨雾布局' }).toEqual(desktopWidths);
     const afterTrip = await page.evaluate(() => ({
       toggles: [...document.getElementById('app').classList].filter(c => /-hidden$/.test(c)),
       notebooksW: Math.round(document.querySelector('.pane-notebooks').getBoundingClientRect().width),
       notesW: Math.round(document.querySelector('.pane-notes').getBoundingClientRect().width),
       mPane: document.getElementById('app').dataset.mPane,
     }));
-    assert.deepEqual(afterTrip, { toggles: ['chat-hidden'], notebooksW: 232, notesW: 280, mPane: 'notebooks' },
+    assert.deepEqual(afterTrip, { toggles: ['chat-hidden'], ...desktopWidths, mPane: 'notebooks' },
       '手机宽度往返后桌面布局原样：' + JSON.stringify(afterTrip));
 
     await page.locator('#btnImportCenterSide').click();

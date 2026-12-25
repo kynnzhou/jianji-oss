@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#fbfcf9">
   <link rel="manifest" href="manifest.json">
   <!-- Round31 iOS PWA：加屏图标与 standalone 声明（design/round31-ios-add-to-home.html）。
        black-translucent：内容延伸到状态栏下方，顶部安全区由 style.css 的 inset-top 让位 -->
@@ -15,7 +15,7 @@
   <!-- 深色模式（阶段1）：预渲染应用已存的主题偏好，避免暗色用户看到白闪。
        原为内联脚本，2026-09-21 随 CSP script-src 'self' 外置；boot.js 必须**同步阻塞**加载（不能 defer）。 -->
   <script src="boot.js"></script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%23105775'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="workflow.css">
@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="lake.css">
   <link rel="stylesheet" href="lake-workspace.css">
+  <link rel="stylesheet" href="lake-tools.css">
 </head>
 <body>
   <!-- SVG 线性图标集（阶段四：替换全部 emoji；第十一轮 P2：全站 stroke 统一 1.75px） -->
@@ -85,7 +86,7 @@
            竖笔=笔杆，两笔斜画合成 ✓=「记下了」；K 三读：Ke(周可)/可(可以记)/Keep(Round29 交互哲学)。
            蓝色写死不走 CSS 变量——favicon data-URI 与 PWA 栅格化（tools/gen-pwa-icons.cjs 同源几何）都要求自包含；
            亮/暗两 theme 同值成立（容器不再铺底色，mark 自身即完整图形） -->
-      <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#0071e3"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#105775"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <!-- Round67：访问加密提醒用——警示三角（Lucide triangle-alert）与外链（Lucide external-link）；「手机上用」用手机（Lucide smartphone） -->
       <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
       <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
@@ -101,62 +102,64 @@
 
     <!-- 左侧：笔记本列表 -->
     <aside class="pane pane-notebooks" id="paneNotebooks" aria-label="笔记本与筛选">
-      <div class="brand">
-        <span class="brand-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg></span>
-        <span class="brand-name">简记</span>
-      </div>
-      <button class="all-notes-btn" id="btnAllNotes">
-        <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-books"/></svg></span>
-        <span class="nb-name">全部笔记</span>
-        <span class="nb-count" id="allNotesCount">0</span>
-      </button>
-      <div class="pane-head">
-        <span class="pane-title">笔记本</span>
-        <button class="ghost-btn sm" id="btnRestoreHiddenBooks" hidden title="让所有笔记本重新出现在全部笔记中">全部恢复</button>
-        <button class="icon-btn" id="btnAddNotebook" title="新建笔记本" aria-label="新建笔记本"><svg class="ic"><use href="#i-plus"/></svg></button>
-      </div>
-      <nav class="notebook-list" id="notebookList"></nav>
-
-      <!-- Round42：智能视图（可保存筛选器 + 看板/表格；PC 功能，≤768 隐藏入口） -->
-      <nav class="sv-group" id="svGroup" aria-label="智能视图">
-        <div class="sv-group-head">
-          <span class="pane-title">智能视图</span>
-          <button class="icon-btn" id="btnSvNew" title="新建智能视图" aria-label="新建智能视图" style="width:22px;height:22px"><svg class="ic" style="width:13px;height:13px"><use href="#i-plus"/></svg></button>
+      <div class="shelf-scroll">
+        <div class="brand">
+          <span class="brand-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg></span>
+          <span class="brand-name">简记</span>
         </div>
-        <div id="svList"></div>
-      </nav>
-
-      <!-- 回收站入口（阶段一）：软删笔记 30 天内可恢复 -->
-      <div class="side-label">库</div>
-      <button class="trash-btn" id="btnTrash" title="已删除笔记（保留 30 天）">
-        <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></span>
-        <span class="nb-name">回收站</span>
-        <span class="nb-count" id="trashCount">0</span>
-      </button>
-      <button class="graph-btn" id="btnGraph" title="笔记间的双向链接关系">
-        <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-graph"/></svg></span>
-        <span class="nb-name">关系图谱</span>
-      </button>
-      <button class="import-btn" id="btnImportCenterSide" title="从其他笔记应用或文档迁移到简记">
-        <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
-        <span class="nb-name">导入与迁移</span>
-      </button>
-
-      <section class="tags-section">
+        <button class="all-notes-btn" id="btnAllNotes">
+          <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-books"/></svg></span>
+          <span class="nb-name">全部笔记</span>
+          <span class="nb-count" id="allNotesCount">0</span>
+        </button>
         <div class="pane-head">
-          <span class="pane-title">标签</span>
+          <span class="pane-title">笔记本</span>
+          <button class="ghost-btn sm" id="btnRestoreHiddenBooks" hidden title="让所有笔记本重新出现在全部笔记中">全部恢复</button>
+          <button class="icon-btn" id="btnAddNotebook" title="新建笔记本" aria-label="新建笔记本"><svg class="ic"><use href="#i-plus"/></svg></button>
         </div>
-        <div class="tag-list" id="tagList" role="list" aria-label="标签列表"></div>
-      </section>
+        <nav class="notebook-list" id="notebookList"></nav>
 
-      <!-- 效率批：保存的筛选/智能视图（localStorage，一键回放搜索+标签+笔记本+视图） -->
-      <section class="tags-section" id="savedSection">
-        <div class="pane-head">
-          <span class="pane-title">快捷筛选</span>
-          <button class="icon-btn side-mini" id="btnSaveFilter" title="把当前的「搜索词+标签+笔记本+视图」存成一条快捷筛选" aria-label="保存当前筛选" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
-        </div>
-        <div class="tag-list" id="savedList"></div>
-      </section>
+        <!-- Round42：智能视图（可保存筛选器 + 看板/表格；PC 功能，≤768 隐藏入口） -->
+        <nav class="sv-group" id="svGroup" aria-label="智能视图">
+          <div class="sv-group-head">
+            <span class="pane-title">智能视图</span>
+            <button class="icon-btn" id="btnSvNew" title="新建智能视图" aria-label="新建智能视图" style="width:22px;height:22px"><svg class="ic" style="width:13px;height:13px"><use href="#i-plus"/></svg></button>
+          </div>
+          <div id="svList"></div>
+        </nav>
+
+        <!-- 回收站入口（阶段一）：软删笔记 30 天内可恢复 -->
+        <div class="side-label">库</div>
+        <button class="trash-btn" id="btnTrash" title="已删除笔记（保留 30 天）">
+          <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></span>
+          <span class="nb-name">回收站</span>
+          <span class="nb-count" id="trashCount">0</span>
+        </button>
+        <button class="graph-btn" id="btnGraph" title="笔记间的双向链接关系">
+          <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-graph"/></svg></span>
+          <span class="nb-name">关系图谱</span>
+        </button>
+        <button class="import-btn" id="btnImportCenterSide" title="从其他笔记应用或文档迁移到简记">
+          <span class="nb-icon"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span>
+          <span class="nb-name">导入与迁移</span>
+        </button>
+
+        <section class="tags-section">
+          <div class="pane-head">
+            <span class="pane-title">标签</span>
+          </div>
+          <div class="tag-list" id="tagList" role="list" aria-label="标签列表"></div>
+        </section>
+
+        <!-- 效率批：保存的筛选/智能视图（localStorage，一键回放搜索+标签+笔记本+视图） -->
+        <section class="tags-section" id="savedSection">
+          <div class="pane-head">
+            <span class="pane-title">快捷筛选</span>
+            <button class="icon-btn side-mini" id="btnSaveFilter" title="把当前的「搜索词+标签+笔记本+视图」存成一条快捷筛选" aria-label="保存当前筛选" hidden><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="tag-list" id="savedList"></div>
+        </section>
+      </div>
 
       <div class="pane-foot">
         <button class="conn-indicator" id="connState" data-state="connecting" aria-haspopup="true" aria-expanded="false" aria-controls="syncPanel">
@@ -350,7 +353,7 @@
       </section>
       <!-- 大纲 tab（Round31 W2 新增）：解析正文 # 标题，点击跳编辑器对应行 -->
       <section class="ctx-page" data-page="outline" hidden>
-        <div class="ctx-page-body" id="outlineList"><div class="ctx-empty">打开一篇笔记后这里显示大纲</div></div>
+        <div class="ctx-page-body" id="outlineList"></div>
       </section>
       <!-- 反链 tab：原编辑器底部折叠面板内容原样 re-parent -->
       <section class="ctx-page" data-page="backlinks" hidden>
@@ -377,297 +380,7 @@
   </div>
 
   <!-- Round 24：独立设置中心。账号、AI、数据与开发者工具共享统一页面和导航。 -->
-  <div class="modal-mask settings-mask" id="userManageModal" hidden>
-    <section class="settings-center" id="userManageBox" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <header class="settings-head">
-        <div>
-          <h2 id="settingsTitle"><svg class="ic"><use href="#i-mark"/></svg>简记设置</h2>
-          <p>管理账号、智能服务、数据和外部连接</p>
-        </div>
-        <button class="icon-btn" id="btnUserClose" title="关闭设置" aria-label="关闭设置"><svg class="ic"><use href="#i-x"/></svg></button>
-      </header>
-      <div class="settings-layout">
-        <nav class="settings-nav" aria-label="设置分类">
-          <button class="settings-nav-item ac-tab on" data-ac="security"><svg class="ic"><use href="#i-lock"/></svg><span>账号与安全</span></button>
-          <button class="settings-nav-item ac-tab" data-ac="ai"><svg class="ic"><use href="#i-bot"/></svg><span>AI 与智能服务</span></button>
-          <button class="settings-nav-item ac-tab" data-ac="data"><svg class="ic"><use href="#i-cloud"/></svg><span>数据与存储</span></button>
-          <button class="settings-nav-item ac-tab" data-ac="dev"><svg class="ic"><use href="#i-key"/></svg><span>开发者工具</span></button>
-          <button class="settings-nav-item ac-tab" data-ac="about"><svg class="ic"><use href="#i-sync"/></svg><span>关于与更新</span></button>
-        </nav>
-        <main class="settings-content">
-          <div class="ac-pane settings-pane" id="acSecurity">
-            <div class="settings-page-title"><h3>账号与安全</h3><p>管理登录信息、密码和已登录设备。</p></div>
-
-        <div class="um-section" id="adminConsoleCard" hidden>
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-users"/></svg> 管理控制台</h4>
-          <div class="modal-info">用户 · 邀请链接 · 审计日志 —— 仅管理员可见本卡</div>
-          <button class="ghost-btn primary" id="btnOpenAdmin" style="margin-top:6px"><svg class="ic"><use href="#i-send"/></svg>打开控制台</button>
-        </div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-lock"/></svg> 登录与安全</h4>
-          <div class="modal-info" id="selfLoginName">登录名：读取中…</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ghost-btn" id="btnSecurity"><svg class="ic"><use href="#i-key"/></svg>修改密码</button>
-            <button class="ghost-btn" id="btnSelfRename" hidden><svg class="ic"><use href="#i-edit"/></svg>改登录名</button>
-            <button class="ghost-btn" id="btnSelfDisplay"><svg class="ic"><use href="#i-edit"/></svg>改显示名</button>
-          </div>
-        </div>
-        <!-- Round67：访问加密——如实显示当前连接的加密状态（已加密 / 局域网内访问 / 未加密的公网连接），
-             点按钮看加密做法（弹窗分管理员 / 普通成员两版）。渲染在 access-hint.js -->
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-shield"/></svg> 访问加密</h4>
-          <div class="conn-indicator static" id="secAccessState" data-state="">
-            <span class="dot"></span>
-            <span class="conn-copy"><strong id="secStateTitle">读取中…</strong><small id="secStateSub">正在判断当前连接</small></span>
-          </div>
-          <button class="ghost-btn" id="btnAccessGuide" style="margin-top:8px"><svg class="ic"><use href="#i-shield"/></svg><span id="btnAccessGuideTx">查看加密方法</span></button>
-        </div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> 活跃会话
-            <button class="ghost-btn sm" id="btnRevokeOthers" style="float:right" hidden>全部下线（保留此设备）</button></h4>
-          <div class="modal-info" id="mySessionList">读取中…</div>
-        </div>
-          </div>
-
-          <div class="ac-pane settings-pane" id="acAi" hidden>
-            <div class="settings-page-title"><h3>AI 与智能服务</h3><p>配置问答、语音速记、图片识别和语义检索。</p></div>
-            <div class="modal-info" id="aiCfgStatus">正在读取 AI 服务状态…</div>
-            <section class="settings-card" id="aiSchedules" aria-label="AI 定时任务"></section>
-            <section class="settings-card">
-              <div class="settings-card-head"><div><h4>个人使用偏好</h4><p>这些设置只影响当前账号。</p></div></div>
-              <div class="settings-grid">
-                <label class="settings-field"><span>对话模型</span><span class="sel-wrap"><select class="modal-input sel" id="setModel" title="列表来自 AI 服务配置；默认模型 = 服务端配置的默认"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-                <label class="settings-field"><span>建议标签处理</span><span class="sel-wrap"><select class="modal-input sel" id="aiTagMode"><option value="suggest">仅建议（不改笔记标签）</option><option value="apply">自动应用到笔记标签</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-                <label class="switch settings-field-wide"><input type="checkbox" id="aiAutoSummary"><span class="slider"></span><span class="switch-text">新建或大幅修改笔记后自动生成摘要</span></label>
-                <label class="settings-field settings-field-wide"><span>给 AI 的长期要求</span><textarea class="settings-textarea" id="aiCustomInstructions" rows="3" maxlength="2100" placeholder="例如：回答尽量用列表；称呼我为「周工」；摘要控制在两句话以内"></textarea><span class="settings-hint-row"><span id="aiCustomInstructionsHint">问答、改写和摘要都会参考。只对本账号生效，手机端同样生效；留空 = 不添加。</span><span id="aiCustomInstructionsCount">0 / 2000</span></span></label>
-              </div>
-              <div class="modal-info" id="aiUsageLine">用量读取中…</div>
-            </section>
-            <section class="settings-card">
-              <div class="settings-card-head"><div><h4>个人 AI 服务</h4><p>用自己的 API Key 与模型，只作用于本账号的问答与动手整理；语音速记、图片 OCR、语义检索仍用共享服务。</p></div></div>
-              <div class="settings-grid">
-                <label class="settings-field settings-field-wide"><span>服务来源</span><span class="sel-wrap"><select class="modal-input sel" id="aiPersonalMode" title="个人 Key 存服务器、浏览器不落盘；每日上限照常生效"><option value="global">跟随管理员（共享服务）</option><option value="custom">使用个人服务</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-              </div>
-              <div class="settings-grid" id="aiPersonalFields" hidden>
-                <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiPersonalBaseUrl" placeholder="https://open.bigmodel.cn/api/paas/v4 或局域网内的 Ollama 地址（如 http://192.168.1.50:11434）" autocomplete="off" spellcheck="false"></label>
-                <label class="settings-field"><span>协议</span><span class="sel-wrap"><select class="modal-input sel" id="aiPersonalProtocol" title="OpenAI 兼容=绝大多数服务商与本地模型；Anthropic=Claude 协议（GLM Coding Plan 订阅 Key、Claude 官方 API）"><option value="openai">OpenAI 兼容（默认）</option><option value="anthropic">Anthropic（Claude 协议）</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-                <label class="settings-field"><span>模型</span><input class="modal-input" id="aiPersonalModel" placeholder="如 glm-5.3-flash / deepseek-chat" autocomplete="off" spellcheck="false"></label>
-                <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiPersonalKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
-              </div>
-              <div class="modal-info" id="aiPersonalMeta">个人 AI 服务状态读取中…</div>
-              <div class="ai-test-row" id="aiPersonalTestRow" hidden>
-                <button type="button" class="ghost-btn sm" id="btnAiTestPersonal"><svg class="ic"><use href="#i-flash"/></svg>测试连接 / 拉取模型</button>
-                <span class="ai-test-msg" id="aiTestPersonalStatus" aria-live="polite"></span>
-              </div>
-            </section>
-            <div id="aiAdminSection" hidden>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>对话服务</h4><p>用于对话问答、摘要、标签建议和自动周报。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <div class="settings-grid">
-                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiBaseUrl" placeholder="https://api.deepseek.com" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>协议</span><span class="sel-wrap"><select class="modal-input sel" id="aiProtocol" title="OpenAI 兼容=绝大多数服务商与本地模型；Anthropic=Claude 协议（GLM Coding Plan 订阅 Key、Claude 官方 API）"><option value="openai">OpenAI 兼容（默认）</option><option value="anthropic">Anthropic（Claude 协议）</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
-                  <label class="settings-field"><span>默认模型</span><input class="modal-input" id="aiModel" placeholder="默认模型（如 glm-5.3-flash / deepseek-chat）" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>深度推理模型</span><input class="modal-input" id="aiReasonerModel" placeholder="deepseek-reasoner" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiApiKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
-                  <label class="settings-field"><span>每用户每日上限</span><input class="modal-input" type="number" id="aiDailyLimit" min="0" max="100000" placeholder="100（全局默认；管理台可按用户覆盖，0 = 不限）" autocomplete="off"></label>
-                  <label class="settings-field"><span>最大输出</span><input class="modal-input" type="number" id="aiMaxTokens" min="256" max="8192" placeholder="8192（思考型模型建议调大）" autocomplete="off"></label>
-                </div>
-                <div class="ai-test-row">
-                  <button type="button" class="ghost-btn sm" id="btnAiTestGlobal"><svg class="ic"><use href="#i-flash"/></svg>测试连接 / 拉取模型</button>
-                  <span class="ai-test-msg" id="aiTestGlobalStatus" aria-live="polite"></span>
-                </div>
-              </section>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>个人 AI 服务限制</h4><p>约束成员在「个人 AI 服务」里可以填写的接口地址，改完点下方「保存 AI 设置」生效。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <label class="switch"><input type="checkbox" id="aiPersonalAllowPrivate"><span class="slider"></span><span class="switch-text">允许填服务器本机地址（如 127.0.0.1）</span></label>
-                <div class="modal-info" id="aiPersonalAllowMeta">读取中…</div>
-              </section>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>语音速记</h4><p>接入 OpenAI Whisper 兼容的语音转录服务。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <div class="settings-grid">
-                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiAudioBaseUrl" placeholder="https://语音服务域名 或 https://语音服务域名/v1" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiAudioModel" placeholder="FunAudioLLM/SenseVoiceSmall" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiAudioKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
-                </div>
-              </section>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>图片 OCR</h4><p>上传图片后自动提取文字，使图片内容可以被搜索。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <div class="settings-grid">
-                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiVisionBaseUrl" placeholder="https://api.siliconflow.cn/v1" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiVisionModel" placeholder="Qwen/Qwen2.5-VL-32B-Instruct" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiVisionKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
-                </div>
-              </section>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>语义检索</h4><p>使用 Embedding 理解相近含义；未配置时继续使用全文检索。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <div class="settings-grid">
-                  <label class="settings-field settings-field-wide"><span>接口地址</span><input class="modal-input" id="aiEmbBaseUrl" placeholder="https://api.siliconflow.cn/v1" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>模型</span><input class="modal-input" id="aiEmbModel" placeholder="BAAI/bge-m3" autocomplete="off" spellcheck="false"></label>
-                  <label class="settings-field"><span>API Key</span><input class="modal-input" type="password" id="aiEmbKey" placeholder="留空表示不修改" autocomplete="new-password"></label>
-                </div>
-                <div class="settings-inline-status"><div class="modal-info" id="embStatus"></div><button class="ghost-btn" id="btnEmbRebuild" hidden><svg class="ic"><use href="#i-sync"/></svg>重建向量索引</button></div>
-              </section>
-              <section class="settings-card">
-                <div class="settings-card-head"><div><h4>自动周报</h4><p>每周聚合上周笔记，生成一篇“周报”笔记。</p></div><span class="settings-admin-badge">管理员</span></div>
-                <label class="switch"><input type="checkbox" id="aiWeeklyEnable"><span class="slider"></span><span class="switch-text">每周自动生成周报</span></label>
-                <div class="ai-weekly-row"><span class="sel-wrap"><select class="modal-input sel" id="aiWeeklyDay" title="每周几生成"><option value="0">周一</option><option value="1">周二</option><option value="2">周三</option><option value="3">周四</option><option value="4">周五</option><option value="5">周六</option><option value="6">周日</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span><input class="modal-input" type="number" id="aiWeeklyHour" min="0" max="23" title="几点生成（24 小时制）" placeholder="8"><span class="ai-weekly-at">点生成</span></div>
-              </section>
-            </div>
-            <div class="settings-note">检索与调用均在服务器完成，浏览器不会保存 API Key。</div>
-            <div class="settings-actions"><button class="ghost-btn" id="btnCloseSettings"><svg class="ic"><use href="#i-x"/></svg>取消</button><button class="ghost-btn primary" id="btnSaveSettings"><svg class="ic"><use href="#i-check"/></svg>保存 AI 设置</button></div>
-          </div>
-
-          <div class="ac-pane settings-pane" id="acData" hidden>
-            <div class="settings-page-title"><h3>数据与存储</h3><p>导入、导出并查看附件占用情况。</p></div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> 数据导出 / 导入</h4>
-          <label class="switch"><input type="checkbox" id="expAttachments" checked><span class="slider"></span><span class="switch-text">包含附件文件</span></label>
-          <label class="switch"><input type="checkbox" id="expTrash"><span class="slider"></span><span class="switch-text">包含回收站笔记（导出到「回收站/」目录）</span></label>
-          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
-            <button class="ghost-btn" id="btnExportAll" title="全部笔记打包为 zip 下载"><svg class="ic"><use href="#i-cloud"/></svg>导出全部数据</button>
-            <button class="ghost-btn" id="btnImportZip" title="打开导入与迁移中心"><svg class="ic"><use href="#i-file"/></svg>导入与迁移</button>
-          </div>
-          <div class="modal-info" style="margin-top:6px">支持简记备份、Markdown/TXT、DOCX、HTML、PDF、Notion、Obsidian 与 Evernote；先扫描预检，确认后才写入。</div>
-        </div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> 存储与附件</h4>
-          <div class="modal-info" id="attachUsage">读取中…</div>
-          <button class="ghost-btn" id="btnAttachPurge" style="margin-top:6px;color:var(--danger);border-color:rgba(255,59,48,.35)" hidden>清理未引用附件</button>
-        </div>
-        <div class="um-section ib-section" id="instanceBackupCard" hidden></div>
-          </div>
-
-          <div class="ac-pane settings-pane" id="acDev" hidden>
-            <div class="settings-page-title"><h3>开发者工具</h3><p>管理开放 API、MCP 和 Webhook 连接。</p></div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-key"/></svg> 开放 API 令牌</h4>
-          <div id="tokenList"></div>
-          <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
-            <button class="ghost-btn" id="btnTokenAdd"><svg class="ic"><use href="#i-plus"/></svg>新建令牌</button>
-            <button class="ghost-btn" id="btnTokenAddRo" title="只能查询和读取，不能修改笔记——适合只想让 AI 看笔记的场景"><svg class="ic"><use href="#i-plus"/></svg>新建只读令牌</button>
-            <button class="ghost-btn" id="btnBmGen" title="生成书签栏剪藏代码：在任意网页点一下，把标题、选中文字和链接带进简记的快速捕获框（不含令牌）"><svg class="ic"><use href="#i-share"/></svg>生成剪藏书签</button>
-          </div>
-          <div id="newTokenBox" class="newtoken" hidden></div>
-          <div class="modal-info" style="margin-top:8px">令牌即身份（<code>X-Access-Token</code> 请求头，MCP 远程接入用 <code>Authorization: Bearer</code>），开放 API 与 MCP 两个出口共用；库里只存哈希，明文仅创建时展示一次。
-            「只读」令牌只能查询和读取，所有会修改笔记的请求都会被拒绝。</div>
-          <div class="mcp-log-wrap" id="mcpWriteLogWrap">
-            <div class="mcp-log-head">
-              <span>外部 / MCP 最近改动与一键还原</span>
-              <button class="ghost-btn sm" type="button" id="btnMcpLogRefresh">刷新</button>
-            </div>
-            <div class="mcp-log-list" id="mcpWriteLogList"><div class="backlink-empty">加载中…</div></div>
-          </div>
-        </div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-bot"/></svg> MCP 工具<span class="mcp-count" id="mcpToolCount">18 个</span></h4>
-          <div class="modal-info">让 Claude、Cursor、Cherry Studio 等 AI 客户端直接检索、读写你的笔记（搜索、按笔记本浏览、只改一段、追加、回到上一版、按大纲分节精读）。
-            <b>远程接入</b>只需一个地址加一个令牌，手机和网页版客户端都能连。</div>
-
-          <div class="mcp-addr">
-            <span>服务器地址</span>
-            <span class="mcp-url" id="mcpUrl" title="点击复制服务器地址" role="button" tabindex="0"><code>/mcp</code><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span>
-            <button class="ghost-btn sm" id="btnUrlCopy" title="复制服务器地址"><svg class="ic"><use href="#i-copy"/></svg>复制</button>
-          </div>
-
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
-            <span class="sel-wrap" style="flex:1 1 220px;min-width:0"><select class="modal-input sel sel-sm" id="mcpTokenSel" title="选择用于 MCP 的令牌"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-            <button class="ghost-btn" id="btnMcpToken" style="white-space:nowrap;flex:none"><svg class="ic"><use href="#i-plus"/></svg>生成 MCP 令牌</button>
-            <button class="ghost-btn" id="btnMcpTokenRo" style="white-space:nowrap;flex:none" title="新建一个只能查询和读取的令牌：AI 不会修改笔记"><svg class="ic"><use href="#i-plus"/></svg>生成只读 MCP 令牌</button>
-          </div>
-
-          <div class="modal-info mcp-ro" id="mcpRoTip" hidden><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span id="mcpRoText"></span></div>
-
-          <div class="mcp-tabs" id="mcpTabs" role="tablist">
-            <button class="mcp-tab on" data-c="json">通用配置</button>
-            <button class="mcp-tab" data-c="claude">Claude Code</button>
-          </div>
-          <pre class="mcp-json" id="mcpConfigBox" hidden></pre>
-          <div class="mcp-actions" id="mcpActions" hidden>
-            <button class="ghost-btn" id="btnMcpCopy"><svg class="ic"><use href="#i-share"/></svg>复制客户端配置</button>
-            <span class="mcp-hint" id="mcpHint"></span>
-          </div>
-
-          <div class="modal-info mcp-warn settings-note-warn" id="mcpWarn" hidden></div>
-
-          <div class="modal-info" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start"><svg class="ic" style="width:14px;height:14px;flex:none;margin-top:2px"><use href="#i-shield"/></svg>
-            <span>令牌等同你的账号密码，只交给可信的客户端；离开局域网使用前请先为简记开启 HTTPS。<br><span id="mcpFlow"></span></span></div>
-
-          <div class="mcp-skill">
-            <div class="mcp-skill-head"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>
-              <span><span class="mcp-skill-title">使用说明技能包</span> <span class="mcp-hint" id="mcpSkillDesc"></span></span></div>
-            <div class="mcp-actions">
-              <button class="ghost-btn" id="btnSkillCopy" title="把技能说明全文复制到剪贴板，可直接粘贴给 AI 客户端"><svg class="ic"><use href="#i-copy"/></svg>复制技能说明</button>
-              <button class="ghost-btn" id="btnSkillZip" title="下载 jianji.zip（里面是 jianji/SKILL.md）"><svg class="ic"><use href="#i-share"/></svg>下载技能包</button>
-            </div>
-            <div class="mcp-hint" id="mcpSkillHint" style="margin-top:6px"></div>
-          </div>
-          <div class="mcp-admin-tools" id="mcpAdminTools" hidden></div>
-
-          <details class="mcp-local" id="mcpLocal" hidden>
-            <summary>本地接入（在运行简记的那台电脑上，以本地程序方式连接）</summary>
-            <div class="modal-info" style="font-size:11px">仅当 AI 客户端和简记服务端在同一台电脑时可用：由客户端启动一个本地小程序，凭下方令牌读写笔记。工具与远程接入完全相同。</div>
-            <pre class="mcp-json" id="mcpLocalBox" style="margin-top:8px"></pre>
-            <button class="ghost-btn" id="btnMcpLocalCopy" style="margin-top:6px"><svg class="ic"><use href="#i-share"/></svg>复制本地接入配置</button>
-          </details>
-        </div>
-        <div class="um-section">
-          <h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px"><use href="#i-cloud"/></svg> Webhook 通知</h4>
-          <input class="modal-input" id="webhookUrl" placeholder="https://… 接收 POST 通知的地址（清空保存即清除）">
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:center">
-            <button class="ghost-btn primary" id="btnWebhookSave" style="padding:4px 14px;flex:none"><svg class="ic"><use href="#i-check"/></svg>保存</button>
-            <button class="ghost-btn" id="btnWebhookTest" style="padding:4px 14px;flex:none"><svg class="ic"><use href="#i-send"/></svg>发送测试</button>
-            <span style="font-size:11px;color:var(--text-2)">事件：note.created / updated / deleted</span>
-          </div>
-          <div class="auth-error" id="webhookError"></div>
-          <div class="webhook-secret" id="webhookSecretBox" hidden>
-            <strong>签名密钥只显示这一次</strong>
-            <p>请现在复制并保存到接收端。关闭后无法再次读取；遗失时需要清除并重新配置 Webhook。</p>
-            <div class="webhook-secret-row"><code id="webhookSecretValue"></code><button class="ghost-btn" id="btnWebhookSecretCopy"><svg class="ic"><use href="#i-copy"/></svg>复制密钥</button></div>
-          </div>
-          <div class="modal-info" id="webhookSecretStatus" hidden></div>
-        </div>
-          </div>
-          <div class="ac-pane settings-pane" id="acAbout" hidden>
-            <div class="settings-page-title"><h3>关于与更新</h3><p>检查新版本；升级自动校验来源与完整性，数据始终保留。</p></div>
-        <section class="settings-card">
-          <div class="settings-card-head"><div><h4>当前版本</h4><p>每天自动检查一次新版本</p></div>
-            <span class="upd-badge" id="updBadge" hidden></span></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <span style="font-size:20px;font-weight:700" id="updCurVer">—</span>
-            <button class="ghost-btn primary" style="margin-left:auto" id="btnUpdCheck"><svg class="ic"><use href="#i-sync"/></svg>检查更新</button>
-          </div>
-          <div id="updBody"></div>
-          <div class="modal-info" id="updLastCheck">上次检查：—</div>
-          <div class="modal-info" id="updVerifyHint" hidden>更新来源与校验机制：docs/updates-json.md（ed25519 清单签名 + SHA-256 双重校验，镜像仅作通道）；各端「最后一步」见上方下载列表行内说明。</div>
-        </section>
-        <!-- Round67：「手机上用」卡片（设计稿 design/round67-mobile-entry.html）——服务器地址二维码 + 安卓安装包地址。
-             二维码里是普通网页地址（/mobile.html），相机、微信、浏览器扫都能开；落地页再引导打开 App 并自动填好地址。
-             窄屏不显示二维码，安卓直接给「打开简记 App」按钮。渲染在 mobile-entry.js，所有登录用户可见 -->
-        <section class="settings-card" id="mobileEntryCard">
-          <div class="settings-card-head"><div><h4><svg class="ic" style="width:15px;height:15px;vertical-align:-2.5px;color:var(--accent)"><use href="#i-phone"/></svg> 手机上用</h4><p>手机扫码就能连上这台服务器，不用手输地址。</p></div></div>
-          <div class="mobile-entry">
-            <div class="mobile-entry-qr" id="mobileEntryQr" role="img" aria-label="服务器地址二维码"></div>
-            <ol class="mobile-entry-steps">
-              <li><span class="n">1</span><span class="tx">安卓手机上装好「简记」App<br><a class="ghost-btn sm mobile-entry-dl" id="mobileEntryDl" target="_blank" rel="noopener noreferrer" title="在新窗口打开下载页，选名字带 android 的安装包"><svg class="ic"><use href="#i-external"/></svg>下载安装包</a></span></li>
-              <li class="qr-only"><span class="n">2</span><span class="tx">用手机相机或微信扫左边的码</span></li>
-              <li class="qr-only"><span class="n">3</span><span class="tx">点「打开简记」，服务器地址会自动填好</span></li>
-              <li class="on-phone"><span class="n">2</span><span class="tx">点「打开简记 App」，服务器地址会自动填好<br><button type="button" class="ghost-btn sm" id="btnMobileEntryOpen"><svg class="ic"><use href="#i-external"/></svg>打开简记 App</button></span></li>
-            </ol>
-          </div>
-          <div class="mobile-entry-addr">
-            <span>服务器地址</span>
-            <code id="mobileEntryAddr"></code>
-            <button type="button" class="ghost-btn sm" id="btnMobileEntryCopy" title="复制这个地址，发到手机上也能用"><svg class="ic"><use href="#i-copy"/></svg><span>复制</span></button>
-            <span class="copied" id="mobileEntryCopied" hidden><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-check"/></svg> 已复制</span>
-            <span class="sel-wrap" id="mobileEntryPick" hidden><select class="modal-input sel" id="mobileEntrySel" style="height:32px;font-size:var(--fs-2);min-width:230px" title="手机扫了连不上时，在这里换一个地址"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          </div>
-          <div class="modal-info mobile-entry-hint" id="mobileEntryHint"></div>
-        </section>
-          </div>
-        </main>
-      </div>
-    </section>
-  </div>
+  <div class="modal-mask settings-mask" id="userManageModal" hidden></div>
 
   <!-- 统一导入与迁移中心：选择来源 → 扫描预检 → 确认写入 → 结果明细 -->
   <div class="modal-mask" id="importModal" hidden>
@@ -698,9 +411,10 @@
         <input type="file" id="importFiles" hidden multiple accept=".zip,.jex,.md,.markdown,.txt,.docx,.html,.htm,.pdf,.csv,.enex">
       </div>
       <div class="import-fileline" id="importFileLine">尚未选择文件</div>
-      <div class="import-progress" id="importProgress" hidden><span></span><b id="importProgressText">正在扫描…</b></div>
+      <div class="import-progress" id="importProgress" role="status" hidden><span></span><b id="importProgressText">正在扫描…</b></div>
       <div class="import-error" id="importError" role="alert" hidden></div>
-      <section class="import-preview" id="importPreview" hidden aria-label="导入预检结果">
+      <section class="import-preview" id="importPreview" hidden tabindex="-1" aria-label="导入预检结果">
+        <div class="import-warnings" id="importWarnings" role="status" hidden><b>需要确认</b><ul id="importWarningList"></ul></div>
         <div class="import-stats">
           <div><span>可导入笔记</span><b id="importNoteCount">0</b></div>
           <div><span>笔记本 / 目录</span><b id="importNotebookCount">0</b></div>
@@ -716,10 +430,9 @@
             <span class="sel-wrap"><select class="modal-input sel" id="importDuplicate"><option value="skip">跳过重复项（推荐）</option><option value="copy">全部保留为副本</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
           </label>
         </div>
-        <div class="import-warnings" id="importWarnings" hidden><b>需要确认</b><ul id="importWarningList"></ul></div>
         <details class="import-items"><summary>查看识别到的笔记</summary><div id="importItemList"></div></details>
       </section>
-      <div class="import-result" id="importResult" hidden></div>
+      <div class="import-result" id="importResult" role="status" hidden></div>
       <div class="modal-actions import-actions">
         <button class="ghost-btn" id="btnImportCancel">取消</button>
         <button class="ghost-btn primary" id="btnImportApply" disabled>确认导入</button>
@@ -729,18 +442,6 @@
 
   <!-- 账户安全弹窗（修改密码；密保找回体系 2026-09-20 移除） -->
   <div class="modal-mask" id="securityModal" hidden>
-    <div class="modal" id="securityBox">
-      <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-lock"/></svg> 账户安全 · <span id="secUserName">—</span></h3>
-      <label class="modal-label">修改密码</label>
-      <input class="modal-input" type="password" id="secOldPass" placeholder="当前密码" autocomplete="current-password">
-      <input class="modal-input" type="password" id="secNewPass" placeholder="新密码（至少 8 位）" autocomplete="new-password">
-      <input class="modal-input" type="password" id="secNewPass2" placeholder="确认新密码" autocomplete="new-password">
-      <button class="auth-btn" id="btnSecChangePass">保存新密码</button>
-      <div class="auth-error" id="secError"></div>
-      <div class="modal-actions">
-        <button class="ghost-btn" id="btnSecClose"><svg class="ic"><use href="#i-x"/></svg>关闭</button>
-      </div>
-    </div>
   </div>
 
   <!-- Round67：加密访问指引弹窗（管理员 / 普通成员各一版；文案按角色、连接状态、安装方式在 access-hint.js 里拼） -->
@@ -793,77 +494,6 @@
 
   <!-- 登录 / 注册界面 -->
   <div class="auth-mask" id="authScreen" aria-label="简记账号" hidden>
-    <div class="auth-card">
-      <div class="auth-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>简记</div>
-      <h2 class="login-heading">登录</h2>
-      <h2 class="register-heading">创建账号</h2>
-      <h2 class="forgot-heading">忘记密码</h2>
-      <p class="auth-sub">三栏笔记 · 多用户 · AI 助手</p>
-      <!-- Round67：公网地址 + 未加密时的提醒条（不拦登录；「怎么加密？」在卡片内展开）。access-hint.js 控制 -->
-      <div class="auth-hint" id="authHint" role="note" hidden>
-        <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
-        <div class="tx">现在是通过<b>公网地址、未加密</b>访问的，密码和笔记在传输途中可能被他人看到。
-          <button type="button" class="link-btn" id="authMoreLink" aria-expanded="false" aria-controls="authMore">怎么加密？</button>
-          <div id="authMore" hidden>
-            <p>加密需要管理员在服务器上设置，分三种情况：出门在外用 Tailscale 这类组网工具「回家」访问（最省事）；有自己的域名，用 Caddy 这类反向代理配免费证书；在用内网穿透的，换成带 https 的地址。</p>
-            <p>设置好之前，请避免在公共 Wi-Fi 下登录。</p>
-          </div>
-        </div>
-      </div>
-      <div id="authLoginView">
-        <label for="authName">用户名</label>
-        <input class="auth-input" id="authName" placeholder="请输入用户名" autocomplete="username">
-        <label for="authPass">密码</label>
-        <input class="auth-input" type="password" id="authPass" placeholder="请输入密码" autocomplete="current-password">
-        <button class="auth-btn" id="btnAuthLogin">登录</button>
-        <button class="auth-link" id="btnShowRegister">没有账号？创建新用户</button>
-        <button class="auth-link" id="btnShowForgot">忘记密码？</button>
-      </div>
-      <div id="authRegisterView" hidden>
-        <!-- Round68：这台服务器怎么才能注册，一进来就说清（auth-registration.js 按注册方式填，design/round68-auth-register.html） -->
-        <div class="reg-mode" id="regModeNote" hidden>
-          <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>
-          <div class="tx" id="regModeText"></div>
-        </div>
-        <label for="regName">用户名</label>
-        <input class="auth-input" id="regName" placeholder="新用户名" autocomplete="username">
-        <label for="regPass">密码</label>
-        <input class="auth-input" type="password" id="regPass" placeholder="密码（至少 8 位）" autocomplete="new-password">
-        <label for="regPass2">确认密码</label>
-        <input class="auth-input" type="password" id="regPass2" placeholder="确认密码" autocomplete="new-password">
-        <!-- 图片验证码：需审核 / 自由注册两档才显示；图在左、输入框在右，点图片换一张 -->
-        <div class="reg-captcha" id="regCaptcha" hidden>
-          <button type="button" class="cap-img" id="capImg" title="看不清？点一下换一张" aria-label="验证码图片，看不清就点一下换一张"><img id="capPic" alt="验证码图片" width="180" height="60" hidden><span id="capFail" hidden>验证码加载失败<br>点此重试</span></button>
-          <label for="regCap">验证码</label>
-          <input class="auth-input" id="regCap" placeholder="验证码" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4">
-        </div>
-        <div class="cap-tip" id="capTip" hidden><span id="capTipHow">看不清？点图片换一张</span><span>不区分大小写</span></div>
-        <label for="regNote">申请说明（可选）</label>
-        <textarea class="auth-input auth-textarea" id="regNote" rows="2" maxlength="200" placeholder="申请说明（可选）：给管理员看的一句话，比如你的名字" hidden></textarea>
-        <button class="auth-btn" id="btnAuthRegister">创建并进入</button>
-        <button class="auth-link" id="btnShowLogin">已有账号？返回登录</button>
-      </div>
-      <!-- Round68：「需管理员审核」那档提交成功后的单独一页 -->
-      <div id="authPendingView" hidden>
-        <div class="auth-done">
-          <div class="big"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
-          <h3>申请已提交</h3>
-          <p>管理员审核通过后，用刚才设置的账号和密码就能登录。<br>审核期间尝试登录，会看到「正在等待管理员审核」。</p>
-        </div>
-        <button class="auth-link" id="btnPendingBack">返回登录</button>
-      </div>
-      <div id="authForgotView" hidden>
-        <div class="modal-info">忘记密码请联系管理员：管理员可在「管理控制台 → 用户」中帮你重置。
-若你本人是管理员，请在服务器上运行 backend/reset_password.py 应急脚本重置。</div>
-        <button class="auth-link" id="btnForgotBack">返回登录</button>
-      </div>
-      <!-- Round68：登录时的审核状态（审核中 / 未通过）。不是「用户名或密码错误」，用说明条而不是红字 -->
-      <div class="auth-note" id="authNote" role="status" hidden>
-        <svg class="ic" aria-hidden="true"><use id="authNoteUse" href="#i-clock"/></svg>
-        <div class="tx" id="authNoteText"></div>
-      </div>
-      <div class="auth-error" id="authError" role="alert"></div>
-    </div>
   </div>
 
   <!-- 回收站弹窗（阶段一） -->
@@ -882,7 +512,7 @@
   <!-- 版本历史弹窗（阶段一；Round51：每版「来自哪里」+ 与对比对象的行内差异） -->
   <div class="modal-mask" id="historyModal" hidden>
     <div class="modal wide" id="historyBox">
-      <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-clock"/></svg> 历史版本 · <span id="histNoteTitle">—</span></h3>
+      <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-clock"/></svg> 历史版本<span class="hist-separator"> · </span><span id="histNoteTitle">—</span></h3>
       <div class="rev-toolbar" id="revToolbar">
         <span class="rev-sum" id="revSum" aria-live="polite"></span>
         <span class="rev-seg" id="revViewSeg" role="group" aria-label="预览方式" hidden><button type="button" data-view="content">内容</button><button type="button" data-view="diff">与对比对象的差异</button></span>
@@ -903,7 +533,7 @@
   <div class="modal-mask" id="reviewModal" hidden>
     <div class="modal wide" id="reviewBox">
       <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-calendar"/></svg> 每日回顾</h3>
-      <div id="reviewBody"><div class="trash-empty">加载中…</div></div>
+      <div id="reviewBody"></div>
       <div class="modal-actions">
         <button class="ghost-btn" id="btnWrapped" title="年度统计回顾"><svg class="ic"><use href="#i-sparkles"/></svg>年度回顾</button>
         <button class="ghost-btn" id="btnReviewClose"><svg class="ic"><use href="#i-x"/></svg>关闭</button>
@@ -915,7 +545,7 @@
   <div class="modal-mask" id="templateModal" hidden>
     <div class="modal" id="templateBox">
       <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-template"/></svg> 模板片段</h3>
-      <div id="tplList" class="tpl-list"><div class="trash-empty">加载中…</div></div>
+      <div id="tplList" class="tpl-list"></div>
       <label class="modal-label" for="tplName">新建 / 编辑模板</label>
       <input class="modal-input" id="tplName" placeholder="模板名（如：会议纪要；每日笔记模板请命名为「每日笔记」）" autocomplete="off">
       <textarea class="modal-input" id="tplContent" rows="5" placeholder="模板内容（支持 Markdown，插入到光标处）" style="height:auto;padding:8px 12px;font-size:12.5px;resize:vertical"></textarea>
@@ -931,7 +561,7 @@
   <div class="modal-mask" id="wrappedModal" hidden>
     <div class="modal wide" id="wrappedBox">
       <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-sparkles"/></svg> <span id="wrappedTitle">年度回顾</span></h3>
-      <div id="wrappedBody"><div class="trash-empty">加载中…</div></div>
+      <div id="wrappedBody"></div>
       <div class="modal-actions">
         <button class="ghost-btn" id="btnWrappedPrev" title="上一年"><svg class="ic ic-ctl"><use href="#i-chevron-left"/></svg>上一年</button>
         <button class="ghost-btn" id="btnWrappedNext" title="下一年">下一年<svg class="ic ic-ctl"><use href="#i-chevron-right"/></svg></button>
@@ -1015,9 +645,9 @@
   <!-- 效率批：命令面板（Ctrl+P，键盘优先统一入口） -->
   <div class="modal-mask cmdk-mask" id="cmdkModal" hidden>
     <div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="命令面板">
-      <input type="text" id="cmdkInput" placeholder="跳转笔记 / 笔记本，或执行操作…（↑↓ 选择，Enter 执行，Esc 关闭）" autocomplete="off">
+      <input type="text" id="cmdkInput" aria-label="搜索笔记、笔记本或操作" placeholder="搜索笔记、笔记本或操作" autocomplete="off">
       <div class="cmdk-list" id="cmdkList"></div>
-      <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 执行</span><span><kbd>Esc</kbd> 关闭</span><span style="margin-left:auto" id="cmdkCount"></span></div>
+      <div class="cmdk-foot"><button type="button" id="btnCmdkClose" class="ghost-btn">关闭</button><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 执行</span><span><kbd>Esc</kbd> 关闭</span><span style="margin-left:auto" id="cmdkCount"></span></div>
     </div>
   </div>
 
@@ -1043,6 +673,7 @@
        本处是加载顺序的唯一权威来源；前端 node 测试会从本文件解析该顺序，避免两处走偏。 -->
   <script src="vendor/hljs.min.js"></script>
   <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/jianji-ui/workspace.js"></script>
   <script src="shared.js"></script>
   <script src="markdown-extras.js"></script>
   <!-- Round67：「手机上用」卡片画服务器地址二维码（本地 vendor，CSP self 合规；MIT，见 THIRD-PARTY-NOTICES.md）。
@@ -1065,10 +696,17 @@
   <script src="reading-preferences.js"></script>
   <script src="reading-state.js"></script>
   <script src="reading-ui.js"></script>
+  <script src="note-preview.js"></script>
+  <script src="note-navigation.js"></script>
+  <script src="note-calendar.js"></script>
+  <script src="note-actions.js"></script>
+  <script src="note-trash.js"></script>
   <script src="render.js"></script>
   <script src="note-uploads.js"></script>
   <script src="history-diff.js"></script>
   <script src="history.js"></script>
+  <script src="account-profile.js"></script>
+  <script src="account-integrations.js"></script>
   <script src="users.js"></script>
   <script src="auth-registration.js"></script>
   <script src="mcp-remote.js"></script>
@@ -1078,6 +716,8 @@
   <script src="clip-bridge.js"></script>
   <script src="import.js"></script>
   <script src="ai-embeddings.js"></script>
+  <script src="chat-session.js"></script>
+  <script src="chat-stream.js"></script>
   <script src="chat.js"></script>
   <script src="chat-history.js"></script>
   <script src="ai-models.js"></script>

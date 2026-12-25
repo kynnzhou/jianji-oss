@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:jianji_mobile/core/theme.dart';
 import 'package:jianji_mobile/features/auth/auth_shell.dart';
+import 'package:jianji_mobile/features/search/search_screen.dart';
 
 void main() {
   for (final light in [true, false]) {
@@ -38,6 +39,20 @@ void main() {
       expect(style.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
       expect(JianjiInputs.bare().focusedBorder, InputBorder.none);
       expect(theme.textTheme.bodySmall!.fontSize, greaterThanOrEqualTo(12));
+    });
+    test('晨雾 ${scheme.brightness.name}：搜索状态和浮层使用当前主题色', () {
+      expect(searchHitBadge('标题', scheme).$2, scheme.successInk);
+      expect(searchHitBadge('标签', scheme).$2, scheme.warningInk);
+      expect(
+        theme.dialogTheme.backgroundColor,
+        theme.bottomSheetTheme.modalBackgroundColor,
+      );
+      expect(
+        theme.drawerTheme.backgroundColor,
+        light ? JianjiTokens.paper : scheme.surface,
+      );
+      expect(theme.appBarTheme.titleTextStyle?.fontSize, 18);
+      expect(JianjiType.reading.letterSpacing, .4);
     });
     testWidgets('湖山 ${scheme.brightness.name}：窄屏放大后的登录入口可达', (tester) async {
       tester.view.physicalSize = const Size(320, 520);

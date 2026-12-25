@@ -42,14 +42,14 @@ class DrawerBody extends ConsumerWidget {
           child: Row(
             children: [
               const BrandMark(size: 30),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Text('简记', style: JianjiType.display.copyWith(fontSize: 22, color: scheme.onSurface)),
             ],
           ),
         ),
         Expanded(
           child: ListView(
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             children: [
               ListTile(
                 leading: const Icon(Icons.book_outlined),

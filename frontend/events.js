@@ -40,18 +40,18 @@ function init() {
     showAuthView('login');
     $('#authName').focus();
   });
-  $('#btnShowForgot').addEventListener('click', () => showAuthView('forgot'));
-  $('#btnForgotBack').addEventListener('click', () => showAuthView('login'));
+  $('#btnShowForgot').addEventListener('click', () => { showAuthView('forgot'); $('#btnForgotBack').focus(); });
+  $('#btnForgotBack').addEventListener('click', () => { showAuthView('login'); $('#authName').focus(); });
   $('#authPass').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleAuthLogin();
+    if (e.key === 'Enter' && !e.isComposing) handleAuthLogin();
   });
   $('#regPass2').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleAuthRegister();
+    if (e.key === 'Enter' && !e.isComposing) handleAuthRegister();
   });
   // Round68：验证码（点图片换一张、输完回车提交）、「申请已提交」页的返回、登录时状态条的收起（auth-registration.js）
   $('#capImg').addEventListener('click', refreshCaptcha);
   $('#regCap').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleAuthRegister();
+    if (e.key === 'Enter' && !e.isComposing) handleAuthRegister();
   });
   $('#btnPendingBack').addEventListener('click', () => {
     showAuthView('login');
@@ -72,6 +72,7 @@ function init() {
     if (ok) await logoutUser();
   });
   $('#btnCommandPalette').addEventListener('click', cmdkOpen);
+  $('#btnCmdkClose').addEventListener('click', cmdkClose);
 
   // Ctrl / Cmd + S 手动保存；格式化快捷键（仅编辑框内）；Esc 关闭设置弹窗
   document.addEventListener('keydown', (e) => {
@@ -118,8 +119,8 @@ function init() {
       } else if (ctxEl) ctxClose();
       else if (!$('#syncPanel').hidden) closeSyncPanel();
       else if (!$('#editorMoreMenu').hidden) closeEditorMore();
+      else if (!$('#cmdkModal').hidden) { e.preventDefault(); cmdkClose(); }
       else if ($('#app').classList.contains('focus-mode')) setFocusMode(false);
-      else if (!$('#cmdkModal').hidden) $('#cmdkModal').hidden = true;
       else if (!$('#helpModal').hidden) $('#helpModal').hidden = true;
       else if (!$('#importModal').hidden) closeImportCenter();
       else if (typeof accessGuideClose === 'function' && accessGuideClose()) { /* Round67：加密指引弹窗叠在设置之上，先关它 */ }

@@ -16,7 +16,7 @@ const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 
-const BLUE = [0x00, 0x71, 0xe3];
+const BLUE = [0x10, 0x57, 0x75];
 const WHITE = [255, 255, 255];
 const M = 24;          // 主栅格倍数（64 → 1536）
 const SS = 3;          // 超采样

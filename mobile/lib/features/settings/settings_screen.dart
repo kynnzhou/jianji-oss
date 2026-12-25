@@ -32,7 +32,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           _settingsGroup(scheme, '账号与安全', [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: _settingsEntry(scheme,
                 icon: Icons.shield_outlined,
                 title: '账号安全',
@@ -42,7 +42,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             // Round29 A1：生物锁（冷启必锁 + 后台超时重锁 + PIN 回退）
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: _settingsEntry(scheme,
                 icon: Icons.lock_outline,
                 title: '应用锁',
@@ -53,7 +53,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           _settingsGroup(scheme, 'AI', [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: _settingsEntry(scheme,
                 icon: Icons.tune_outlined,
                 title: '个人 AI 指令',
@@ -63,7 +63,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             if (isAdmin)
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 child: _settingsEntry(scheme,
                   icon: Icons.key_outlined,
                   title: 'AI 设置',
@@ -74,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           _settingsGroup(scheme, '关于', [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               child: _settingsEntry(scheme,
                 icon: Icons.info_outline,
                 title: '检查更新',
@@ -216,7 +216,7 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
             ),
           ),
           const SizedBox(height: 14),
-          Text('活跃会话', style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, letterSpacing: .05, color: scheme.onSurfaceVariant)),
+          Text('活跃会话', style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, letterSpacing: .6, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 6),
           if (_error != null)
             Padding(

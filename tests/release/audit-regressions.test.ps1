@@ -13,8 +13,11 @@ Need ($backend.Contains('LP_EXECUTOR') -and $backend.Contains('run_in_executor(L
 Need ($backend.Contains('ATTACH_QUOTA_BYTES')) '附件总量配额缺失'
 $html = Get-Content (Join-Path $root 'frontend\index.html') -Raw -Encoding UTF8
 Need ($html.Contains('aria-live="polite"') -and $html.Contains('id="btnChatStop"')) '可访问反馈或停止生成入口缺失'
-$chat = Get-Content (Join-Path $root 'frontend\chat.js') -Raw -Encoding UTF8
-Need ($chat.Contains('finally {') -and $chat.Contains('chatRequestEpoch')) '聊天收尾或会话守卫缺失'
+# 2026-12-25 R75：聊天逻辑自 chat.js 拆为 chat.js（共享状态）/ chat-session.js（会话代际）/ chat-stream.js（流式收尾），
+# 分别钉住会话代际递增与流式收尾，避免仅靠共享声明过关
+$chatSession = Get-Content (Join-Path $root 'frontend\chat-session.js') -Raw -Encoding UTF8
+$chatStream = Get-Content (Join-Path $root 'frontend\chat-stream.js') -Raw -Encoding UTF8
+Need ($chatStream.Contains('finally {') -and $chatSession.Contains('++chatRequestEpoch')) '聊天收尾或会话守卫缺失'
 $api = Get-Content (Join-Path $root 'frontend\api.js') -Raw -Encoding UTF8
 Need ($api.Contains('handleSessionExpired')) '401 登录态收敛缺失'
 $tasks = Get-Content (Join-Path $root 'tools\jianji-scheduled-tasks.ps1') -Raw -Encoding UTF8
@@ -95,16 +98,20 @@ Need ($ap.IndexOf('conn.commit()') -lt $ap.IndexOf('p.unlink(')) 'B8 回归：�
 # B9：跨用户被守卫拦空的写入不能计入 applied
 Need ($backend.Contains('if c_nb.rowcount:')) 'B9 回归：笔记本 upsert 未看 rowcount，空跑仍报「已应用」'
 # F2：初始化失败要与「真的未登录」区分开，并把原因显示在登录页同一可见性域
+# 2026-12-25 R75：启动恢复与账户信息自 users.js 拆出 account-profile.js / account-integrations.js，按合并全文匹配
 $usr = Get-Content (Join-Path $root 'frontend\users.js') -Raw -Encoding UTF8
-Need ($usr.Contains("if (e && e.status === 401) showAuthError('');")) 'F2 回归：启动失败重新被当成登录失效且不给原因'
+$usrAll = (@('users.js', 'account-profile.js', 'account-integrations.js') | ForEach-Object {
+    Get-Content (Join-Path $root ('frontend\' + $_)) -Raw -Encoding UTF8
+}) -join "`n"
+Need ($usrAll.Contains("if (e && e.status === 401) showAuthError('');")) 'F2 回归：启动失败重新被当成登录失效且不给原因'
 # F3：服务端搜索降级必须按「进入降级态」提示一次（Round28 W1 拆分后搜索逻辑在 events-list.js）
 $ev = Get-Content (Join-Path $root 'frontend\events-list.js') -Raw -Encoding UTF8
 Need ($ev.Contains('searchDegradeWarned')) 'F3 回归：服务端搜索挂了又变成静默降级，结果不全却看着像没有'
 Need ($st.Contains('let searchDegradeWarned')) 'F3 回归：降级提示标志未在 store.js 单一数据源声明'
-# F4：批量下线会话要如实报失败数，且不再有吞掉的空 catch
-Need ($adm.Contains('catch(() => { failed++; })')) 'F4 回归：批量下线会话又把失败吞成成功'
-Need (-not $adm.Contains("method: 'DELETE' }).catch(() => {})")) 'F4 回归：会话删除仍存在空 catch 假成功'
-Need ($adm.Contains('if (!sids.length)')) 'F4 回归：零会话也报「已下线」的空跑判据缺失'
+# F4：批量下线会话要如实报失败数，且不再有吞掉的空 catch（R74 接入 Vue 桥接后变量改 targets，保留 failed 计数与空跑判据）
+Need ($adm.Contains('failed++;')) 'F4 回归：批量下线会话又把失败吞成成功'
+Need (-not $adm.Contains("method: 'DELETE' }).catch(() => {})") -and -not $adm.Contains("method:'DELETE'}).catch(() => {})")) 'F4 回归：会话删除仍存在空 catch 假成功'
+Need ($adm.Contains('if (!targets.length)')) 'F4 回归：零会话也报「已下线」的空跑判据缺失'
 
 # ---- 2026-09-30 B 批首项 B2：同步的陈旧判定必须下推到 SQL ----
 # sync_notes 整段不是 BEGIN IMMEDIATE，WAL 下并发双方的读快照都早于对方提交；
@@ -329,18 +336,23 @@ Need ($mobileUpd.Contains($pubKey)) 'R7 回归：安卓更新验签公钥与 upd
 Need ($mobileUpd.Contains('gh-proxy.com') -and $mobileUpd.Contains('gh-proxy.org') -and $mobileUpd.Contains('connectTimeout') -and $mobileUpd.Contains('receiveTimeout')) 'R7 回归：安卓更新检查缺少国内镜像源或硬超时配置（无代理会无限转圈）'
 Need ($backend.Contains('/api/update/check')) 'R7 回归：更新检查端点缺失'
 # 前端入口三件套：nav 按钮 / pane / 脚本挂载，且 SW 预缓存清单收录 update.js
+# 2026-12-25 R75：设置中心页签与登录卡片迁入 Vue 源码（编译产物 vendor/jianji-ui/workspace.js 由 npm run check:ui 逐字节比对）
 $indexRaw = Get-Content (Join-Path $root 'frontend\index.html') -Raw -Encoding UTF8
-Need ($indexRaw.Contains('data-ac="about"') -and $indexRaw.Contains('id="acAbout"')) 'R7 回归：设置中心「关于与更新」入口缺失'
+$settingsTabsVue = Get-Content (Join-Path $root 'web\workspace\SettingsTabs.vue') -Raw -Encoding UTF8
+$settingsAboutVue = Get-Content (Join-Path $root 'web\workspace\SettingsAbout.vue') -Raw -Encoding UTF8
+$authCardVue = Get-Content (Join-Path $root 'web\workspace\AuthCard.vue') -Raw -Encoding UTF8
+Need ($indexRaw.Contains('<script src="vendor/jianji-ui/workspace.js">') -and $settingsTabsVue.Contains("['about','sync','关于与更新']") -and $settingsAboutVue.Contains('id="acAbout"')) 'R7 回归：设置中心「关于与更新」入口缺失'
 Need ($indexRaw.Contains('<script src="update.js">')) 'R7 回归：index.html 未挂载 update.js'
 Need ($swRaw.Contains("'/update.js'")) 'R7 回归：sw.js 预缓存清单缺少 update.js'
 
 # 2026-12-24：注册入口不得按协议隐藏。2026-08-22 起 events.js 只要页面是 https 就把「创建新用户」藏起来，
 # 而空库的第一个管理员只能靠它创建——新装的服务器用 https 打开就谁都登不进去（1.0.51 上架后用户实测）。
 # 行为守卫在 tests/frontend/register-entry.test.cjs（真实 https 源上开页面）；这里钉三处源码锚点。
-$registerBtnMatches = @([regex]::Matches($indexRaw, '<button[^>]*id="btnShowRegister"[^>]*>'))
+$registerBtnMatches = @([regex]::Matches(($indexRaw + "`n" + $authCardVue), '<button[^>]*id="btnShowRegister"[^>]*>'))
 Need ($registerBtnMatches.Count -eq 1 -and -not $registerBtnMatches[0].Value.Contains('hidden')) '注册入口：登录视图里的「创建新用户」按钮不得带 hidden 属性'
-$frontendJsAll = (Get-ChildItem (Join-Path $root 'frontend') -Filter *.js -File | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
-Need (([regex]::Matches($frontendJsAll, 'btnShowRegister')).Count -eq 1) '注册入口：前端脚本里对「创建新用户」入口只允许一处引用（点击切到注册视图），不许在别处按协议隐藏'
+$frontendRootJs = (Get-ChildItem (Join-Path $root 'frontend') -Filter *.js -File | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
+$frontendUiJs = (Get-ChildItem (Join-Path $root 'frontend\vendor\jianji-ui') -Filter *.js -File | ForEach-Object { Get-Content $_.FullName -Raw -Encoding UTF8 }) -join "`n"
+Need (([regex]::Matches($frontendRootJs, 'btnShowRegister')).Count -eq 1 -and ([regex]::Matches($frontendUiJs, 'btnShowRegister')).Count -eq 1) '注册入口：原生脚本与 Vue 构建产物对「创建新用户」入口各只允许一处引用（点击切到注册视图 + 模板按钮），不许在别处按协议隐藏'
 Need ($backend.Contains('detail=INVITE_ONLY_DETAIL')) '注册入口：后端拒绝「没带邀请链接的注册」时应回说清下一步的指引（INVITE_ONLY_DETAIL）'
 
 # 2026-12-24 Round68：注册方式（仅邀请 / 需管理员审核 / 自由注册）与审核。行为守卫在

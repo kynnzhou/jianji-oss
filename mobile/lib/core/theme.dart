@@ -1,67 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 湖山：与 frontend/lake.css 共用色值，品牌蓝只用于标志。
-abstract final class JianjiTokens {
-  static const brandBlue = Color(0xFF0071E3);
-  static const accent = Color(0xFF0F607C);
-  static const accentHover = Color(0xFF08435F);
-  static const danger = Color(0xFFB53231);
-  static const dangerText = danger;
-  static const warn = Color(0xFF8C5413);
-  static const ok = Color(0xFF20735C);
-  static const lightBgPage = Color(0xFFF1F5F5);
-  static const lightBgSurface = Color(0xFFFFFEFA);
-  static const lightBgSub = Color(0xFFEDF3F4);
-  static const lightText1 = Color(0xFF142E40);
-  static const lightText2 = Color(0xFF344E5C);
-  static const lightText3 = Color(0xFF536976);
-  static const darkAccent = Color(0xFF91D4E8);
-  static const darkBgPage = Color(0xFF0E202B);
-  static const darkBgSurface = Color(0xFF142935);
-  static const darkBgSub = Color(0xFF1B3443);
-  static const darkText1 = Color(0xFFF2ECE0);
-  static const darkText2 = Color(0xFFCEDEEB);
-  static const darkText3 = Color(0xFFACC1CC);
-  static const darkDanger = Color(0xFFFF9C94);
-  static const darkOk = Color(0xFF79D6B2);
-  static const darkWarn = Color(0xFFEFBA76);
-}
-
-abstract final class JianjiType {
-  static const caption = 12.0;
-  static const label = TextStyle(
-    fontSize: 14,
-    height: 20 / 14,
-    fontWeight: FontWeight.w600,
-    letterSpacing: .14,
-  );
-  static const title = TextStyle(
-    fontSize: 20,
-    height: 1.5,
-    fontWeight: FontWeight.w600,
-    letterSpacing: .2,
-  );
-  static const display = TextStyle(
-    fontFamily: 'serif',
-    fontSize: 26,
-    height: 1.38,
-    fontWeight: FontWeight.w700,
-    letterSpacing: .65,
-  );
-  static const reading = TextStyle(
-    fontSize: 16,
-    height: 1.875,
-    letterSpacing: .24,
-  );
-}
-
-extension JianjiPalette on ColorScheme {
-  Color get warningInk => brightness == Brightness.light
-      ? JianjiTokens.warn
-      : JianjiTokens.darkWarn;
-  Color get successInk =>
-      brightness == Brightness.light ? JianjiTokens.ok : JianjiTokens.darkOk;
-}
+import 'lake_tokens.dart';
+export 'lake_tokens.dart';
 
 /// 写作面/阅读面输入框基座：三态边框显式 none + 透明填充，断掉全局主题
 /// 聚焦描边（表单件专属）对非表单输入的污染；焦点表达=光标本身。
@@ -90,13 +30,15 @@ ThemeData jianjiDarkTheme() => _jianjiTheme(Brightness.dark);
 
 ThemeData _jianjiTheme(Brightness brightness) {
   final light = brightness == Brightness.light;
-  final action = light ? const Color(0xFF105775) : const Color(0xFF256783);
+  final action = light ? JianjiTokens.brandBlue : const Color(0xFF256783);
   final ink = light ? JianjiTokens.lightText1 : JianjiTokens.darkText1;
   final accent = light ? JianjiTokens.accent : JianjiTokens.darkAccent;
-  final selection = light ? const Color(0xFFE1EEF1) : const Color(0xFF234150);
+  final selection = light ? JianjiTokens.selected : const Color(0xFF234150);
   final surface = light
       ? JianjiTokens.lightBgSurface
       : JianjiTokens.darkBgSurface;
+  final paper = light ? JianjiTokens.paper : surface;
+  final elevated = light ? surface : JianjiTokens.elevatedDark;
   final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness)
       .copyWith(
         primary: accent,
@@ -125,9 +67,7 @@ ThemeData _jianjiTheme(Brightness brightness) {
             ? JianjiTokens.lightText2
             : JianjiTokens.darkText2,
         outline: light ? JianjiTokens.lightText3 : JianjiTokens.darkText3,
-        outlineVariant: light
-            ? const Color(0xFFDCE5E7)
-            : const Color(0xFF2C4655),
+        outlineVariant: light ? JianjiTokens.line : const Color(0xFF2C4655),
       );
   final base = ThemeData(
     useMaterial3: true,
@@ -135,11 +75,11 @@ ThemeData _jianjiTheme(Brightness brightness) {
     scaffoldBackgroundColor: scheme.surfaceContainerLow,
   );
   final control = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(10),
   );
-  final card = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  final card = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
   final input = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(10),
     borderSide: BorderSide(
       color: light ? const Color(0xFFBDCDD3) : const Color(0xFF496776),
     ),
@@ -158,19 +98,19 @@ ThemeData _jianjiTheme(Brightness brightness) {
         bodyLarge: TextStyle(
           fontSize: 16,
           height: 1.5,
-          letterSpacing: 0,
+          letterSpacing: .16,
           color: ink,
         ),
         bodyMedium: TextStyle(
           fontSize: 14,
           height: 22 / 14,
-          letterSpacing: 0,
+          letterSpacing: .16,
           color: ink,
         ),
         bodySmall: TextStyle(
           fontSize: JianjiType.caption,
           height: 1.5,
-          letterSpacing: 0,
+          letterSpacing: .16,
           color: scheme.onSurfaceVariant,
         ),
         labelLarge: JianjiType.label.copyWith(color: ink),
@@ -181,19 +121,27 @@ ThemeData _jianjiTheme(Brightness brightness) {
     appBarTheme: AppBarThemeData(
       backgroundColor: scheme.surfaceContainerLow,
       foregroundColor: ink,
-      titleTextStyle: type.titleLarge,
+      titleTextStyle: JianjiType.heading.copyWith(color: ink),
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
+    drawerTheme: DrawerThemeData(backgroundColor: paper, elevation: 0),
+    dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1),
+    popupMenuTheme: PopupMenuThemeData(
+      color: elevated,
+      shape: card,
+      elevation: 3,
+      textStyle: type.bodyMedium,
+    ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: surface,
+      backgroundColor: paper,
       indicatorColor: selection,
       elevation: 0,
       labelTextStyle: WidgetStatePropertyAll(type.bodySmall),
     ),
     navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: surface,
+      backgroundColor: paper,
       indicatorColor: selection,
     ),
     cardTheme: CardThemeData(
@@ -202,6 +150,7 @@ ThemeData _jianjiTheme(Brightness brightness) {
       shape: card.copyWith(side: BorderSide(color: scheme.outlineVariant)),
     ),
     listTileTheme: ListTileThemeData(
+      shape: control,
       titleTextStyle: type.titleMedium,
       subtitleTextStyle: type.bodyMedium?.copyWith(
         color: scheme.onSurfaceVariant,
@@ -218,17 +167,18 @@ ThemeData _jianjiTheme(Brightness brightness) {
       shape: control,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: surface,
+      backgroundColor: elevated,
       titleTextStyle: type.titleLarge,
       contentTextStyle: type.bodyMedium,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       elevation: 8,
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: surface,
-      modalBackgroundColor: surface,
+      backgroundColor: elevated,
+      modalBackgroundColor: elevated,
+      dragHandleColor: scheme.outlineVariant,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -245,8 +195,8 @@ ThemeData _jianjiTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: action,
       foregroundColor: Colors.white,
-      shape: card,
-      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+      elevation: 2,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

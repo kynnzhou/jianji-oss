@@ -1,22 +1,15 @@
 /* =========================================================================
  * 简记 —— 跨页面共享原语（R7 审计 D3-002 收口）
  * 谁在用：index.html（主应用）/ share.html（公开分享页）/ admin.html（管理台）。
- * 收编此前散落三处的手抄镜像：esc / safeUrl / fmtDate·fmtTime·fmtDateTime /
- * markdown 渲染全家（inlineRest/renderInline/renderMarkdown）。
- * 历史：三份镜像已实际漂移过——share 页表格与代码块渲染缺失、净化规则三处各自维护，
- * 安全修复漏改最暴露的分享页只是时间问题；现在唯一实现源在这里。
- *
+ * 转义、日期、相对时间与 Markdown 渲染只在这里维护。
  * 渲染器约定（renderMarkdown(src, ctx)）：
  *  - ctx.topLevel：引用块递归时为 false（任务勾选 data-line 对不上源码行 → -1）。
- *  - ctx.readonly：公开只读渲染（分享页）——任务框 disabled 无 data-line、代码块
- *    不带复制头（无 JS 消费）、裸链接不渲染成卡片（无 enrich 消费方）。语法集与
- *    交互模式同一套实现，只差交互开关。
+ *  - ctx.readonly：公开分享时禁用任务框、复制头和链接卡片。
  * 依赖顺序：本文件不依赖任何其它脚本；hljs 仅在存在时用于代码高亮（可选）。
  * ========================================================================= */
 'use strict';
 
-// 公开发布页（各端安装包都在这里）的唯一出处：「关于与更新」的退路链接（update.js / update-docker.js）、
-// 设置里的「手机上用」卡片（mobile-entry.js）、扫码落地页（mobile.html 挂的 mobile.js）三处共用。
+// 关于与更新、手机卡片和扫码落地页共用的公开发布页。
 const UPD_RELEASES_URL = 'https://github.com/kynnzhou/jianji-release/releases';
 
 function esc(s) {
@@ -32,6 +25,15 @@ function esc(s) {
 function fmtDate(d) {
   d = (d instanceof Date) ? d : new Date(d);
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function relativeTime(ts, format = fmtDate) {
+  const diff = Date.now() - ts;
+  if (diff < 60e3) return '刚刚';
+  if (diff < 3600e3) return Math.floor(diff / 60e3) + ' 分钟前';
+  if (diff < 86400e3) return Math.floor(diff / 3600e3) + ' 小时前';
+  if (diff < 7 * 86400e3) return Math.floor(diff / 86400e3) + ' 天前';
+  return format(ts);
 }
 
 function fmtTime(d) {
@@ -289,9 +291,7 @@ function measureCaretXY(ta, pos) {
   return xy;
 }
 
-/* Round41 登录名/显示名分离：显示名的唯一取值源。
- * u.displayName 为空（未设置/空白）时回退登录名 u.name——
- * index.html 账号中心与 admin.html 管理台两页共用。 */
+// 登录名与显示名分离，显示名留空时回退登录名。
 function displayNameOf(u) {
   if (!u) return '';
   const dn = (u.displayName || '').trim();

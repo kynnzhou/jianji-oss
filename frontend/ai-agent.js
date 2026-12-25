@@ -76,152 +76,40 @@ function agentUndoMessage(result) {
 function _agentCard(container, reply, actions, supplied) {
   const states = agentProposalStates(actions, supplied);
   const epoch = saveEpoch;
-  const bubble = document.createElement('div');
-  bubble.className = 'msg-bubble agent-bubble';
-  if (reply) {
-    const p = document.createElement('div');
-    p.className = 'agent-reply';
-    p.textContent = reply;
-    bubble.appendChild(p);
+  function checkEpoch() {
+    if (epoch !== saveEpoch) throw new Error('账号状态已变化，请重新生成提案');
   }
-  if (!actions.length) {
-    if (!reply) bubble.textContent = '这次没有可执行的操作建议。';
-    container.appendChild(bubble);
-    return;
-  }
-  const card = document.createElement('div');
-  card.className = 'agent-card';
-  const head = document.createElement('div');
-  head.className = 'agent-card-h';
-  head.innerHTML = '<svg class="ic"><use href="#i-bot"/></svg>';
-  head.appendChild(document.createTextNode('操作提案 · ' + actions.length + ' 项'));
-  card.appendChild(head);
-
-  const boxes = [];
-  actions.forEach((a, i) => {
-    const row = document.createElement('label');
-    row.className = 'agent-act';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = true;
-    cb.dataset.idx = i;
-    boxes.push(cb);
-    row.appendChild(cb);
-    const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ic.setAttribute('class', 'op-ic');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#' + (_AGENT_OP_ICON[a.op] || 'i-bot'));
-    ic.appendChild(use);
-    row.appendChild(ic);
-    const span = document.createElement('span');
-    span.textContent = _agentActSummary(a);
-    row.appendChild(span);
-    card.appendChild(row);
-  });
-
-  const foot = document.createElement('div');
-  foot.className = 'agent-f';
-  const applyBtn = document.createElement('button');
-  applyBtn.className = 'ghost-btn sm primary';
-  const ignoreBtn = document.createElement('button');
-  ignoreBtn.className = 'ghost-btn sm';
-  ignoreBtn.textContent = '忽略';
-  const hint = document.createElement('span');
-  hint.className = 'hint';
-  hint.textContent = '执行后可整批撤销';
-  foot.appendChild(applyBtn);
-  foot.appendChild(ignoreBtn);
-  foot.appendChild(hint);
-  card.appendChild(foot);
-  bubble.appendChild(card);
-  container.appendChild(bubble);
-
-  const syncBtnText = () => {
-    const n = boxes.filter(b => b.checked).length;
-    applyBtn.textContent = n ? '执行所选（' + n + ' 项）' : '请先勾选操作';
-    applyBtn.disabled = !n;
-  };
-  card.addEventListener('change', syncBtnText);
-  syncBtnText();
-
-  ignoreBtn.addEventListener('click', () => {
-    bubble.textContent = '已忽略这批操作建议。';
-  });
-
-  applyBtn.addEventListener('click', async () => {
-    const chosen = actions.filter((_, i) => boxes[i].checked);
-    if (!chosen.length || agentBusy || epoch !== saveEpoch || applyBtn.disabled) return;
-    const ids = agentTargetIds(chosen);
-    if (ids.some(id => !Object.hasOwn(states, id))) {
-      hint.textContent = '缺少原始版本，请重新生成提案';
-      return;
-    }
-    if (ids.some(id => dirty.notes.has(id) || dirty.delNotes.has(id)) || savingBody) {
-      hint.textContent = '请先同步当前改动，再执行提案';
-      return;
-    }
-    const expectedStates = Object.fromEntries(ids.map(id => [id, states[id]]));
-    boxes.forEach(b => { b.disabled = true; });
-    applyBtn.disabled = true;
-    ignoreBtn.disabled = true;
-    hint.textContent = '执行中…';
-    try {
-      const d = await apiFetch('/api/ai/agent/apply', {
-        method: 'POST',
-        body: { actions: chosen, expectedStates },
-      });
-      if (epoch !== saveEpoch) return;
-      card.classList.add('applied');
-      boxes.forEach(b => { if (b.checked) b.closest('.agent-act').classList.add('done'); });
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.value = d.batchId;
-      card.appendChild(input);
-      foot.innerHTML = '';
-      const undoBtn = document.createElement('button');
-      undoBtn.className = 'ghost-btn sm';
-      undoBtn.innerHTML = '<svg class="ic ic-in" style="width:13px;height:13px"><use href="#i-sync"/></svg> 撤销整批';
-      const hint2 = document.createElement('span');
-      hint2.className = 'hint';
-      hint2.textContent = '已执行 ' + d.applied + ' 项 · 可整批撤销';
-      foot.appendChild(undoBtn);
-      foot.appendChild(hint2);
-      undoBtn.addEventListener('click', async () => {
-        if (epoch !== saveEpoch) return;
-        if (savingBody || hasPendingChanges()) {
-          hint2.textContent = '请先同步当前修改，再撤销';
-          return;
-        }
-        undoBtn.disabled = true;
-        try {
-          const result = await apiFetch('/api/ai/agent/revert', {
-            method: 'POST',
-            body: { batchId: d.batchId },
-          });
-          bubble.innerHTML = '';
-          const done = document.createElement('div');
-          done.className = 'agent-card';
-          const dh = document.createElement('div');
-          dh.className = 'agent-card-h';
-          if (epoch !== saveEpoch) return;
-          dh.textContent = agentUndoMessage(result);
-          done.appendChild(dh);
-          bubble.appendChild(done);
-          toast(dh.textContent);
-          reloadAllFromServer().catch(() => { dh.textContent += ' 笔记列表刷新失败，请重试同步。'; });
-        } catch (e) {
-          undoBtn.disabled = false;
-          hint2.textContent = e.message || '撤销失败';
-        }
-      });
-      toast('已执行 ' + d.applied + ' 项操作');
-      reloadAllFromServer().catch(() => { hint2.textContent += ' 笔记列表刷新失败，请重试同步。'; });
-    } catch (e) {
-      boxes.forEach(b => { b.disabled = false; });
-      applyBtn.disabled = false;
-      ignoreBtn.disabled = false;
-      hint.textContent = e.status === 409 ? '笔记已变化，请重新生成提案' : (e.message || '执行失败');
-    }
+  JianjiWorkspace.proposal(container, {
+    reply, actions: actions.map(a => ({label:_agentActSummary(a), icon:_AGENT_OP_ICON[a.op] || 'i-bot'})),
+    async apply(indexes) {
+      checkEpoch();
+      if (agentBusy) throw new Error('请等待当前回答完成');
+      const chosen = indexes.map(i => actions[i]);
+      const ids = agentTargetIds(chosen);
+      if (ids.some(id => !Object.hasOwn(states, id))) throw new Error('缺少原始版本，请重新生成提案');
+      if (ids.some(id => dirty.notes.has(id) || dirty.delNotes.has(id)) || savingBody) {
+        throw new Error('请先同步当前改动，再执行提案');
+      }
+      const expectedStates = Object.fromEntries(ids.map(id => [id, states[id]]));
+      try {
+        const result = await apiFetch('/api/ai/agent/apply', {method:'POST', body:{actions:chosen, expectedStates}});
+        checkEpoch();
+        toast('已执行 ' + result.applied + ' 项操作');
+        return result;
+      } catch (e) {
+        throw new Error(e.status === 409 ? '笔记已变化，请重新生成提案' : (e.message || '执行失败'));
+      }
+    },
+    async undo(batchId) {
+      checkEpoch();
+      if (savingBody || hasPendingChanges()) throw new Error('请先同步当前修改，再撤销');
+      const result = await apiFetch('/api/ai/agent/revert', {method:'POST', body:{batchId}});
+      checkEpoch();
+      const message = agentUndoMessage(result);
+      toast(message);
+      return message;
+    },
+    reload: () => reloadAllFromServer(),
   });
 }
 

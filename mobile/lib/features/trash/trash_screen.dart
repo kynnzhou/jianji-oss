@@ -153,14 +153,14 @@ class _TrashCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                   decoration: BoxDecoration(
-                    color: urgent ? const Color(0x1FB45309) : const Color(0x1434C759),
+                    color: (urgent ? scheme.warningInk : scheme.successInk).withValues(alpha: .09),
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(remainDays > 0 ? '剩 $remainDays 天' : '即将清除',
                       style: TextStyle(
                           fontSize: JianjiType.caption,
                           fontWeight: FontWeight.w700,
-                          color: urgent ? JianjiTokens.warn : const Color(0xFF1F7A38))),
+                          color: urgent ? scheme.warningInk : scheme.successInk)),
                 ),
               ],
             ),

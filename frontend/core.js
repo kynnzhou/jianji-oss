@@ -16,15 +16,6 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function relativeTime(ts) {
-  const diff = Date.now() - ts;
-  if (diff < 60e3) return '刚刚';
-  if (diff < 3600e3) return Math.floor(diff / 60e3) + ' 分钟前';
-  if (diff < 86400e3) return Math.floor(diff / 86400e3) + ' 小时前';
-  if (diff < 7 * 86400e3) return Math.floor(diff / 86400e3) + ' 天前';
-  return fmtDate(ts);
-}
-
 function charCount(s) {
   return String(s || '').replace(/\s/g, '').length;
 }

@@ -35,50 +35,52 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 138),
-      padding: const EdgeInsets.all(18),
+      constraints: const BoxConstraints(minHeight: 168),
+      padding: const EdgeInsets.all(20),
       alignment: Alignment.bottomLeft,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         color: JianjiTokens.darkBgPage,
         image: const DecorationImage(
           image: AssetImage('assets/lake.webp'),
           fit: BoxFit.cover,
+          alignment: Alignment(0.0, -.32),
+          colorFilter: ColorFilter.mode(Color(0x240B293F), BlendMode.srcATop),
         ),
       ),
-      child: DecoratedBox(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xE6103046),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const BrandMark(size: 32),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '简记',
-                      style: JianjiType.display.copyWith(
-                        fontSize: 22,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Text(
-                      '三栏笔记 · 多用户 · AI 助手',
-                      style: TextStyle(fontSize: 12, color: Color(0xFFD2E4ED)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            colors: [Color(0xF2103046), Color(0xDC103046)],
           ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BrandMark(size: 32),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '简记',
+                    style: JianjiType.display.copyWith(
+                      fontSize: 22,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const Text(
+                    '三栏笔记 · 多用户 · AI 助手',
+                    style: TextStyle(fontSize: 12, color: Color(0xFFD2E4ED)),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

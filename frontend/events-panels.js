@@ -9,16 +9,16 @@
 function getThemePref() {
   try { return localStorage.getItem('jianji.theme') || 'auto'; } catch (e) { return 'auto'; }
 }
-function isDarkEffective(pref) {
-  if (pref === 'dark') return true;
-  if (pref === 'light') return false;
-  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+// 从导航取已解析的主题色，浏览器顶栏与页面共用配色（含跟随系统）。
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const nav = document.getElementById('paneNotebooks');
+  if (meta && nav) meta.content = getComputedStyle(nav).backgroundColor;
 }
 function applyTheme(pref) {
   if (pref === 'dark' || pref === 'light') document.documentElement.setAttribute('data-theme', pref);
   else document.documentElement.removeAttribute('data-theme');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = isDarkEffective(pref) ? '#131316' : '#f5f5f7';
+  syncThemeColor();
 }
 function openThemeMenu(anchor) {
   closeThemeMenu();
@@ -59,8 +59,9 @@ function setFocusMode(on) {
 // 手机（≤768px）一次只显示一栏。当前在哪一栏记在 #app 的 data-m-pane 上（notebooks / mid / chat / editor），
 // 不借用桌面端的 left / mid / chat-hidden 折叠开关——那是两件事：2026-11-29 实测，借用的话
 // 窗口拉回桌面宽度后，笔记本栏 / 笔记列表 / AI 面板会按手机上的导航结果保持折叠。
+const mobileLayoutQuery = window.matchMedia?.('(max-width: 768px)');
 function isMobileLayout() {
-  return !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+  return !!mobileLayoutQuery?.matches;
 }
 function mobilePane() {
   const app = $('#app');
@@ -68,8 +69,10 @@ function mobilePane() {
 }
 function showMobilePane(pane) {
   if (!isMobileLayout()) return;
+  // 从桌面缩窗后智能视图仍在；所有切栏入口统一先退出它。
+  if ($('#app').classList.contains('sv-mode')) svClose();
   $('#app').dataset.mPane = pane;
-  document.querySelectorAll('#mobileNav button[data-pane]').forEach(b => b.classList.toggle('on', b.dataset.pane === pane));
+  syncWorkspaceLayout();
 }
 
 function closeEditorMore() {
@@ -154,6 +157,7 @@ function initPanelBindings() {
     if (!e.target.closest || !e.target.closest('#themeMenu')) closeThemeMenu();
   });
   applyTheme(getThemePref()); // 与 index.html 头部预渲染保持一致（并刷新 meta theme-color）
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', syncThemeColor);
   $('#btnHelp').addEventListener('click', openHelpPanel);
   // [[内链]] 点击跳转/创建；反链条折叠与反链项跳转（事件委托，编辑器区重渲染后依然有效）
   // 阶段1：任务清单勾选（写回源码 [x]）与代码块复制也走这里的委托

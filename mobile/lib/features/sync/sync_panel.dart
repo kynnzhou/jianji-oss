@@ -33,7 +33,7 @@ class SyncPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('同步与恢复', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+            Text('同步与恢复', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(_summary(status, conflicts, pendingNotes.length),
                 style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),

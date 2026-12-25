@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const { fe, fnSource, buildPage, withPage } = require('./_fixture.cjs');
 
 const LOAD = ['panel-tabs.js', 'workspace-layout.js', 'events-panels.js', 'ai-models.js'];
-const extra = fnSource('frontend/chat.js', 'let chatStatusText', 'function updateSendState() {');
+const extra = fnSource('frontend/chat-session.js', 'let chatStatusText', 'function updateSendState() {');
 
 function setup() {
   window.renderEditor = () => {};
@@ -221,7 +221,7 @@ function wiringChecks() {
   for (const pane of ['notebooks', 'mid', 'chat']) assert.match(mobile, new RegExp(`\\.app\\[data-m-pane="${pane}"\\] \\.pane-`), `手机端 CSS 必须按 data-m-pane="${pane}" 显示对应栏`);
   assert.doesNotMatch(mobile, /\.app:not\(\.(left|mid|chat)-hidden\)/, '不再用「没有某个折叠类」来表达手机上显示哪一栏');
   // 状态行：setChatStatus 同步写 title；模型下拉重画后跟着重画
-  const chat = fnSource('frontend/chat.js', 'let chatStatusText', 'function updateSendState() {');
+  const chat = fnSource('frontend/chat-session.js', 'let chatStatusText', 'function updateSendState() {');
   assert.match(chat, /el\.title = el\.textContent/, 'setChatStatus 必须把全文写进 title');
   assert.match(fnSource('frontend/ai-models.js', 'function renderModelSelects() {', 'async function loadAiModels() {'), /refreshChatStatus\(\)/,
     'renderModelSelects 必须让状态行跟着重画');

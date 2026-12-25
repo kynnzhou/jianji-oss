@@ -176,7 +176,7 @@ class _HeaderTitle extends ConsumerWidget {
     final nb = notebooks.where((n) => n.id == notebookId).firstOrNull;
     final base = nb?.name ?? '全部笔记';
     return Text(tag != null ? '$base · #$tag' : base,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700));
+        style: JianjiType.heading.copyWith(color: Theme.of(context).colorScheme.onSurface));
   }
 }
 

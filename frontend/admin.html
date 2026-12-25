@@ -9,8 +9,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="dark.css">
 <link rel="stylesheet" href="admin.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%23105775'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="lake.css">
+<link rel="stylesheet" href="lake-tools.css">
 </head>
 <body class="admin-body">
   <div class="ac-top">
@@ -31,60 +32,15 @@
       <button class="ac-nav-it" data-view="audit" title="审计日志"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span> 审计日志</button>
     </nav>
     <main class="ac-main">
-      <section id="viewUsers">
-        <div class="ac-toolbar">
-          <input class="ac-inp grow" id="uSearch" placeholder="搜索用户名…">
-          <span class="sel-wrap"><select class="ac-inp" id="uRole"><option value="">角色：全部</option><option value="admin">管理员</option><option value="user">成员</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          <span class="sel-wrap"><select class="ac-inp" id="uStatus"><option value="">状态：全部</option><option value="active">正常</option><option value="disabled">已停用</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          <button class="ghost-btn" id="btnNewUser"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> 新建用户</button>
-          <button class="ghost-btn primary" id="btnNewInvite"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> 生成邀请链接</button>
-        </div>
-        <table class="ac-grid">
-          <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>笔记</th><th>最后活跃</th><th>加入</th><th></th></tr></thead>
-          <tbody id="uRows"></tbody>
-        </table>
-        <div class="ac-pager" id="uPager"></div>
-      </section>
+      <section id="viewUsers"></section>
 
-      <section id="viewInvites" hidden>
-        <div class="ac-toolbar">
-          <span class="ac-hint">受邀人打开链接即进入注册页；一次性、可撤销、到期自动失效。</span>
-          <span class="ac-sp"></span>
-          <button class="ghost-btn primary" id="btnNewInvite2"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> 生成邀请链接</button>
-        </div>
-        <table class="ac-grid">
-          <thead><tr><th>备注</th><th>链接</th><th>有效期</th><th>状态</th><th>使用者</th><th></th></tr></thead>
-        <tbody id="iRows"></tbody>
-      </table>
-    </section>
+      <section id="viewInvites" hidden></section>
 
       <!-- Round68：注册（design/round68-admin-register.html；逻辑 admin-registration.js）。
            上半「谁可以注册」三选一，点了立即生效；下半待审核的申请 -->
-      <section id="viewRegister" hidden>
-        <div class="ac-sub"><h3>谁可以注册</h3><span class="ac-hint">切换后立即生效，不用重启</span></div>
-        <div class="ac-opts" id="regModes" role="radiogroup" aria-label="谁可以注册">
-          <label class="ac-opt" data-m="invite" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>仅邀请链接<i class="badge act" hidden>当前</i></b><span>只有拿到管理员邀请链接的人能注册</span></span></label>
-          <label class="ac-opt" data-m="approve" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>注册需管理员审核<i class="badge act" hidden>当前</i></b><span>任何人都能提交申请（要过验证码），你通过后对方才能登录</span></span></label>
-          <label class="ac-opt" data-m="open" tabindex="0" role="radio" aria-checked="false"><span class="rd"></span><span><b>自由注册<i class="badge act" hidden>当前</i></b><span>任何人都能直接创建账号；公网实例慎选</span></span></label>
-        </div>
-        <p class="ac-mode-note" id="regModeNote"></p>
+      <section id="viewRegister" hidden></section>
 
-        <div class="ac-sub"><h3>待审核</h3><span class="badge mem num" id="regQueueBadge">0</span><span class="ac-hint">7 天没人处理自动过期 · 这期间对方登录会看到「正在等待管理员审核」</span><span class="ac-sp"></span><button class="ghost-btn" id="btnRegRefresh" title="重新读取注册方式与待审核列表">刷新</button></div>
-        <table class="ac-grid reg-req">
-          <thead><tr><th>用户名</th><th>申请说明</th><th>申请时间</th><th>来源地址</th><th></th></tr></thead>
-          <tbody id="reqRows"><tr><td colspan="5" class="dim" style="text-align:center;padding:24px">读取中…</td></tr></tbody>
-        </table>
-      </section>
-
-      <section id="viewAudit" hidden>
-        <div class="ac-toolbar">
-          <span class="sel-wrap"><select class="ac-inp" id="aAction"><option value="">动作：全部</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          <span class="sel-wrap"><select class="ac-inp" id="aTarget"><option value="">目标：全部</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          <span class="ac-sp"></span>
-          <button class="ghost-btn" id="btnAuditMore" hidden>加载更多 ↓</button>
-        </div>
-        <div class="ac-audit" id="aRows"></div>
-      </section>
+      <section id="viewAudit" hidden></section>
     </main>
   </div>
 
@@ -107,7 +63,7 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></symbol>
-    <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#0071e3"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#105775"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
@@ -120,8 +76,10 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
   <!-- shared.js（R7 审计 D3-002）：esc 等跨页原语单源，defer 保证先于 admin.js 执行 -->
-  <script src="shared.js?v=2" defer></script>
+  <script src="shared.js" defer></script>
   <script src="admin-details.js" defer></script>
+  <div id="adminUi" hidden></div>
+  <script src="vendor/jianji-ui/admin.js" defer></script>
   <script src="admin.js" defer></script>
   <!-- Round68：「注册」栏。排在 admin.js 之后——admin.js 的 switchView / boot 用 typeof 守卫调用这里的函数 -->
   <script src="admin-registration.js" defer></script>

@@ -10,23 +10,24 @@ class _SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
+      color: scheme.surface,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          height: 48,
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            border: Border.all(color: scheme.outline.withValues(alpha: 0.18)),
+            border: Border.all(color: scheme.outlineVariant),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
               Icon(Icons.search, size: 20, color: scheme.onSurfaceVariant),
               const SizedBox(width: 10),
-              Text('搜索标题、正文、标签…',
-                  style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+              Expanded(child: Text('搜索标题、正文、标签…', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant))),
             ],
           ),
         ),
@@ -48,16 +49,16 @@ class _FilterChips extends ConsumerWidget {
     final tags = (ref.watch(tagsCountProvider).value ?? const <String, int>{}).keys.take(6).toList();
     Widget chip(String label, {required bool active, VoidCallback? onTap, IconData? icon}) {
       return InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
-          height: 36,
+          constraints: const BoxConstraints(minHeight: 36),
           padding: const EdgeInsets.symmetric(horizontal: 13),
           decoration: BoxDecoration(
-            color: active ? scheme.primary.withValues(alpha: 0.08) : scheme.surfaceContainerLowest,
-            borderRadius: BorderRadius.circular(8),
+            color: active ? scheme.primaryContainer : scheme.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: active ? scheme.primary : scheme.outline.withValues(alpha: 0.16),
+              color: active ? scheme.primaryContainer : scheme.outlineVariant,
             ),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -76,7 +77,7 @@ class _FilterChips extends ConsumerWidget {
     }
 
     return SizedBox(
-      height: 48,
+      height: 48 + (MediaQuery.textScalerOf(context).scale(12) - 12).clamp(0, 48) * 1.5,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -164,43 +165,46 @@ class _NoteTile extends ConsumerWidget {
         return false; // 列表由 Drift 流自动更新，不让 Dismissible 自行移除动画收尾
       },
       child: Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      color: highlighted ? scheme.secondaryContainer : null,
-      shape: highlighted ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: scheme.primary)) : null,
-      child: ListTile(
-        leading: selecting
-            ? Checkbox(value: checked, onChanged: (_) => selNotifier.toggle(note.id))
-            : null,
-        onTap: selecting ? () => selNotifier.toggle(note.id) : onTap,
-        onLongPress: () =>
-            selecting ? selNotifier.toggle(note.id) : selNotifier.enterWith(note.id),
-        title: Row(
-          children: [
-            if (note.pinned == 1)
-              Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.push_pin, size: 14, color: scheme.primary)),
-            Expanded(
-              child: Text(note.title.isEmpty ? '无标题笔记' : note.title,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        color: highlighted ? scheme.secondaryContainer : null,
+        clipBehavior: Clip.antiAlias,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(left: BorderSide(
+            width: 3, color: highlighted ? scheme.primary : Colors.transparent))),
+          child: ListTile(
+            contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
+            leading: selecting
+                ? Checkbox(value: checked, onChanged: (_) => selNotifier.toggle(note.id))
+                : null,
+            onTap: selecting ? () => selNotifier.toggle(note.id) : onTap,
+            onLongPress: () =>
+                selecting ? selNotifier.toggle(note.id) : selNotifier.enterWith(note.id),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(note.title.isEmpty ? '无标题笔记' : note.title,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+                ),
+                if (note.dirty == 1)
+                  Tooltip(message: '等待同步', child: Icon(Icons.cloud_upload_outlined, size: 16, color: scheme.warningInk)),
+              ],
             ),
-            if (note.dirty == 1)
-              Icon(Icons.cloud_upload_outlined, size: 14, color: scheme.warningInk),
-          ],
-        ),
-        subtitle: tags.isEmpty
-            ? Text(snippet, maxLines: 1, overflow: TextOverflow.ellipsis)
-            : Text('#${tags.first}${snippet.isEmpty ? '' : ' · $snippet'}',
-                maxLines: 1, overflow: TextOverflow.ellipsis),
-        // Round30 A2：置顶改常驻图标（原长按入口让位多选）；有标签时标签挪到副标题
-        trailing: IconButton(
-          tooltip: note.pinned == 1 ? '取消置顶' : '置顶',
-          icon: Icon(
-            note.pinned == 1 ? Icons.push_pin : Icons.push_pin_outlined,
-            size: 18,
-            color: note.pinned == 1 ? scheme.primary : scheme.onSurfaceVariant,
+            subtitle: tags.isEmpty
+                ? Text(snippet, maxLines: 1, overflow: TextOverflow.ellipsis)
+                : Text('#${tags.first}${snippet.isEmpty ? '' : ' · $snippet'}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+            // Round30 A2：置顶改常驻图标（原长按入口让位多选）；有标签时标签挪到副标题
+            trailing: IconButton(
+              tooltip: note.pinned == 1 ? '取消置顶' : '置顶',
+              icon: Icon(
+                note.pinned == 1 ? Icons.push_pin : Icons.push_pin_outlined,
+                size: 18,
+                color: note.pinned == 1 ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              onPressed: () => _confirmPin(context, ref),
+            ),
           ),
-          onPressed: () => _confirmPin(context, ref),
         ),
-      ),
       ),
     );
   }

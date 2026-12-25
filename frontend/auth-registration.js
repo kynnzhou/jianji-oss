@@ -25,7 +25,6 @@ function regNeedsNote() { return !INVITE_TOKEN && !!(regPolicy && regPolicy.mode
 
 // 进某个登录卡片视图时（由 users.js 的 showAuthView / showAuthScreen 调用）
 function authRegistrationEnter(view) {
-  $('#authPendingView').hidden = true;
   hideAuthNote();
   if (view === 'register') { paintRegView(); loadRegPolicy(); }
   else loadRegPolicy();   // 登录页一出来就先取，人点「创建新用户」时说明已经就位
@@ -119,7 +118,7 @@ async function submitRegistration() {
   // 手里没有可用的图（没加载出来 / 上次答错后新图还没到）：发出去必被拒，让先点图片
   if (needCap && !regCapId) { showAuthError('验证码还没加载出来：请点一下图片重试'); return; }
   if (needCap && !capAns) { showAuthError('请输入验证码'); $('#regCap').focus(); return; }
-  authBusy = true;
+  setAuthBusy(true);
   try {
     const extra = needCap ? { captchaId: regCapId, captchaAnswer: capAns } : null;   // 邀请链接 / 空库第一位不带
     if (extra && regNeedsNote()) extra.note = $('#regNote').value.trim();            // 申请说明只有「需审核」那档才有
@@ -129,7 +128,7 @@ async function submitRegistration() {
   } catch (e) {
     showRegFailure(e);
   } finally {
-    authBusy = false;
+    setAuthBusy(false);
   }
 }
 
@@ -158,9 +157,7 @@ function showPendingView() {
   $('#regPass2').value = '';
   $('#regCap').value = '';
   $('#authName').value = $('#regName').value.trim();   // 之后「返回登录」时用户名已经填好
-  $('#authRegisterView').hidden = true;
-  $('#authPendingView').hidden = false;
-  showAuthError('');
+  JianjiWorkspace.auth('pending');
 }
 
 // 登录失败（由 users.js 的 handleAuthLogin 转交）：账号在审核中 / 被拒时显示状态条

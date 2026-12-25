@@ -55,7 +55,7 @@ function fnSource(chatJs, head, nextMarker) {
 /* 真实 index.html：样式指向真实文件，页面脚本保持相对路径（临时目录下不存在 → 不会加载、不会执行）；
  * 末尾内联真实 ai-admin-limits.js 与 chat.js 的 renderAiSettingsMeta / saveChatSettings，外加记录调用的桩 */
 function fixture() {
-  const indexHtml = fe('index.html');
+  const indexHtml = require('./_fixture.cjs').settingsMarkup();
   const chatJs = fe('chat.js');
   const renderFn = fnSource(chatJs, 'function renderAiSettingsMeta(d) {', '// 第四批：语义向量状态行 + 重建');
   const saveFn = chatJs.slice(chatJs.lastIndexOf('async function saveChatSettings()'));

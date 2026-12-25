@@ -8,20 +8,22 @@
 /* ======================= 关系图谱（全屏 canvas） ======================= */
 /* ======================= 每日回顾（热力图 + 统计） ======================= */
 
-async function openReview(force) {
+let reviewSequence = 0;
+async function openReview() {
   $('#reviewModal').hidden = false;
   const body = $('#reviewBody');
-  const epoch = saveEpoch;
-  body.innerHTML = '<div class="trash-empty">加载中…</div>';
+  const epoch = saveEpoch, seq = ++reviewSequence;
+  JianjiWorkspace.toolState(body);
   try {
     const d = await apiFetch('/api/stats/daily');
-    if (epoch === saveEpoch) renderReview(d, force);
+    if (epoch === saveEpoch && seq === reviewSequence) renderReview(d);
   } catch (e) {
-    body.innerHTML = '<div class="trash-empty">加载失败：' + esc(e.message || '') + '</div>';
+    if (epoch === saveEpoch && seq === reviewSequence)
+      JianjiWorkspace.toolState(body, '加载失败：' + e.message, openReview);
   }
 }
 
-function renderReview(d, keepRandom) {
+function renderReview(d) {
   const body = $('#reviewBody');
   const dayMap = new Map((d.days || []).map(x => [x.day, x.count]));
   // 连续记录天数：从今天（若今天还没记则从昨天）往回数
@@ -30,49 +32,25 @@ function renderReview(d, keepRandom) {
   if (!dayMap.get(fmtDate(cur))) cur.setDate(cur.getDate() - 1);
   while (dayMap.get(fmtDate(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
 
-  // 近一年热力图：371 天（53 周）按周列排布，周一为每列首行
-  let cells = '';
+  // 近一年热力图：371 天（53 周）按周列排布，末格为今天
+  const cells = [];
   const today = new Date();
   for (let i = 370; i >= 0; i--) {
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
     const key = fmtDate(day);
     const c = dayMap.get(key) || 0;
     const level = c >= 7 ? 'l4' : c >= 4 ? 'l3' : c >= 2 ? 'l2' : c >= 1 ? 'l1' : '';
-    cells += '<div class="hm-cell ' + level + '" title="' + key + ' · ' + c + ' 篇"></div>';
+    cells.push({ day: key, count: c, level });
   }
 
   const todayCount = d.todayCount ?? dayMap.get(fmtDate(today)) ?? (d.today || []).length;
-  const fmtChars = d.totalChars >= 10000 ? (d.totalChars / 10000).toFixed(1) + ' 万' : String(d.totalChars);
-  let html =
-    '<div class="stat-cards">' +
-      '<div class="stat-card"><div class="n">' + d.totalNotes + '</div><div class="l">笔记总数</div></div>' +
-      '<div class="stat-card"><div class="n">' + fmtChars + '</div><div class="l">总字数</div></div>' +
-      '<div class="stat-card"><div class="n">' + streak + ' 天</div><div class="l">连续记录</div></div>' +
-      '<div class="stat-card"><div class="n">' + Number(todayCount) + '</div><div class="l">今日新建</div></div>' +
-    '</div>' +
-    '<div class="heatmap">' + cells + '</div>' +
-    '<div class="hm-legend">近一年 · 颜色越深当天记录越多（悬停显示日期与篇数）</div>' +
-    '<div class="review-block"><h4>今日新建' + (todayCount > d.today?.length ? '（最近 ' + d.today.length + ' 篇）' : '') + '</h4>' +
-      ((d.today || []).length
-        ? d.today.map(it => reviewItemHtml(it.id, it.title, fmtTime(it.createdAt))).join('')
-        : '<div class="backlink-empty">今天还没有新笔记</div>') +
-    '</div>' +
-    '<div class="review-block"><h4>随机回顾 <button class="ghost-btn sm" id="btnRandomRefresh">换一批</button></h4>' +
-      ((d.random || []).length
-        ? d.random.map(it => reviewItemHtml(it.id, it.title, relativeTime(it.updatedAt))).join('')
-        : '<div class="backlink-empty">暂无 7 天前记录的旧笔记</div>') +
-    '</div>';
-  body.innerHTML = html;
-  body.dataset.loaded = '1';
-  body.querySelectorAll('.review-item').forEach(el => {
-    el.addEventListener('click', () => { $('#reviewModal').hidden = true; openNote(el.dataset.id); });
+  JianjiWorkspace.daily(body, {
+    totalNotes: d.totalNotes, totalChars: d.totalChars, streak, cells, todayCount: Number(todayCount),
+    today: (d.today || []).map(n => ({ id: n.id, title: n.title, meta: fmtTime(n.createdAt) })),
+    random: (d.random || []).map(n => ({ id: n.id, title: n.title, meta: relativeTime(n.updatedAt) })),
+    onOpen(id) { $('#reviewModal').hidden = true; openNote(id); }, onRefresh: openReview,
   });
-  const rb = body.querySelector('#btnRandomRefresh');
-  if (rb) rb.addEventListener('click', () => openReview(true));
-}
-
-function reviewItemHtml(id, title, meta) {
-  return '<button class="review-item" data-id="' + esc(id) + '"><span class="t">' + esc(title || '无标题笔记') + '</span><span class="d">' + esc(meta) + '</span></button>';
+  body.dataset.loaded = '1';
 }
 
 /* ======================= 公开分享 ======================= */

@@ -2,10 +2,15 @@
   "scope": "Collected source references and verbatim upstream legal text, not a final distribution SBOM",
   "lockfiles": {
     "backend/requirements-locked.txt": "4016b2e01fc40d3c1b07ba245c4fe3cae843e6d1a47bcebf2814e59c1797e48c",
-    "package-lock.json": "3d87eec83f92843395569df6c6f50dcad97b0c71070503f5d7b2edfa2971d270",
+    "package-lock.json": "c81d594c7663214a005686ad9d7e3b944cb4a5c5950dd2c9deb131a71c1e1ab1",
     "mobile/pubspec.lock": "9ed7da92c38412b546449d4e9ed9a4a40adf395bc1a791580ae4a5c3175fcc6b"
   },
   "files": [
+    {
+      "path": "licenses/android/SOURCES.json",
+      "sha256": "18c81b90b3b36271ff89b2d7c497107adb7e94eee6e1c7d5db4c864ff4cbd418",
+      "bytes": 197577
+    },
     {
       "path": "licenses/android/flutter-sdk-LICENSE.txt",
       "sha256": "a3a9fd82f800a47377f7d3f60c60a5c91cae0495be8f329031e1448ce0f5dab9",
@@ -882,9 +887,9 @@
       "bytes": 1502
     },
     {
-      "path": "licenses/android/SOURCES.json",
-      "sha256": "18c81b90b3b36271ff89b2d7c497107adb7e94eee6e1c7d5db4c864ff4cbd418",
-      "bytes": 197577
+      "path": "licenses/python/PYTHON-SOURCES.json",
+      "sha256": "29a7fa11cb320c54f54270cc5f741cdad46a61fe8dd98d7f47b76434f51316a7",
+      "bytes": 132364
     },
     {
       "path": "licenses/python/annotated-doc/LICENSE",
@@ -902,11 +907,6 @@
       "bytes": 1081
     },
     {
-      "path": "licenses/python/argon2-cffi/LICENSE",
-      "sha256": "b6944d386e87ccf49d9632da083685a4b7624733e686a7fe283dd2d428341d77",
-      "bytes": 1115
-    },
-    {
       "path": "licenses/python/argon2-cffi-bindings/LICENSE",
       "sha256": "88707653d5414f2242d597302a769565107ac139817b8ca321b3928cc1346c50",
       "bytes": 1124
@@ -915,6 +915,11 @@
       "path": "licenses/python/argon2-cffi-bindings/upstream/extras/libargon2/LICENSE",
       "sha256": "ac36638bcfcedb75441a5daeeaf4ef75b565911712583c272830e9fa7fddb590",
       "bytes": 17881
+    },
+    {
+      "path": "licenses/python/argon2-cffi/LICENSE",
+      "sha256": "b6944d386e87ccf49d9632da083685a4b7624733e686a7fe283dd2d428341d77",
+      "bytes": 1115
     },
     {
       "path": "licenses/python/attrs/LICENSE",
@@ -932,14 +937,14 @@
       "bytes": 1123
     },
     {
-      "path": "licenses/python/click/license-upstream.txt",
-      "sha256": "b4aa3a8b0dfd4c8cea97ea65b3f19ef54bd280665533478f35c0a5d205a7d341",
-      "bytes": 86
-    },
-    {
       "path": "licenses/python/click/LICENSE.txt",
       "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
       "bytes": 1475
+    },
+    {
+      "path": "licenses/python/click/license-upstream.txt",
+      "sha256": "b4aa3a8b0dfd4c8cea97ea65b3f19ef54bd280665533478f35c0a5d205a7d341",
+      "bytes": 86
     },
     {
       "path": "licenses/python/cryptography/LICENSE",
@@ -972,12 +977,12 @@
       "bytes": 1599
     },
     {
-      "path": "licenses/python/httpx2/LICENSE.txt",
+      "path": "licenses/python/httpx2-jsfetch/LICENSE.txt",
       "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
       "bytes": 1589
     },
     {
-      "path": "licenses/python/httpx2-jsfetch/LICENSE.txt",
+      "path": "licenses/python/httpx2/LICENSE.txt",
       "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
       "bytes": 1589
     },
@@ -985,6 +990,11 @@
       "path": "licenses/python/idna/LICENSE.txt",
       "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
       "bytes": 1541
+    },
+    {
+      "path": "licenses/python/jsonschema-specifications/COPYING",
+      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+      "bytes": 1057
     },
     {
       "path": "licenses/python/jsonschema/COPYING",
@@ -997,9 +1007,9 @@
       "bytes": 1057
     },
     {
-      "path": "licenses/python/jsonschema-specifications/COPYING",
-      "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
-      "bytes": 1057
+      "path": "licenses/python/mcp-types/LICENSE",
+      "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d",
+      "bytes": 1071
     },
     {
       "path": "licenses/python/mcp/LICENSE",
@@ -1012,11 +1022,6 @@
       "bytes": 854
     },
     {
-      "path": "licenses/python/mcp-types/LICENSE",
-      "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d",
-      "bytes": 1071
-    },
-    {
       "path": "licenses/python/opentelemetry-api/LICENSE",
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "bytes": 11357
@@ -1027,14 +1032,14 @@
       "bytes": 1543
     },
     {
-      "path": "licenses/python/pydantic/LICENSE",
-      "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
-      "bytes": 1129
-    },
-    {
       "path": "licenses/python/pydantic-core/LICENSE",
       "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a",
       "bytes": 1080
+    },
+    {
+      "path": "licenses/python/pydantic/LICENSE",
+      "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
+      "bytes": 1129
     },
     {
       "path": "licenses/python/pyjwt/LICENSE",
@@ -1050,6 +1055,11 @@
       "path": "licenses/python/pynacl/upstream/src/libsodium/LICENSE",
       "sha256": "508a76d186356c0dd807a670ef510964f8724557024796a2c426c6c0e19ab683",
       "bytes": 823
+    },
+    {
+      "path": "licenses/python/pypdfium2/BUILD_LICENSES/SHARED/Apache-2.0.txt",
+      "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+      "bytes": 11360
     },
     {
       "path": "licenses/python/pypdfium2/BUILD_LICENSES/abseil.txt",
@@ -1177,11 +1187,6 @@
       "bytes": 1568
     },
     {
-      "path": "licenses/python/pypdfium2/BUILD_LICENSES/SHARED/Apache-2.0.txt",
-      "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
-      "bytes": 11360
-    },
-    {
       "path": "licenses/python/pypdfium2/BUILD_LICENSES/simdutf.txt",
       "sha256": "fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f",
       "bytes": 1059
@@ -1262,11 +1267,6 @@
       "bytes": 11358
     },
     {
-      "path": "licenses/python/PYTHON-SOURCES.json",
-      "sha256": "29a7fa11cb320c54f54270cc5f741cdad46a61fe8dd98d7f47b76434f51316a7",
-      "bytes": 132364
-    },
-    {
       "path": "licenses/python/pywin32/licenses/adodbapi/license.txt",
       "sha256": "5ea2f23c7f00c3006bacf267183e816d8d4b6dc95ea57a4ddb0ff81de6d8719e",
       "bytes": 26925
@@ -1292,14 +1292,14 @@
       "bytes": 1541
     },
     {
-      "path": "licenses/python/pywin32/licenses/pythonwin/pywin/idle/LICENSE.txt",
-      "sha256": "a0fa1e7b8a4230055685e796548ac084a6c0eea395294574093bba72efd9191b",
-      "bytes": 12540
-    },
-    {
       "path": "licenses/python/pywin32/licenses/pythonwin/Scintilla/License.txt",
       "sha256": "57ec79bbeab4fd1cf7460a7ad450d2ab01471810459aeae9e75e4c66b472095f",
       "bytes": 873
+    },
+    {
+      "path": "licenses/python/pywin32/licenses/pythonwin/pywin/idle/LICENSE.txt",
+      "sha256": "a0fa1e7b8a4230055685e796548ac084a6c0eea395294574093bba72efd9191b",
+      "bytes": 12540
     },
     {
       "path": "licenses/python/pywin32/licenses/win32/License.txt",
@@ -1355,6 +1355,11 @@
       "path": "licenses/python/uvicorn/LICENSE.txt",
       "sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371",
       "bytes": 1526
+    },
+    {
+      "path": "licenses/web/WEB-SOURCES.json",
+      "sha256": "83ba1145bb5dfe54907f404cc37a72781ff9767adb27875df2b3dc870eb51097",
+      "bytes": 77114
     },
     {
       "path": "licenses/web/codemirror/codemirror__autocomplete/LICENSE",
@@ -1482,11 +1487,6 @@
       "bytes": 1107
     },
     {
-      "path": "licenses/web/mermaid/LICENSE",
-      "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
-      "bytes": 1089
-    },
-    {
       "path": "licenses/web/mermaid-dependencies/dompurify/LICENSE",
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "bytes": 11358
@@ -1502,17 +1502,117 @@
       "bytes": 1952
     },
     {
+      "path": "licenses/web/mermaid/LICENSE",
+      "sha256": "ec9fb67dcb25eccc416ed56e1aab819222c805a2a4bfe4cb19e7556bf2ffde80",
+      "bytes": 1089
+    },
+    {
+      "path": "licenses/web/npm-lock/alien-signals/LICENSE",
+      "sha256": "75863f712f8f0603b0dba33edf4b725bab80fc858a51756e5905a3c4c8087169",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/babel__helper-string-parser/LICENSE",
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+      "bytes": 1106
+    },
+    {
+      "path": "licenses/web/npm-lock/babel__helper-validator-identifier/LICENSE",
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+      "bytes": 1106
+    },
+    {
+      "path": "licenses/web/npm-lock/babel__parser/LICENSE",
+      "sha256": "2e97627cb278aa7556fb9e8817368302301a595b6c7582512b8d74c57b773652",
+      "bytes": 1086
+    },
+    {
+      "path": "licenses/web/npm-lock/babel__types/LICENSE",
+      "sha256": "117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76",
+      "bytes": 1106
+    },
+    {
+      "path": "licenses/web/npm-lock/csstype/LICENSE",
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e",
+      "bytes": 1062
+    },
+    {
+      "path": "licenses/web/npm-lock/detect-libc/LICENSE",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+      "bytes": 11357
+    },
+    {
+      "path": "licenses/web/npm-lock/entities/LICENSE",
+      "sha256": "cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164",
+      "bytes": 1260
+    },
+    {
       "path": "licenses/web/npm-lock/esbuild/LICENSE",
       "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
       "bytes": 1069
     },
     {
-      "path": "licenses/web/npm-lock/playwright/LICENSE",
+      "path": "licenses/web/npm-lock/estree-walker/LICENSE",
+      "sha256": "8a6dcbabe7179f9c8489c08a7d874d0f1e093ae7449e03756ccf87cb9d0e296e",
+      "bytes": 1126
+    },
+    {
+      "path": "licenses/web/npm-lock/fdir/LICENSE",
+      "sha256": "9a39f2aadab11a3697edd668ff2d8ad885b649737b7ab4d3bf12b34e5ada0c86",
+      "bytes": 1053
+    },
+    {
+      "path": "licenses/web/npm-lock/jridgewell__sourcemap-codec/LICENSE",
+      "sha256": "769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c",
+      "bytes": 1080
+    },
+    {
+      "path": "licenses/web/npm-lock/lightningcss/LICENSE",
+      "sha256": "5eba353fe5076ac3432177f8ab1cf75e3afcd0584251e37c3bfead5f447d040e",
+      "bytes": 15648
+    },
+    {
+      "path": "licenses/web/npm-lock/magic-string/LICENSE",
+      "sha256": "1cbe51b907662f6cb1492b16c359384a595180bf0e4d101603ed525e75c4e484",
+      "bytes": 1051
+    },
+    {
+      "path": "licenses/web/npm-lock/muggle-string/LICENSE",
+      "sha256": "df52411dcd3c8f5897bbbec8c94e971519e13e75818c263e9a99a86255dd301b",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/nanoid/LICENSE",
+      "sha256": "da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/oxc-project__types/LICENSE",
+      "sha256": "95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3",
+      "bytes": 1119
+    },
+    {
+      "path": "licenses/web/npm-lock/path-browserify/LICENSE",
+      "sha256": "a22b9d5763f574e5db347c30acc0b33eaf4846767c03d2e27d012e864e79a824",
+      "bytes": 1071
+    },
+    {
+      "path": "licenses/web/npm-lock/picocolors/LICENSE",
+      "sha256": "6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750",
+      "bytes": 787
+    },
+    {
+      "path": "licenses/web/npm-lock/picomatch/LICENSE",
+      "sha256": "d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/playwright-core/LICENSE",
       "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
       "bytes": 11601
     },
     {
-      "path": "licenses/web/npm-lock/playwright-core/LICENSE",
+      "path": "licenses/web/npm-lock/playwright/LICENSE",
       "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
       "bytes": 11601
     },
@@ -1522,9 +1622,149 @@
       "bytes": 11601
     },
     {
-      "path": "licenses/web/WEB-SOURCES.json",
-      "sha256": "2b86fbe2932c77bf5feabca57b48feb0f5d668279b9d0f2464193f5550a8d5ad",
-      "bytes": 39189
+      "path": "licenses/web/npm-lock/postcss/LICENSE",
+      "sha256": "5be1f3465bba68a626777f984878814aaf35e7ef8e9fd314d469bcf887050fb8",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/rolldown/LICENSE",
+      "sha256": "23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734",
+      "bytes": 1302
+    },
+    {
+      "path": "licenses/web/npm-lock/rolldown__pluginutils/LICENSE",
+      "sha256": "e1919b3b98b8bf6c1b99fcc60a0ed46027c97ac947432e1278446c9606f50161",
+      "bytes": 1106
+    },
+    {
+      "path": "licenses/web/npm-lock/source-map-js/LICENSE",
+      "sha256": "6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd",
+      "bytes": 1526
+    },
+    {
+      "path": "licenses/web/npm-lock/tinyglobby/LICENSE",
+      "sha256": "22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/typescript/LICENSE",
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
+      "bytes": 9197
+    },
+    {
+      "path": "licenses/web/npm-lock/vite/LICENSE",
+      "sha256": "32176de26c02f99a2f1b3e0a7f4c2bdc48b267ca54d08c3c4f95ab8a1376d56d",
+      "bytes": 110070
+    },
+    {
+      "path": "licenses/web/npm-lock/vitejs__plugin-vue/LICENSE",
+      "sha256": "29b68325fe026047d13e187b44c33b2acacf7dc647dec4583702e59f235e13b5",
+      "bytes": 1103
+    },
+    {
+      "path": "licenses/web/npm-lock/volar__language-core/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/volar__language-service/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/volar__source-map/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/volar__typescript/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/vscode-jsonrpc/LICENSE",
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/vscode-languageserver-protocol/LICENSE",
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/vscode-languageserver-textdocument/LICENSE",
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/vscode-languageserver-types/LICENSE",
+      "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0",
+      "bytes": 1095
+    },
+    {
+      "path": "licenses/web/npm-lock/vscode-uri/LICENSE",
+      "sha256": "c669138cb1eb01fbb745e8e460b291e4f2869c14a40061390b6095d845ed4c82",
+      "bytes": 1070
+    },
+    {
+      "path": "licenses/web/npm-lock/vue-tsc/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/vue/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__compiler-core/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__compiler-dom/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__compiler-sfc/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__compiler-ssr/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__language-core/LICENSE",
+      "sha256": "a56351045b45475385a9479d7310208ff0be9489babdb4e635fcea5d7dc1fb02",
+      "bytes": 1076
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__reactivity/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__runtime-core/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__runtime-dom/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__server-renderer/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
+    },
+    {
+      "path": "licenses/web/npm-lock/vue__shared/LICENSE",
+      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+      "bytes": 1091
     },
     {
       "path": "licenses/web/qrcode-generator/LICENSE",

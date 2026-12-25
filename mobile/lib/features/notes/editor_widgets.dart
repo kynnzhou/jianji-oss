@@ -100,12 +100,16 @@ class EditorTagRow extends StatelessWidget {
     super.key,
     required this.tags,
     required this.tagInput,
+    required this.focusNode,
+    required this.compact,
     required this.onRemove,
     required this.onCommit,
   });
 
   final List<String> tags;
   final TextEditingController tagInput;
+  final FocusNode focusNode;
+  final bool compact;
   final void Function(String tag) onRemove;
   final VoidCallback onCommit;
 
@@ -116,14 +120,14 @@ class EditorTagRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: scheme.outline.withValues(alpha: 0.14))),
       ),
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
+      margin: EdgeInsets.only(top: compact ? 2 : 10),
+      padding: EdgeInsets.only(top: compact ? 2 : 10),
       child: Wrap(
         spacing: 6,
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final t in tags)
+          if (!compact) for (final t in tags)
             Container(
               padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
               decoration: BoxDecoration(
@@ -133,7 +137,8 @@ class EditorTagRow extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(t, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                  Flexible(child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
                   const SizedBox(width: 2),
                   InkWell(
                     borderRadius: BorderRadius.circular(999),
@@ -147,13 +152,16 @@ class EditorTagRow extends StatelessWidget {
               ),
             ),
           SizedBox(
-            width: 120,
+            key: const ValueKey('tag-input'),
+            width: compact ? double.infinity : 120,
             child: TextField(
               controller: tagInput,
+              focusNode: focusNode,
               onSubmitted: (_) => onCommit(),
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
               decoration: JianjiInputs.bare(
                 hintText: '添加标签，回车确认',
+                contentPadding: compact ? EdgeInsets.zero : null,
                 hintStyle: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
               ),
             ),

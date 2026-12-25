@@ -226,7 +226,7 @@ function closeSyncPanel(restore = true) {
   $('#connState').setAttribute('aria-expanded', 'false');
   $('#saveBadge')?.setAttribute('aria-expanded', 'false');
   $('#qcSyncDetails')?.setAttribute('aria-expanded', 'false');
-  const trigger = syncTriggerId && document.getElementById(syncTriggerId);
+  const trigger = syncTriggerId ? document.getElementById(syncTriggerId) : null;
   trigger?.setAttribute('aria-expanded', 'false');
   if (restore) trigger?.focus({ preventScroll: true });
   syncTriggerId = '';

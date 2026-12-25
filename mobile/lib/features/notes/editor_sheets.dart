@@ -32,8 +32,7 @@ Future<void> showEditorMoreSheet(
   VoidCallback? onToggleAiExclude,
 }) {
   final scheme = Theme.of(context).colorScheme;
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  final dangerText = isDark ? JianjiTokens.darkDanger : JianjiTokens.dangerText;
+  final dangerText = scheme.error;
 
   Widget row({
     required IconData icon,
@@ -53,7 +52,7 @@ Future<void> showEditorMoreSheet(
             }
           : null,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         child: Row(
           children: [
             Container(
@@ -85,7 +84,7 @@ Future<void> showEditorMoreSheet(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(
                   color: scheme.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(stateBadge,
                     style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, color: scheme.primary)),

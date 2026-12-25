@@ -79,13 +79,14 @@ function showErr(id, msg) {
   const el = $(id);
   el.hidden = !msg;
   el.textContent = msg || '';
+  if (msg) el.scrollIntoView({block: 'nearest'});
 }
 
 function api(path, options) {
   return fetch(state.server.replace(/\/+$/, '') + path, Object.assign({
     headers: { 'X-Access-Token': state.token, 'Content-Type': 'application/json' },
   }, options || {})).then(async (r) => {
-    if (r.status === 401) throw new Error('令牌无效或已删除：请到 ⚙ 设置重新粘贴');
+    if (r.status === 401) throw new Error('令牌无效或已删除：请到设置重新粘贴');
     if (!r.ok) {
       let detail = 'HTTP ' + r.status;
       try { detail = (await r.json()).detail || detail; } catch (e) { /* 非 JSON */ }
@@ -134,13 +135,14 @@ async function collectPage() {
   }
   state.mode = state.collected.selection ? 'selection' : 'page';
   renderMode();
-  renderPreview();
   renderTags();
 }
 
 function renderMode() {
-  document.querySelectorAll('#modeSwitch span').forEach((s) => {
-    s.classList.toggle('on', s.dataset.mode === state.mode);
+  document.querySelectorAll('#modeSwitch [data-mode]').forEach((s) => {
+    const active = s.dataset.mode === state.mode;
+    s.classList.toggle('on', active);
+    s.setAttribute('aria-pressed', String(active));
   });
   renderPreview();
 }
@@ -195,7 +197,7 @@ async function loadNotebooks() {
 /* ==================== 事件绑定 ==================== */
 function bindEvents() {
   $('#modeSwitch').addEventListener('click', (e) => {
-    const s = e.target.closest ? e.target.closest('span[data-mode]') : null;
+    const s = e.target.closest ? e.target.closest('button[data-mode]') : null;
     if (!s) return;
     state.mode = s.dataset.mode;
     renderMode();

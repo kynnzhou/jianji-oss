@@ -16,61 +16,47 @@ async function openTemplateModal() {
   await loadTplList();
 }
 
+let templateSequence = 0;
 async function loadTplList() {
   const box = $('#tplList');
+  const seq = ++templateSequence;
+  JianjiWorkspace.toolState(box);
   try {
     const d = await apiFetch('/api/templates');
-    const items = d.items || [];
-    if (!items.length) {
-      box.innerHTML = '<div class="trash-empty">还没有模板<br>在下方填名称与内容即可创建</div>';
-      return;
-    }
-    box.innerHTML = '';
-    items.forEach(t => {
-      const row = document.createElement('div');
-      row.className = 'tpl-row';
-      row.innerHTML =
-        '<span class="nm" title="' + esc(t.name) + '">' + esc(t.name) + ' <i>(' + t.charLen + ' 字)</i></span>' +
-        '<span class="acts">' +
-          '<button class="ghost-btn" data-act="use" title="插入到编辑器光标处">插入</button>' +
-          '<button class="ghost-btn" data-act="edit" title="载入下方表单编辑">编辑</button>' +
-          '<button class="ghost-btn danger" data-act="del" title="删除此模板">删</button>' +
-        '</span>';
-      row.addEventListener('click', async (e) => {
-        const btn = e.target.closest('[data-act]');
-        if (!btn) return;
-        if (btn.dataset.act === 'use') {
-          try {
-            const d2 = await apiFetch('/api/templates/' + t.id);
-            if (!JJEd.has()) { toast('先选择或新建一篇笔记'); return; }
-            insertAtCursor((d2.template.content || '') + '\n');
-            afterToolbarEdit();
-            $('#templateModal').hidden = true;
-            toast('已插入模板「' + t.name + '」');
-          } catch (err) { toast(err.message || '读取模板失败'); }
-        } else if (btn.dataset.act === 'edit') {
-          try {
-            const d2 = await apiFetch('/api/templates/' + t.id);
-            editingTplId = t.id;
-            $('#tplName').value = d2.template.name;
-            $('#tplContent').value = d2.template.content || '';
-            $('#tplError').textContent = '';
-            $('#tplName').focus();
-          } catch (err) { toast(err.message || '读取模板失败'); }
-        } else if (btn.dataset.act === 'del') {
-          const ok = await uiConfirm({ title: '删除模板「' + t.name + '」？', danger: true, confirmText: '删除' });
-          if (!ok) return;
-          try {
-            await apiFetch('/api/templates/' + t.id, { method: 'DELETE' });
-            if (editingTplId === t.id) editingTplId = '';
-            loadTplList();
-          } catch (err) { toast(err.message || '删除失败'); }
-        }
-      });
-      box.appendChild(row);
-    });
+    if (seq === templateSequence) JianjiWorkspace.templates(box, { items: d.items || [], onAction: templateAction });
   } catch (e) {
-    box.innerHTML = '<div class="trash-empty">加载失败：' + esc(e.message || '') + '</div>';
+    if (seq === templateSequence) JianjiWorkspace.toolState(box, '加载失败：' + e.message, loadTplList);
+  }
+}
+
+async function templateAction(act, t) {
+  $('#tplError').textContent = '';
+  if (act === 'use') {
+    try {
+      const d2 = await apiFetch('/api/templates/' + t.id);
+      if (!JJEd.has()) { $('#tplError').textContent = '先选择或新建一篇笔记'; return; }
+      insertAtCursor((d2.template.content || '') + '\n');
+      afterToolbarEdit();
+      $('#templateModal').hidden = true;
+      toast('已插入模板「' + t.name + '」');
+    } catch (err) { $('#tplError').textContent = (err.message || '读取模板失败'); }
+  } else if (act === 'edit') {
+    try {
+      const d2 = await apiFetch('/api/templates/' + t.id);
+      editingTplId = t.id;
+      $('#tplName').value = d2.template.name;
+      $('#tplContent').value = d2.template.content || '';
+      $('#tplError').textContent = '';
+      $('#tplName').focus();
+    } catch (err) { $('#tplError').textContent = (err.message || '读取模板失败'); }
+  } else if (act === 'del') {
+    const ok = await uiConfirm({ title: '删除模板「' + t.name + '」？', danger: true, confirmText: '删除' });
+    if (!ok) return;
+    try {
+      await apiFetch('/api/templates/' + t.id, { method: 'DELETE' });
+      if (editingTplId === t.id) editingTplId = '';
+      loadTplList();
+    } catch (err) { $('#tplError').textContent = (err.message || '删除失败'); }
   }
 }
 
@@ -98,7 +84,7 @@ async function saveTemplate() {
 }
 
 // 年度回顾（Wrapped）
-let wrappedYear = 0;
+let wrappedYear = 0, wrappedSequence = 0;
 
 async function openWrapped(year) {
   if (!year) {
@@ -107,45 +93,14 @@ async function openWrapped(year) {
   }
   wrappedYear = year;
   $('#wrappedTitle').textContent = year + ' 年度回顾';
-  $('#wrappedBody').innerHTML = '<div class="trash-empty">加载中…</div>';
+  const host = $('#wrappedBody'), seq = ++wrappedSequence;
+  JianjiWorkspace.toolState(host);
   $('#wrappedModal').hidden = false;
   try {
-    const d = await apiFetch('/api/stats/year?year=' + year);
-    if (!d.notes) {
-      $('#wrappedBody').innerHTML = '<div class="trash-empty">' + year + ' 年还没有笔记</div>';
-      return;
-    }
-    const fmtChars = d.chars >= 10000 ? (d.chars / 10000).toFixed(1) + ' 万' : String(d.chars);
-    let html =
-      '<div class="stat-cards">' +
-        '<div class="stat-card"><div class="n">' + d.notes + '</div><div class="l">新建笔记</div></div>' +
-        '<div class="stat-card"><div class="n">' + fmtChars + '</div><div class="l">写下的字</div></div>' +
-        '<div class="stat-card"><div class="n">' + d.activeDays + ' 天</div><div class="l">活跃天数</div></div>' +
-        '<div class="stat-card"><div class="n">' + d.topMonth + ' 月</div><div class="l">最多产月份</div></div>' +
-      '</div>' +
-      '<div class="review-block"><h4>逐月新建</h4><div class="wrap-bars">' +
-        d.months.map((c, i) => {
-          const max = Math.max.apply(null, d.months) || 1;
-          return '<div class="wrap-bar" title="' + (i + 1) + ' 月 · ' + c + ' 篇">' +
-            '<span class="bar" style="height:' + Math.max(4, Math.round(c / max * 64)) + 'px"></span>' +
-            '<span class="lbl">' + (i + 1) + '</span></div>';
-        }).join('') + '</div></div>';
-    if (d.topTags.length) {
-      html += '<div class="review-block"><h4>年度标签</h4><div class="wrap-tags">' +
-        d.topTags.map(t => '<span class="note-tag" style="--th:' + tagHue(t.tag) + '">#' + esc(t.tag) + ' ×' + t.count + '</span>').join('') +
-        '</div></div>';
-    }
-    if (d.topNotebooks.length) {
-      html += '<div class="review-block"><h4>最常用笔记本</h4>' +
-        d.topNotebooks.map(n => '<div class="wrap-rank">' + esc(n.name) + ' — ' + n.count + ' 篇</div>').join('') + '</div></div>';
-    }
-    if (d.longest) {
-      html += '<div class="review-block"><h4>最长一篇</h4><div class="wrap-rank">' + esc(d.longest.title || '无标题') +
-        ' — ' + d.longest.charLen + ' 字</div></div>';
-    }
-    $('#wrappedBody').innerHTML = html;
+    const data = await apiFetch('/api/stats/year?year=' + year);
+    if (seq === wrappedSequence) JianjiWorkspace.year(host, { year, data });
   } catch (e) {
-    $('#wrappedBody').innerHTML = '<div class="trash-empty">加载失败：' + esc(e.message || '') + '</div>';
+    if (seq === wrappedSequence) JianjiWorkspace.toolState(host, '加载失败：' + e.message, () => openWrapped(year));
   }
 }
 

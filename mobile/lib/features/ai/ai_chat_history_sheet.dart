@@ -75,7 +75,7 @@ class _AiHistorySheetState extends ConsumerState<AiHistorySheet> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('历史会话', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+                child: Text('历史会话', style: Theme.of(context).textTheme.titleLarge),
               ),
             ),
             Expanded(

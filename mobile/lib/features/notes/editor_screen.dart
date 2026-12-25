@@ -54,9 +54,6 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       nbAtOpen: ref.read(currentNotebookProvider),
       existingNoteId: widget.noteId,
       onCreated: widget.onCreated,
-      onSaveFailed: () => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('本机保存失败，请先复制保留内容')),
-      ),
     );
     _nav = EditorNavController(_draft.content);
     if (!_draft.loaded) {
@@ -214,6 +211,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     final status = ref.watch(syncStatusProvider).value ?? SyncStatus(SyncPhase.idle);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    // 双栏外层 Scaffold 可能已经消费了 MediaQuery 的键盘 inset。
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0 || View.of(context).viewInsets.bottom > 0;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -250,26 +249,22 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       // 工具条放 body 末尾（键盘弹起时贴键盘上沿）；预览态退出
       body: Column(
         children: [
-          if (status.phase == SyncPhase.offline && !_bannerDismissed)
-            OfflineBanner(onDismiss: () => setState(() => _bannerDismissed = true)),
-          AnimatedBuilder(
-            animation: _nav,
-            builder: (_, _) => _nav.hasNav
-                ? EditorSearchNavBar(
-                    nav: _nav.nav!,
-                    onPrev: () => _nav.step(-1),
-                    onNext: () => _nav.step(1),
-                    onReturn: _nav.returnToHit,
-                    onClear: _nav.clear,
-                  )
-                : const SizedBox.shrink(),
-          ),
+          if (status.phase == SyncPhase.offline && !_bannerDismissed && !keyboard)
+            ValueListenableBuilder<bool>(
+              valueListenable: _draft.localSaved,
+              builder: (_, saved, _) => saved
+                  ? OfflineBanner(onDismiss: () => setState(() => _bannerDismissed = true))
+                  : const SizedBox.shrink(),
+            ),
+          EditorSearchNavBar.forController(_nav),
           Expanded(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_draft.title, _draft.content, _draft.version]),
+              animation: Listenable.merge([_draft.title, _draft.content, _draft.version, _draft.localSaved]),
               builder: (context, _) => EditorPaper(
                 draft: _draft,
                 nav: _nav,
+                status: status,
+                keyboard: keyboard,
                 preview: _preview,
                 isDark: isDark,
                 isNewNote: widget.noteId == null,

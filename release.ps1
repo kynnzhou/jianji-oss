@@ -56,7 +56,8 @@ try {
 
     Write-Host "[1/5] 验证简记 $version"
     if (-not $SkipTests) {
-        if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'node_modules\@playwright\test'))) {
+        if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'node_modules\@playwright\test')) -or
+            -not (Test-Path -LiteralPath (Join-Path $projectRoot 'node_modules\vue-tsc'))) {
             $previousSkipBrowser = $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
             $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1'
             try {
@@ -164,6 +165,15 @@ try {
         # Round68：注册方式（仅邀请 / 需管理员审核 / 自由注册）——登录卡片（真实 http / https 源）与管理控制台「注册」栏
         node tests/frontend/auth-registration.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '登录卡片注册方式守卫失败（三档说明 / 验证码 / 申请已提交 / 审核状态 / 退路）。' }
+
+        # 2026-12-25：湖山·晨雾——三态主题色同步、长书架整列滚动、窄窗速记不换行与正文图片原比例
+        node tests/frontend/mist-ui.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw '湖山·晨雾守卫失败（三态主题色 / 长书架滚动 / 窄窗速记 / 正文图片）。' }
+
+        npm run check:ui
+        if ($LASTEXITCODE -ne 0) { throw '控制台组件类型检查失败或构建产物与源码不一致。' }
+        npm run test:ui
+        if ($LASTEXITCODE -ne 0) { throw '控制台 Vue 组件回归失败。' }
 
         node tests/frontend/admin-registration.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '控制台「注册」栏守卫失败（三选一 / 通过拒绝 / 导航数字 / 窄屏图标 / 非管理员）。' }

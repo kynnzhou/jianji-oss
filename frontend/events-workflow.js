@@ -26,38 +26,28 @@ function handleNoteListClick(e) {
   else openListNote(id);
 }
 
-function noteMoreButton(row) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'note-more icon-btn';
-  button.dataset.id = row.dataset.id;
-  button.title = '更多操作';
-  button.setAttribute('aria-label', '更多操作：' + (row.querySelector('.note-title, .t')?.textContent || '无标题笔记'));
-  button.setAttribute('aria-expanded', 'false');
-  button.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>';
-  return button;
-}
-
-// 保持原有原生行按钮，更多操作作为同级按钮，避免嵌套可交互元素。
+// Vue 负责行、选择标记与更多按钮；这里维护焦点、滚动和批量动作。
 function renderNoteWorkflow(renderContent) {
   const list = $('#noteList');
   const select = $('#btnSelectNotes');
   const active = document.activeElement;
   const focused = list.contains(active) ? active : null;
   const scroll = list.scrollTop;
-  renderContent();
+  const model = renderContent();
+  list.querySelector('.selbar')?.remove();
   const heading = $('#noteListTitle');
   if (heading) {
     const scope = activeTag ? '标签筛选' : showAllNotes ? '全部笔记' : currentNotebook()?.name;
     heading.textContent = searchQuery.trim() ? '搜索结果' : scope || '笔记';
     heading.title = heading.textContent;
   }
-  const rows = visibleNoteRows();
-  const ids = new Set(rows.map(r => r.dataset.id));
+  const ids = new Set(model.rows.map(r => r.id));
   for (const id of selIds) if (!ids.has(id)) selIds.delete(id);
   if (!ids.has(selAnchorId)) selAnchorId = null;
-  if (!rows.length) clearNoteSelection();
+  if (!ids.size) clearNoteSelection();
   const selecting = isSelectingNotes();
+  JianjiWorkspace.notes(list, {...model, current:currentNoteId, selecting, selected:new Set(selIds)});
+  const rows = visibleNoteRows();
   select.disabled = !rows.length;
   select.setAttribute('aria-pressed', String(selecting));
   select.textContent = selecting ? '退出选择' : '选择';
@@ -68,18 +58,6 @@ function renderNoteWorkflow(renderContent) {
     if (!selIds.size) bar.querySelectorAll('[data-a]:not([data-a="all"]):not([data-a="cancel"])').forEach(b => b.disabled = true);
     list.prepend(bar);
   }
-  for (const row of rows) {
-    const wrapper = document.createElement('div');
-    wrapper.className = 'note-row';
-    wrapper.setAttribute('role', 'listitem');
-    row.replaceWith(wrapper);
-    wrapper.appendChild(row);
-    if (selecting) {
-      row.draggable = false;
-      row.classList.add('with-cb');
-      row.setAttribute('aria-pressed', String(selIds.has(row.dataset.id)));
-    } else wrapper.appendChild(noteMoreButton(row));
-  }
   // 鼠标、Space 和服务端异步替换都会重建列表；按 ID 还原焦点而非按下标。
   if (focused) {
     const row = rows.find(el => el.dataset.id === focused.dataset.id);
@@ -89,24 +67,6 @@ function renderNoteWorkflow(renderContent) {
     (target || action || select).focus({ preventScroll: true });
     if (row) row.scrollIntoView({ block: 'nearest' });
   }
-}
-
-function moveRefreshedNoteRow(row, list) {
-  if (midView !== 'list' && !activeTag) { renderNotes(); return; }
-  const wrapper = row.closest('.note-row');
-  if (!wrapper) { renderNotes(); return; }
-  const more = wrapper.querySelector('.note-more');
-  if (more) more.setAttribute('aria-label', '更多操作：' + row.querySelector('.note-title').textContent);
-  // 置顶与更新时间由 store.sortNotes 统一决定。移动整个包装，保留操作按钮和选择栏。
-  const note = noteById(row.dataset.id);
-  const rows = visibleNoteRows();
-  const first = rows.find(other => {
-    if (other === row) return false;
-    const sibling = noteById(other.dataset.id);
-    return sibling && sortNotes([sibling, note])[0] === note;
-  });
-  const next = first?.closest('.note-row') || null;
-  if (wrapper.nextElementSibling !== next) list.insertBefore(wrapper, next);
 }
 
 function bindNoteWorkflow() {

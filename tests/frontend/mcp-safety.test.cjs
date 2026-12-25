@@ -25,7 +25,7 @@ const evalObject = (code, label) => {
 };
 
 function wiringChecks() {
-  const index = fe('index.html'), users = fe('users.js'), mod = fe('mcp-safety.js'),
+  const index = require('./_fixture.cjs').settingsMarkup(), users = fe('users.js') + fe('account-integrations.js'), mod = fe('mcp-safety.js'),
     remote = fe('mcp-remote.js'), ev = fe('events-settings.js'), sw = fe('sw.js');
   const design = src('tests/fixtures/design/round54-mcp-write-safety.html');
 
@@ -34,12 +34,12 @@ function wiringChecks() {
     'mcpSkillDesc', 'btnSkillCopy', 'btnSkillZip', 'mcpSkillHint']) {
     assert.equal(index.split(`id="${id}"`).length, 2, 'index.html 的开发者工具区必须恰好有一个 #' + id);
   }
-  const order = ['users.js', 'mcp-remote.js', 'mcp-safety.js', 'events-settings.js']
+  const order = ['account-integrations.js', 'users.js', 'mcp-remote.js', 'mcp-safety.js', 'events-settings.js']
     .map((n) => index.indexOf(`<script src="${n}"></script>`));
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]),
     `mcp-safety.js 必须在 users.js / mcp-remote.js 之后、events-settings.js 之前：${order}`);
   assert.ok(sw.includes("'/mcp-safety.js'"), 'SW 预缓存清单必须含 mcp-safety.js');
-  assert.ok(sw.includes('jianji-static-v99'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v100'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.tok-scope') && fe('style.css').includes('.tok-scope.ro') &&
     fe('style.css').includes('.mcp-ro') && fe('style.css').includes('.mcp-skill-head'),
     'style.css 必须合入权限标记 / 只读提示 / 技能包子块的样式');
@@ -61,7 +61,7 @@ function wiringChecks() {
     '静态说明文字的回填要在设置绑定里做一次');
 
   // ---- 权限显示只有一处定义 ----
-  const others = ['users.js', 'mcp-remote.js', 'events-settings.js', 'admin.js', 'chat.js', 'insights.js'].map(fe).join('\n');
+  const others = ['account-integrations.js', 'users.js', 'mcp-remote.js', 'events-settings.js', 'admin.js', 'chat.js', 'insights.js'].map(fe).join('\n');
   for (const name of ['tokenIsReadonly', 'tokenScopeBadgeHtml', 'mcpTokenOptionText', 'createdTokenHeadline',
     'renderMcpReadOnlyTip', 'copySkillText', 'downloadSkillZip']) {
     assert.ok(!others.includes('function ' + name + '('), name + ' 只能在 mcp-safety.js 定义，别处不得再写一份');
@@ -73,7 +73,7 @@ function wiringChecks() {
     'mcp-remote.js 的下拉选项与只读提示必须用 mcp-safety.js 的');
   // 「这篇令牌是不是只读」只由 tokenIsReadonly 判定：别处不得再拿令牌记录的 scope 字段做比较
   // （users.js 的 createToken 比较的是自己收到的「要建哪种令牌」入参，不是令牌记录）
-  for (const f of ['users.js', 'mcp-remote.js', 'events-settings.js', 'admin.js', 'chat.js', 'insights.js']) {
+  for (const f of ['account-integrations.js', 'users.js', 'mcp-remote.js', 'events-settings.js', 'admin.js', 'chat.js', 'insights.js']) {
     assert.ok(!/\.scope\s*===?\s*['"]readonly['"]/.test(fe(f)), f + ' 不得自己比较令牌记录的 scope，用 mcp-safety.js 的 tokenIsReadonly');
   }
   // 前后端契约：界面发出去的权限值必须正好是后端认的那两个（写错一个字母 = 「只读」按钮建出可读写令牌，且没有任何报错）
@@ -106,7 +106,7 @@ function downloadGuard() {
 }
 
 function designChecks(design) {
-  const index = fe('index.html'), admin = fe('admin.js');
+  const index = require('./_fixture.cjs').settingsMarkup(), admin = fe('admin.js');
   const designCopy = evalObject((design.match(/var COPY = (\{[\s\S]*?\n  \});/) || [])[1], '设计稿的 COPY 文案块');
   const { SAFETY_COPY, mcpTokenOptionText } = pureApi();
   assert.deepEqual(Object.keys(designCopy).sort(), ['createdRo', 'flow', 'roTip', 'skillDesc', 'skillHint'],
@@ -141,8 +141,10 @@ function designChecks(design) {
     '停用 / 启用后的提示须与设计稿一致');
   assert.deepEqual(evalObject((admin.match(/const USER_STATUS_TITLE = (\{[\s\S]*?\});/) || [])[1], 'admin.js 的 USER_STATUS_TITLE'), dTitle,
     '停用 / 启用按钮的悬停说明须与设计稿一致');
-  assert.match(admin, /data-a="enable" title="' \+ USER_STATUS_TITLE\.enable \+ '"/, '「启用」按钮用悬停说明');
-  assert.match(admin, /data-a="disable" title="' \+ USER_STATUS_TITLE\.disable \+ '"/, '「停用」按钮用悬停说明');
+  const actions = src('web/admin/UserActions.vue');
+  assert.match(admin, /statusTitle: USER_STATUS_TITLE/, '向组件传入同一份悬停说明');
+  assert.match(actions, /data-a="enable" :title="bridge\.statusTitle\.enable"/, '「启用」按钮用悬停说明');
+  assert.match(actions, /data-a="disable" :title="bridge\.statusTitle\.disable"/, '「停用」按钮用悬停说明');
   assert.match(admin, /toast\(USER_STATUS_TOAST\[act\]\)/, '操作后的提示用同一份文案');
   assert.ok(!admin.includes('已停用（其全部会话已下线）\''), 'admin.js 不得留旧版停用提示');
 
@@ -192,7 +194,7 @@ function pureChecks() {
 
 async function browserChecks() {
   // 令牌列表与创建流程是 users.js 里的两个真实函数，按原样截出来加载（users.js 其余部分与这里无关）
-  const usersFns = fnSource('frontend/users.js', 'async function loadTokens() {', '/* MCP 工具区的呈现与复制');
+  const usersFns = fnSource('frontend/account-integrations.js', 'async function loadTokens() {', '/* MCP 工具区的呈现与复制');
   const { SAFETY_COPY } = pureApi();
   const html = buildPage({
     load: ['shared.js', 'ui.js', 'mcp-safety.js', 'mcp-remote.js', 'events-status.js'],

@@ -51,6 +51,7 @@ ROOT_ALLOW_DIRS = {
     "deploy",
     "docs",
     "frontend",
+    "web",
     "mobile",
     "packaging",
     "tests",

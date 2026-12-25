@@ -32,10 +32,10 @@ Widget captureMicButton(ColorScheme scheme,
         height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: recording ? JianjiTokens.danger : scheme.primary.withValues(alpha: .1),
+          color: recording ? scheme.error : scheme.primary.withValues(alpha: .1),
         ),
         child: transcribing
             ? Padding(padding: const EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary))
-            : Icon(recording ? Icons.stop : Icons.mic, size: 17, color: recording ? Colors.white : scheme.primary),
+            : Icon(recording ? Icons.stop : Icons.mic, size: 17, color: recording ? scheme.onError : scheme.primary),
       ),
     );

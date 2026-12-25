@@ -12,14 +12,14 @@ for (const [first, second] of [['style.css', 'workflow.css'], ['workspace-layout
 
 const fixture = buildPage({
   bare: true,
-  load: ['shared.js', 'core.js', 'store.js', 'wikilinks.js', 'render.js', 'users.js', 'panel-tabs.js',
+  load: ['shared.js', 'core.js', 'store.js', 'wikilinks.js', 'note-preview.js', 'note-navigation.js', 'note-calendar.js', 'note-actions.js', 'note-trash.js', 'render.js', 'account-profile.js', 'account-integrations.js', 'users.js', 'panel-tabs.js',
     'events-editor.js', 'workspace-layout.js', 'events-panels.js', 'events-workflow.js', 'events-selection.js',
     'events-list.js', 'events-status.js'],
   init: `
     function loadSession(){return null}
     function apiFetch(){return Promise.resolve({items:[]})}
     function bindBusyClick(){} function openGraph(){} function edOverlayCloseAll(){}
-    function aiExcludedMarkHtml(){return ''} function selAiExcludeLabel(){return '不参与 AI'}
+    function aiExcludedMark(){return ''} function selAiExcludeLabel(){return '不参与 AI'}
     function katexEnhance(){} function mermaidEnhance(){}
     const opened=[]; function recordRecentNote(id){opened.push(id)}
     let selected, exported;

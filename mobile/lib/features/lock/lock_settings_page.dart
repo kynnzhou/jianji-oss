@@ -91,7 +91,7 @@ class _LockSettingsPageState extends ConsumerState<LockSettingsPage> {
             onChanged: _toggle,
           ),
           if (_enabled) ...[
-            const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 6), child: Text('锁定时机（切后台超过该时长需重新验证）', style: TextStyle(fontSize: 12, color: JianjiTokens.lightText2))),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 14, 16, 6), child: Text('锁定时机（切后台超过该时长需重新验证）', style: TextStyle(fontSize: JianjiType.caption, color: Theme.of(context).colorScheme.onSurfaceVariant))),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SegmentedButton<int>(

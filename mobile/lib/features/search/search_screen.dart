@@ -88,19 +88,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 2,
               children: [
                 for (final s in _scopes)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(_scopeLabel[s]!),
-                      selected: _scope == s,
-                      onSelected: (_) {
-                        setState(() => _scope = s);
-                        _run();
-                      },
-                    ),
+                  ChoiceChip(
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    label: Text(_scopeLabel[s]!),
+                    selected: _scope == s,
+                    onSelected: (_) {
+                      setState(() => _scope = s);
+                      _run();
+                    },
                   ),
               ],
             ),
@@ -143,8 +144,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 /// 搜索结果卡（v2）：命中类型徽标 + 关键词高亮（accent 10% 底）+ 笔记本·时间元信息。
 /// 搜索命中类型徽标映射（纯函数单一数据源，供界面与单测共用）。
 (String, Color, Color) searchHitBadge(String hitType, ColorScheme scheme) => switch (hitType) {
-      '标题' => ('标题命中', const Color(0xFF1F7A38), const Color(0x2434C759)),
-      '标签' => ('标签命中', JianjiTokens.warn, const Color(0x1FB45309)),
+      '标题' => ('标题命中', scheme.successInk, scheme.successInk.withValues(alpha: .09)),
+      '标签' => ('标签命中', scheme.warningInk, scheme.warningInk.withValues(alpha: .09)),
       '语义' => ('语义命中', scheme.primary, scheme.primary.withValues(alpha: 0.14)),
       _ => ('正文命中', scheme.primary, scheme.primary.withValues(alpha: 0.10)),
     };

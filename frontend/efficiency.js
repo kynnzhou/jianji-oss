@@ -665,7 +665,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'ArrowDown') { e.preventDefault(); cmdkMove(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); cmdkMove(-1); }
       else if (e.key === 'Enter') { e.preventDefault(); cmdkRunActive(); }
-      else if (e.key === 'Escape') { e.preventDefault(); cmdkClose(); }
     });
   }
   const cmdkModal = $('#cmdkModal');

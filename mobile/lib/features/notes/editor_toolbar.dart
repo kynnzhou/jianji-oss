@@ -71,6 +71,7 @@ class EditorToolbar extends StatelessWidget {
               _sep(scheme),
               _key(
                   color: iconColor,
+                  flex: 3,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.add_circle_outline, size: 17, color: scheme.primary),
                     const SizedBox(width: 4),
@@ -90,8 +91,8 @@ class EditorToolbar extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             ListTile(
               leading: const Icon(Icons.format_strikethrough),
@@ -108,7 +109,7 @@ class EditorToolbar extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.grid_on),
               title: const Text('表格'),
-              subtitle: const Text('插入三列表格模板'),
+              subtitle: const Text('插入两列表格模板'),
               onTap: () => Navigator.pop(ctx, 'table'),
             ),
             ListTile(
@@ -135,15 +136,16 @@ class EditorToolbar extends StatelessWidget {
     }
   }
 
-  static Widget _key({Widget? child, String? label, TextStyle? style, required String tooltip, VoidCallback? onTap, required Color color}) {
+  static Widget _key({int flex = 2, Widget? child, String? label, TextStyle? style, required String tooltip, VoidCallback? onTap, required Color color}) {
     return Expanded(
+      flex: flex,
       child: Tooltip(
         message: tooltip,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: SizedBox(
-            height: 34,
+            height: 44,
             child: Center(
               child: child ??
                   Text(label!,

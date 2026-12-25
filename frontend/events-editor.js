@@ -7,6 +7,14 @@
 'use strict';
 
 /* ------------------------- 事件 ------------------------- */
+function syncEditorTitle(title) {
+  const input = $('#titleInput');
+  if (!input) return;
+  input.title = title;
+  const preview = $('#previewTitle');
+  if (preview) preview.textContent = title;
+}
+
 // 编辑面内容变化唯一收尾（Round35 B1）：CM6 updateListener 与 textarea 后备
 // 的 input 都汇到这里；标题推导/预览节流/计数/防抖保存/列表刷新单源。
 function handleEditorDocChange(text) {
@@ -30,6 +38,7 @@ function handleEditorDocChange(text) {
       note.title = t;
       const ti = $('#titleInput');
       if (ti) ti.value = t;
+      syncEditorTitle(t);
     }
   }
   note.updatedAt = Date.now();
@@ -51,6 +60,7 @@ function handleEditorInput(e) {
 
   if (e.target.id === 'titleInput') {
     note.title = e.target.value.trim() || '无标题笔记';
+    syncEditorTitle(note.title);
     note.titleEdited = true;
     note.updatedAt = Date.now();
     // 空新笔记守卫：标题清空回占位且正文/标签皆空且从未入脏集——不落库
@@ -165,11 +175,28 @@ function bindWikilinkPreview() {
 
 /* ------------------------- 绑定（由 events.js init() 调用） ------------------------- */
 function initEditorBindings() {
-  // 编辑 / 分屏 / 预览 切换（阶段1：预览态隐藏格式工具栏）——初始态对齐
-  document.querySelectorAll('#modeSwitch button').forEach(b => {
-    b.classList.toggle('active', b.dataset.mode === viewMode);
-    b.setAttribute('aria-pressed', b.dataset.mode === viewMode ? 'true' : 'false'); // 审计 R4
-  });
+  // 小屏只临时替换分屏，不重建编辑器，也不改桌面选择。
+  let restoreSplit = false;
+  function syncModeButtons() {
+    document.querySelectorAll('#modeSwitch button').forEach(b => {
+      const active = b.dataset.mode === viewMode;
+      b.hidden = b.dataset.mode === 'split' && isMobileLayout();
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    $('#editorToolbar').hidden = viewMode === 'preview';
+  }
+  function adaptMode() {
+    if (isMobileLayout() && viewMode === 'split') {
+      restoreSplit = true;
+      switchMode('edit');
+    } else if (!isMobileLayout() && restoreSplit) {
+      restoreSplit = false;
+      switchMode('split');
+    } else syncModeButtons();
+  }
+  mobileLayoutQuery?.addEventListener('change', adaptMode);
+  adaptMode();
   // 编辑工具栏（阶段1）：格式化命令 + 图片文件选择（第二批：模板键走弹窗）
   $('#editorToolbar').addEventListener('click', (e) => {
     const btn = e.target.closest ? e.target.closest('[data-cmd]') : null;
@@ -186,22 +213,19 @@ function initEditorBindings() {
   });
   // 编辑 / 分屏 / 预览 切换（阶段1：预览态隐藏格式工具栏）
   $('#modeSwitch').addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
+    const btn = e.target.closest('button[data-mode]');
+    if (btn && !btn.hidden) switchMode(btn.dataset.mode);
+  });
+  function switchMode(mode) {
     const pv = document.querySelector('#editorBody .preview');
     const position = pv?._wikiPosition;
-    const restore = viewMode === 'preview' && btn.dataset.mode === 'split' && position &&
+    const restore = viewMode === 'preview' && mode === 'split' && position &&
       position.content === currentNote()?.content && Math.abs(pv.scrollTop - position.top) < 2;
     clearTimeout(pv?._modeSyncTimer);
-    if (pv && btn.dataset.mode !== 'preview') pv._wikiPosition = null;
-    viewMode = btn.dataset.mode;
-    document.querySelectorAll('#modeSwitch button').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); // 审计 R4
-    });
+    if (pv && mode !== 'preview') pv._wikiPosition = null;
+    viewMode = mode;
+    syncModeButtons();
     $('#editorBody').className = 'editor-body mode-' + viewMode;
-    const tb = $('#editorToolbar');
-    if (tb) tb.hidden = viewMode === 'preview';
     edOverlayCloseAll(); // Round28 W1：切模式收掉浮动格式条/行首菜单（预览态本就不启用）
     // 第四轮优化：纯编辑态跳过了预览构建，切回分屏/预览时补一次
     if (viewMode !== 'edit') {
@@ -220,7 +244,7 @@ function initEditorBindings() {
     } else {
       syncPause(360);
     }
-  });
+  }
   // 编辑器输入（标题/标签走 DOM 委托；正文内容变化由 JJEd 门面回调进 handleEditorDocChange）
   $('#editorBody').addEventListener('input', handleEditorInput);
   // 标签输入快捷键 + chip 点击

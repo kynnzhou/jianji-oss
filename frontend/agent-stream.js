@@ -6,8 +6,7 @@ async function aiAgentSend(q) {
   if (agentBusy) return;
   input.value = '';
   agentBusy = true;
-  chatBusy = true;   // 复用问答栏发送态（发送键/停止键联动）
-  updateSendState();
+  const { controller, isCurrent } = beginChatStream();
 
   chatMessages.push({ type: 'user', content: q });
   saveChatHistory();
@@ -15,29 +14,24 @@ async function aiAgentSend(q) {
   const wrap = $('#chatMessages');
   const el = document.createElement('div');
   el.className = 'chat-msg assistant';
-  el.innerHTML = '<div class="msg-bubble"><span class="msg-cursor"></span></div>';
+  JianjiWorkspace.progress(el);
   wrap.appendChild(el);
   scrollChat();
 
+  const timer = setTimeout(() => controller.abort(), 120000);
   try {
     // Round44-2：工具循环（服务端多轮 search/read），SSE 推进度；提案卡随 final 事件渲染
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 120000);
-    let res;
-    try {
-      res = await fetch('/api/ai/agent', {
-        method: 'POST',
-        signal: controller.signal,
-        headers: { 'Content-Type': 'application/json', 'X-Jianji-CSRF': '1' },
-        body: JSON.stringify({
-          question: q,
-          noteId: (typeof currentNoteId === 'string' && currentNoteId) ? currentNoteId : '',
-          history: chatMessages.slice(-8).map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.content })),
-        }),
-      });
-    } finally {
-      clearTimeout(timer);
-    }
+    const res = await fetch('/api/ai/agent', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json', 'X-Jianji-CSRF': '1' },
+      body: JSON.stringify({
+        question: q,
+        noteId: (typeof currentNoteId === 'string' && currentNoteId) ? currentNoteId : '',
+        history: chatMessages.slice(-8).map(m => ({ role: m.type === 'user' ? 'user' : 'assistant', content: m.content })),
+      }),
+    });
+    if (!isCurrent()) return;
     if (!res.ok) {
       let detail = 'HTTP ' + res.status;
       try { const j = await res.json(); if (j && j.detail) detail = j.detail; } catch (e) { /* 非 JSON */ }
@@ -49,6 +43,7 @@ async function aiAgentSend(q) {
     let finalData = null;
     for (;;) {
       const chunk = await reader.read();
+      if (!isCurrent()) return;
       if (chunk.done) break;
       buf += decoder.decode(chunk.value, { stream: true });
       let idx;
@@ -59,9 +54,8 @@ async function aiAgentSend(q) {
         let evt;
         try { evt = JSON.parse(raw.slice(5).trim()); } catch (e) { continue; }
         if (evt.type === 'progress') {
-          el.innerHTML = '<div class="msg-bubble"><span class="agent-progress"></span><span class="msg-cursor"></span></div>';
-          el.querySelector('.agent-progress').textContent =
-            '（' + evt.step + '/5）' + (evt.note || '检索中…') + (evt.hits ? ' · 命中 ' + evt.hits + ' 条' : '');
+          JianjiWorkspace.progress(el, '（' + evt.step + '/5）' + (evt.note || '检索中…') +
+            (evt.hits ? ' · 命中 ' + evt.hits + ' 条' : ''));
           scrollChat();
         } else if (evt.type === 'final') {
           finalData = evt;
@@ -71,21 +65,16 @@ async function aiAgentSend(q) {
       }
     }
     if (!finalData) throw new Error('AI 服务未返回结果');
-    el.innerHTML = '';
     chatMessages.push({ type: 'assistant', content: finalData.reply || '（无文字回复）' });
     saveChatHistory();
     _agentCard(el, finalData.reply, finalData.actions || [], finalData.expectedStates);
     scrollChat();
   } catch (e) {
-    el.innerHTML = '';
-    const msg = document.createElement('div');
-    msg.className = 'msg-bubble';
-    msg.textContent = e.message || 'AI 服务调用失败';
-    el.appendChild(msg);
+    if (!isCurrent()) return;
+    JianjiWorkspace.progress(el, e.name === 'AbortError' ? '请求超时，请重试' : e.message || 'AI 服务调用失败', true);
     scrollChat();
   } finally {
-    agentBusy = false;
-    chatBusy = false;
-    updateSendState();
+    clearTimeout(timer);
+    if (isCurrent()) endChatStream();
   }
 }

@@ -69,22 +69,12 @@ function histText(en) {
 }
 
 function renderHistList() {
-  const list = $('#revList');
   const entries = histEntries();
-  if (entries.length <= 1) {
-    list.innerHTML = '<div class="trash-empty">还没有历史版本<br>编辑保存后会自动留版本</div>';
-    return;
-  }
-  list.innerHTML = '';
-  entries.forEach((en) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'rev-item' + (histSel && histSel.id === en.id ? ' active' : '');
-    b.innerHTML = '<span class="v">' + (en.kind === 'cur' ? '当前版本<span class="cur">正在使用</span>' : histName(en)) + '</span>' +
-      '<div class="t">' + relativeTime(en.time) + ' · ' + en.len + ' 字</div>' +
-      '<div class="src' + (en.src ? '' : ' unknown') + '">' + (en.src ? '来自 ' + esc(en.src) : '来源未记录') + '</div>';
-    b.addEventListener('click', () => selectHistory(en));
-    list.appendChild(b);
+  JianjiWorkspace.revisions($('#revList'), {
+    selected: histSel?.id,
+    items: entries.map(en => ({ id: en.id, current: en.kind === 'cur', name: histName(en),
+      time: relativeTime(en.time), len: en.len, src: en.src })),
+    onSelect(id) { selectHistory(entries.find(en => en.id === id)); },
   });
 }
 
@@ -174,7 +164,7 @@ async function openHistoryModal() {
   histExpanded = {};
   $('#historyModal').hidden = false;
   $('#btnHistRestore').disabled = true;
-  $('#revList').innerHTML = '<div class="trash-empty">加载中…</div>';
+  JianjiWorkspace.toolState($('#revList'));
   JJEd.mountReadonly($('#revPreview'), '加载中…');
   renderHistToolbar(null, null);
   try {
@@ -187,7 +177,8 @@ async function openHistoryModal() {
     selectHistory(histEntries()[Math.min(1, histEntries().length - 1)]);
   } catch (e) {
     if (seq !== histLoadSeq) return; // 迟到的失败同样不能盖掉新一次打开的列表
-    $('#revList').innerHTML = '<div class="trash-empty">加载失败：' + esc(e.message || '') + '</div>';
+    JianjiWorkspace.toolState($('#revList'), '加载失败：' + e.message, openHistoryModal);
+    JJEd.mountReadonly($('#revPreview'), '无法读取版本，请重试');
   }
 }
 

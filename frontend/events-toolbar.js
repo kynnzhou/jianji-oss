@@ -19,7 +19,7 @@ let _insMenu = null;     // 插入菜单
 let _insLine = -1;       // 菜单/按钮当前锚定的行号
 
 function _edOverlayDisabled() {
-  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) return true;
+  if (isMobileLayout()) return true;
   const b = document.getElementById('editorBody');
   return !b || b.className.indexOf('mode-preview') >= 0;
 }

@@ -38,7 +38,7 @@ class _SyncIndicatorState extends ConsumerState<SyncIndicator>
     final conflicts = ref.watch(conflictCountProvider).value ?? 0;
 
     // 相位切换时启停旋转
-    if (status.phase == SyncPhase.syncing) {
+    if (status.phase == SyncPhase.syncing && !MediaQuery.disableAnimationsOf(context)) {
       if (!_spin.isAnimating) _spin.repeat();
     } else if (_spin.isAnimating) {
       _spin.stop();
@@ -53,13 +53,13 @@ class _SyncIndicatorState extends ConsumerState<SyncIndicator>
           child: Icon(Icons.sync, size: 20, color: accent),
         );
       case SyncPhase.offline:
-        child = const Icon(Icons.cloud_off_outlined, size: 20, color: Color(0xFFB45309));
+        child = Icon(Icons.cloud_off_outlined, size: 20, color: scheme.warningInk);
       case SyncPhase.conflict:
         child = _DotWithBadge(color: scheme.error, count: conflicts > 0 ? conflicts : null);
       case SyncPhase.error:
         child = Icon(Icons.error_outline, size: 20, color: scheme.error);
       default:
-        child = Container(width: 10, height: 10, decoration: BoxDecoration(color: const Color(0xFF34C759), shape: BoxShape.circle));
+        child = Container(width: 10, height: 10, decoration: BoxDecoration(color: scheme.successInk, shape: BoxShape.circle));
     }
 
     return Tooltip(
@@ -112,10 +112,10 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final bg = dark ? const Color(0xFF332B14) : const Color(0xFFFFF7E8);
-    final fg = dark ? const Color(0xFFE8C878) : const Color(0xFF8A5A00);
-    final line = dark ? const Color(0xFF4A3D1C) : const Color(0xFFF0E2C8);
+    final scheme = Theme.of(context).colorScheme;
+    final fg = scheme.warningInk;
+    final bg = Color.alphaBlend(fg.withValues(alpha: .07), scheme.surface);
+    final line = fg.withValues(alpha: .2);
     return Material(
       color: bg,
       child: Container(

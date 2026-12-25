@@ -26,7 +26,7 @@ async function openGraph() {
   const count = (data.nodes || []).length + ' 节点 · ' + (data.edges || []).length + ' 连线';
   overlay.innerHTML =
     '<div class="graph-head"><h3>关系图谱</h3>' +
-    '<span style="font-size:11.5px;color:#9aa3b2">' + esc(count) + '</span>' +
+    '<span>' + esc(count) + '</span>' +
     '<button class="icon-btn" id="graphClose" title="关闭 (Esc)"><svg class="ic"><use href="#i-x"/></svg></button></div>' +
     '<div class="graph-canvas"><canvas id="graphCanvas"></canvas>' +
     '<div class="graph-hint">拖拽拨动 · 滚轮缩放 · 单击节点打开笔记 · Esc 关闭</div></div>';
@@ -44,7 +44,10 @@ async function openGraph() {
   });
   const byId = new Map(nodes.map(n => [n.id, n]));
   const edges = (data.edges || []).map(e => ({ a: byId.get(e[0]), b: byId.get(e[1]) })).filter(e => e.a && e.b);
-  graphState = { overlay, canvas, ctx, nodes, edges, raf: 0, scale: 1, tx: 0, ty: 0, drag: null, hover: null, down: null };
+  // Keep live computed styles so theme changes also reach the canvas.
+  const palette = getComputedStyle(canvas.parentElement);
+  const accent = getComputedStyle(overlay.querySelector('#graphClose'));
+  graphState = { palette, accent, overlay, canvas, ctx, nodes, edges, raf: 0, scale: 1, tx: 0, ty: 0, drag: null, hover: null, down: null };
 
   overlay.querySelector('#graphClose').addEventListener('click', closeGraph);
   canvas.addEventListener('mousedown', graphMouseDown);
@@ -65,6 +68,7 @@ function resizeGraphCanvas() {
   graphState.canvas.width = wrap.clientWidth * dpr;
   graphState.canvas.height = wrap.clientHeight * dpr;
   graphState.dpr = dpr;
+  graphDblClick();
 }
 
 function graphToWorld(mx, my) {
@@ -93,6 +97,8 @@ function graphMouseDown(e) {
 function graphMouseMove(e) {
   const g = graphState;
   if (g.drag) {
+    if (Math.hypot(e.clientX - g.down.mx, e.clientY - g.down.my) > 4) g.down.moved = true;
+    if (!g.down.moved) return;
     const w = graphToWorld(e.clientX, e.clientY);
     g.drag.node.x = w.x; g.drag.node.y = w.y;
     g.drag.node.vx = g.drag.node.vy = 0;
@@ -112,34 +118,31 @@ function graphMouseUp(e) {
   const g = graphState;
   if (!g) return;
   // 单击（几乎未移动）节点 → 打开笔记并关闭图谱
-  if (g.down && !g.down.moved && !g.drag) {
-    const w = graphToWorld(e.clientX, e.clientY);
-    const n = graphNodeAt(w.x, w.y);
-    if (n) {
-      closeGraph();
-      openNote(n.id);
-      return;
-    }
-  }
+  const clicked = g.down && !g.down.moved && g.drag?.node;
   g.drag = null;
   g.down = null;
+  if (clicked) { closeGraph(); openNote(clicked.id); }
 }
 
 function graphWheel(e) {
   e.preventDefault();
   const g = graphState;
-  const factor = e.deltaY < 0 ? 1.1 : 0.9;
+  const scale = Math.max(.2, Math.min(4, g.scale * (e.deltaY < 0 ? 1.1 : .9)));
+  const factor = scale / g.scale;
   const rect = g.canvas.getBoundingClientRect();
   const mx = e.clientX - rect.left, my = e.clientY - rect.top;
   // 以鼠标位置为中心缩放
   g.tx = mx - (mx - g.tx) * factor;
   g.ty = my - (my - g.ty) * factor;
-  g.scale = Math.max(0.2, Math.min(4, g.scale * factor));
+  g.scale = scale;
 }
 
 function graphDblClick() {
   const g = graphState;
-  g.scale = 1; g.tx = 0; g.ty = 0;
+  const box = g.canvas.getBoundingClientRect();
+  g.tx = box.width / 2;
+  g.ty = box.height / 2;
+  g.scale = Math.max(.2, Math.min(1, (box.width - 72) / 440, (box.height - 64) / 440));
 }
 
 function closeGraph() {
@@ -184,10 +187,11 @@ function graphLoop() {
   }
   // 绘制
   const ctx = g.ctx, dpr = g.dpr || 1;
+  const ink = g.palette.color, accent = g.accent.color, sun = g.palette.outlineColor;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, g.canvas.width, g.canvas.height);
   ctx.setTransform(dpr * g.scale, 0, 0, dpr * g.scale, dpr * g.tx, dpr * g.ty);
-  ctx.strokeStyle = g.hover ? '#565f73' : '#3a4152';
+  ctx.strokeStyle = g.hover ? accent : g.palette.borderTopColor;
   ctx.lineWidth = 1.5 / g.scale;
   ctx.beginPath();
   for (const e of edges) {
@@ -201,15 +205,15 @@ function graphLoop() {
     const hot = g.hover === n;
     ctx.beginPath();
     ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = hot ? '#8b5cf6' : '#6366f1';
+    ctx.fillStyle = n.id === currentNoteId ? sun : accent;
     ctx.fill();
-    if (hot) { ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 2 / g.scale; ctx.stroke(); }
+    if (hot || n.id === currentNoteId) { ctx.strokeStyle = g.accent.borderTopColor; ctx.lineWidth = 5 / g.scale; ctx.stroke(); }
     // 标签（随缩放保持可读）
-    ctx.fillStyle = hot ? '#eef1f6' : '#c8cdd8';
-    ctx.font = (11 / Math.sqrt(g.scale)).toFixed(1) + 'px sans-serif';
+    ctx.fillStyle = hot ? accent : ink;
+    ctx.font = (14 / Math.sqrt(g.scale)).toFixed(1) + 'px sans-serif';
     ctx.textAlign = 'center';
     const t = n.title.length > 14 ? n.title.slice(0, 13) + '…' : n.title;
-    ctx.fillText(t, n.x, n.y + r + 12 / Math.sqrt(g.scale));
+    ctx.fillText(t, n.x, n.y + r + 19 / Math.sqrt(g.scale));
   }
   g.raf = requestAnimationFrame(graphLoop);
 }

@@ -112,116 +112,29 @@ function svRenderWorkspace() {
   const ws = document.getElementById('svWorkspace');
   const notes = svNotesOf(v);
   const inc = v.include || [];
-  ws.innerHTML =
-    '<div class="sv-head">' +
-      '<button class="ghost-btn sm" id="svBack">← 返回</button>' +
-      '<b></b>' +
-      '<span class="sv-meta"></span>' +
-      '<span style="flex:1"></span>' +
-      '<div class="sv-mode-sw">' +
-        '<button data-sv-mode="board" title="看板（按标签分组）">看板</button>' +
-        '<button data-sv-mode="table" title="表格">表格</button>' +
-      '</div>' +
-      '<button class="ghost-btn sm sv-groupsw" id="svGroupSw" title="表格按标签分组（组头点击可折叠）" hidden>按标签分组</button>' +
-      '<button class="ghost-btn sm" id="svEdit">编辑条件</button>' +
-      '<button class="icon-btn" id="svDelete" title="删除此智能视图" aria-label="删除此智能视图" style="color:var(--danger)"><svg class="ic"><use href="#i-trash"/></svg></button>' +
-    '</div>' +
-    '<div class="sv-body" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>';
-  ws.querySelector('.sv-head b').textContent = v.name;
   const cond = (inc.length ? '含标签：' + inc.map(t => '#' + t).join('、') + (v.match === 'all' ? '（全部）' : '') : '全部笔记') +
     ((v.exclude || []).length ? ' · 排除：' + v.exclude.map(t => '#' + t).join('、') : '') +
     (v.days ? ' · 近 ' + v.days + ' 天' : '') +
     (svSortLabel(v) ? ' · ' + svSortLabel(v) : '');
-  ws.querySelector('.sv-meta').textContent = cond + ' · ' + notes.length + ' 篇';
-  ws.querySelectorAll('.sv-mode-sw button').forEach(b => b.classList.toggle('on', b.dataset.svMode === v.mode));
-  // Round44：表格分组开关（仅表格形态可见；视图定义内持久化）
-  const gsw = ws.querySelector('#svGroupSw');
-  gsw.hidden = v.mode !== 'table';
-  gsw.classList.toggle('on', !!v.group);
-  gsw.addEventListener('click', () => {
-    v.group = v.group ? 0 : 1;
-    svPersist();
-    svRenderWorkspace();
+  const table = v.mode === 'table';
+  const grouped = table && !!v.group;
+  const groups = table && !grouped ? [{ tag: '', rows: notes }] : svGroups(notes, v, !table);
+  const folded = svTableFold[v.id] || (svTableFold[v.id] = new Set());
+  const cols = new Set(groups.map(g => g.tag));
+  const hotTags = table ? [] : allTags().filter(([t]) => !cols.has(t)).sort((a,b) => b[1]-a[1]).slice(0,6).map(([t]) => t);
+  JianjiWorkspace.smart(ws, {
+    name: v.name, meta: cond + ' · ' + notes.length + ' 篇', table, grouped, hotTags, count: notes.length,
+    groups: groups.map(g => ({ tag: g.tag, rows: g.rows.map(n => svRow(n, table)), folded: folded.has(g.tag) })),
+    onOpen(id) { svClose(); openNote(id); },
+    onToggle() { v.group = v.group ? 0 : 1; svPersist(); svRenderWorkspace(); },
+    onFold(tag) { if (folded.has(tag)) folded.delete(tag); else folded.add(tag); svRenderWorkspace(); },
+    onAdd() {
+      if (!hotTags.length) { toast('没有其他标签可加入'); return; }
+      (svTempCols[v.id] = svTempCols[v.id] || []).push(hotTags[0]);
+      svRenderWorkspace();
+    },
+    onRetag(id, from, to) { svDragRetag(id, from, to, v); },
   });
-  const body = ws.querySelector('.sv-body');
-  if (v.mode === 'table') svRenderTable(body, notes, v);
-  else svRenderBoard(body, notes, v);
-}
-
-/* ---------- 看板 ---------- */
-function svRenderBoard(body, notes, v) {
-  const board = document.createElement('div');
-  board.className = 'sv-board';
-  const inc = v.include || [];
-  const cols = inc.concat((svTempCols[svActiveId] || []).filter(t => !inc.includes(t)));
-  const placed = new Set();
-  for (const tag of cols) {
-    const colNotes = notes.filter(n => (n.tags || []).includes(tag) && !placed.has(n.id));
-    colNotes.forEach(n => placed.add(n.id));
-    board.appendChild(svBuildCol(tag, colNotes, v));
-  }
-  // 溢出列：命中筛选但不属于任何列的笔记
-  const rest = notes.filter(n => !placed.has(n.id));
-  if (rest.length) board.appendChild(svBuildCol('', rest, v));
-  // 「＋加入分组」：点选当前未成列的标签临时插列
-  const hotTags = allTags().filter(([t]) => !cols.includes(t)).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const add = document.createElement('button');
-  add.className = 'sv-addcol';
-  add.textContent = '＋ 加入分组';
-  add.title = hotTags.length ? '可选：' + hotTags.map(([t]) => '#' + t).join(' ') : '暂无其他标签';
-  add.addEventListener('click', () => {
-    if (!hotTags.length) { toast('没有其他标签可加入'); return; }
-    const t = hotTags[0][0];
-    (svTempCols[svActiveId] = svTempCols[svActiveId] || []).push(t);
-    svRenderWorkspace();
-  });
-  board.appendChild(add);
-  body.appendChild(board);
-}
-
-function svBuildCol(tag, colNotes, v) {
-  const col = document.createElement('div');
-  col.className = 'sv-col';
-  col.dataset.tag = tag;
-  const hue = tag ? tagHue(tag) : 0;
-  col.innerHTML =
-    '<div class="sv-col-h"><span class="sv-dot" style="background:' + (tag ? 'hsl(' + hue + ',70%,55%)' : 'var(--text-3)') + '"></span>' +
-    '<b></b><span class="sv-cnt">' + colNotes.length + '</span></div>' +
-    '<div class="sv-col-body"></div>';
-  col.querySelector('b').textContent = tag ? '#' + tag : '未分组';
-  const bodyEl = col.querySelector('.sv-col-body');
-  for (const n of colNotes) {
-    const card = document.createElement('div');
-    card.className = 'sv-card';
-    card.draggable = true;
-    card.dataset.noteId = n.id;
-    card.dataset.fromTag = tag;
-    const snippet = String(n.content || '').split('\n').map(l => l.trim())
-      .find(l => l && !/^(```|>|---|\*\*\*|___|#)/.test(l)) || '（空）';
-    card.innerHTML =
-      '<div class="t"></div><div class="s"></div>' +
-      '<div class="m"><span>🕒 ' + relativeTime(n.updatedAt) + '</span>' +
-      (n.pinned ? '<span title="置顶">📌</span>' : '') + '</div>';
-    card.querySelector('.t').textContent = n.title || '无标题笔记';
-    card.querySelector('.s').textContent = snippet.slice(0, 60);
-    card.addEventListener('click', () => { svClose(); openNote(n.id); });
-    card.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', JSON.stringify({ noteId: n.id, fromTag: tag }));
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    bodyEl.appendChild(card);
-  }
-  col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('sv-drop'); });
-  col.addEventListener('dragleave', () => col.classList.remove('sv-drop'));
-  col.addEventListener('drop', (e) => {
-    e.preventDefault();
-    col.classList.remove('sv-drop');
-    let payload = null;
-    try { payload = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (err) { return; }
-    if (!payload || !payload.noteId) return;
-    svDragRetag(payload.noteId, payload.fromTag, tag, v);
-  });
-  return col;
 }
 
 /* 拖卡跨列 = 改标签：移除来源列标签、加入目标列（乐观更新，保存失败由既有 toast 兜底） */

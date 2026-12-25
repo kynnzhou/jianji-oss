@@ -1,95 +1,85 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/relative_time.dart';
 import '../../core/theme.dart';
 import '../../sync/sync_engine.dart';
-import '../auth/providers.dart';
 import '../sync/sync_panel.dart';
 import 'editor_draft.dart';
 
-/// 元信息行（Round36 C 两段保存态）：更新于 X · 本机段 · 同步段 · N 字。
-/// 本机段=防抖/落库窗口（保存中… / 已存本机）；同步段=SyncPhase 四态，
-/// 冲突/失败可点开「同步与恢复」面板。
-class EditorMetaLine extends ConsumerWidget {
-  const EditorMetaLine({super.key, required this.draft});
+/// 完整纸面、紧凑标题和纯正文态共用保存反馈；本机与同步异常可同时处理。
+class EditorMetaLine extends StatelessWidget {
+  const EditorMetaLine({
+    super.key,
+    required this.draft,
+    required this.status,
+    this.compact = false,
+    this.issuesOnly = false,
+  });
 
   final EditorDraft draft;
+  final SyncStatus status;
+  final bool compact;
+  final bool issuesOnly;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dangerText = isDark ? JianjiTokens.darkDanger : JianjiTokens.dangerText;
-    final ok = isDark ? JianjiTokens.darkOk : JianjiTokens.ok;
-    final muted = scheme.onSurfaceVariant;
-
+    final muted = TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant);
+    final parts = <Widget>[
+      if (!compact) Text('更新于 ${draft.updatedAt == 0 ? '刚刚' : relativeTime(draft.updatedAt)}', style: muted),
+      if (!issuesOnly || draft.saveFailed) _local(scheme),
+      if (!compact || status.hasIssue) _sync(context, scheme),
+      if (!compact) Text('${draft.content.text.length} 字', style: muted),
+    ];
+    if (parts.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 5, bottom: 10),
+      padding: compact ? EdgeInsets.zero : const EdgeInsets.only(top: 5, bottom: 10),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         runSpacing: 4,
         children: [
-          ValueListenableBuilder<int>(
-            valueListenable: draft.version,
-            builder: (_, _, _) => Text('更新于 ${draft.updatedAt == 0 ? '刚刚' : relativeTime(draft.updatedAt)}',
-                style: TextStyle(fontSize: JianjiType.caption, color: muted)),
-          ),
-          _dot(scheme),
-          // 本机段：改动是否已安全落到本机库（与网络无关）
-          ValueListenableBuilder<bool>(
-            valueListenable: draft.localSaved,
-            builder: (_, saved, _) => Text(
-              saved ? '已存本机' : '保存中…',
-              style: TextStyle(
-                  fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: saved ? ok : scheme.primary),
-            ),
-          ),
-          _dot(scheme),
-          // 同步段：与服务器的一致性（冲突/失败可点开面板处置）
-          _SyncSegment(dangerText: dangerText, muted: muted),
-          _dot(scheme),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: draft.content,
-            builder: (_, v, _) => Text('${v.text.length} 字',
-                style: TextStyle(fontSize: JianjiType.caption, color: muted)),
-          ),
+          for (var i = 0; i < parts.length; i++) ...[if (i != 0) _dot(scheme), parts[i]],
         ],
       ),
     );
   }
-}
 
-class _SyncSegment extends ConsumerWidget {
-  const _SyncSegment({required this.dangerText, required this.muted});
+  Widget _local(ColorScheme scheme) {
+    final saved = draft.localSaved.value;
+    if (draft.saveFailed) {
+      return Tooltip(message: '本机保存失败，请先复制保留内容，点按重试', child: _segment('保存失败 · 重试', scheme.error, draft.save));
+    }
+    return _segment(saved ? '已存本机' : '保存中…', saved ? scheme.successInk : scheme.primary, null);
+  }
 
-  final Color dangerText;
-  final Color muted;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final phase = ref.watch(syncStatusProvider).value?.phase ?? SyncPhase.idle;
-    final (label, color, tap) = switch (phase) {
-      SyncPhase.syncing => ('同步中', scheme.primary, null),
-      SyncPhase.offline => ('待同步', scheme.primary, () => SyncPanel.show(context)),
-      SyncPhase.conflict => ('有冲突', dangerText, () => SyncPanel.show(context)),
-      SyncPhase.error => ('同步失败', dangerText, () => SyncPanel.show(context)),
-      SyncPhase.idle => ('已同步', muted, null),
+  Widget _sync(BuildContext context, ColorScheme scheme) {
+    final (label, color) = switch (status.phase) {
+      SyncPhase.syncing => ('同步中', scheme.primary),
+      SyncPhase.offline => ('待同步', scheme.primary),
+      SyncPhase.conflict => ('有冲突', scheme.error),
+      SyncPhase.error => ('同步失败', scheme.error),
+      SyncPhase.idle => ('已同步', scheme.onSurfaceVariant),
     };
-    final text = Text(label,
-        style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: color));
-    if (tap == null) return text;
-    return GestureDetector(onTap: tap, behavior: HitTestBehavior.opaque, child: text);
+    return _segment(label, color, status.hasIssue ? () => SyncPanel.show(context) : null);
+  }
+
+  Widget _segment(String label, Color color, VoidCallback? onTap) {
+    final text = Text(
+      label,
+      style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: color),
+    );
+    if (onTap == null) return text;
+    return Semantics(
+      button: true,
+      liveRegion: true,
+      child: InkWell(onTap: onTap, child: text),
+    );
   }
 }
 
 Widget _dot(ColorScheme scheme) => Container(
-      width: 3,
-      height: 3,
-      margin: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-        shape: BoxShape.circle,
-      ),
-    );
+  width: 3,
+  height: 3,
+  margin: const EdgeInsets.symmetric(horizontal: 6),
+  decoration: BoxDecoration(color: scheme.onSurfaceVariant.withValues(alpha: 0.7), shape: BoxShape.circle),
+);

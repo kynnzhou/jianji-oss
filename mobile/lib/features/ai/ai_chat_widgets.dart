@@ -124,8 +124,7 @@ class AiMessageBubble extends StatelessWidget {
       );
     }
     if (message.role == 'error') {
-      final isDark = Theme.of(context).brightness == Brightness.dark;
-      final dangerText = isDark ? JianjiTokens.darkDanger : JianjiTokens.dangerText;
+      final dangerText = scheme.error;
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),

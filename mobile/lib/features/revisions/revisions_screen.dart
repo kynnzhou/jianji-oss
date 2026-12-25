@@ -120,7 +120,7 @@ class _RevisionsScreenState extends ConsumerState<RevisionsScreen> {
                   Expanded(
                     child: SingleChildScrollView(
                       child: SelectableText(_preview!.content.isEmpty ? '（空）' : _preview!.content,
-                          style: const TextStyle(fontSize: 13, height: 1.6)),
+                          style: const TextStyle(fontSize: 14, height: 1.8, letterSpacing: .28)),
                     ),
                   ),
                 ],
@@ -163,13 +163,13 @@ class _RevCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Material(
         color: scheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               border: Border(left: BorderSide(color: selected ? scheme.primary : Colors.transparent, width: 3)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
@@ -188,7 +188,7 @@ class _RevCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
                         decoration: BoxDecoration(
-                          color: scheme.primary.withValues(alpha: 0.10),
+                          color: scheme.primaryContainer,
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text('当前预览',
@@ -221,7 +221,7 @@ class _RevCard extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(34),
                           padding: EdgeInsets.zero,
-                          backgroundColor: scheme.primary.withValues(alpha: 0.10),
+                          backgroundColor: scheme.primaryContainer,
                           foregroundColor: scheme.primary,
                           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                         ),

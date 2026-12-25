@@ -130,8 +130,8 @@ function wiringChecks() {
   const entryJs = text('ai-entry.js');
   assert.ok(entryJs.includes('noteAiExcluded(currentNote())') && entryJs.includes('el.hidden = off || noteOff'),
     '格式条 AI 改写入口必须在 applyAiEntryState 里按「当前笔记不参与 AI」隐藏');
-  // 6. 列表行的标记来自 aiExcludedMarkHtml（noteRowInnerHtml 是列表行单一数据源）；多选工具条有开关
-  assert.match(renderJs, /function noteRowInnerHtml\(n, showNbName\) \{[\s\S]*?aiExcludedMarkHtml\(n\)/);
+  // 6. 列表行的标记来自 aiExcludedMark（noteRowData 是列表行单一数据源）；多选工具条有开关
+  assert.match(renderJs, /function noteRowData\(n, showNbName, search = false\) \{[\s\S]*?aiExcludedMark\(n\)/);
   assert.match(renderJs, /function buildSelBar\(\) \{[\s\S]*?data-a="ai"[\s\S]*?selAiExcludeLabel\(\[\.\.\.selIds\]\)/);
 
   // 7. 版本历史：差异算法只住在 history-diff.js；弹窗逻辑只住在 history.js
@@ -159,7 +159,7 @@ function wiringChecks() {
   assert.match(text('note-sync.js'), /client: 'web'/);
 
   // 10. index.html：四个新模块入列且顺序正确；挂载点齐全
-  const indexHtml = text('index.html');
+  const indexHtml = require('./_fixture.cjs').settingsMarkup();
   const at = (name) => {
     const i = indexHtml.indexOf(`<script src="${name}"></script>`);
     assert.ok(i > 0, `index.html 必须入列加载 ${name}`);

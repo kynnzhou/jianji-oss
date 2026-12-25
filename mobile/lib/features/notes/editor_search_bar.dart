@@ -2,55 +2,19 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/note_search_navigation.dart';
-import '../../core/search_terms.dart';
 import 'editor_outline_sheet.dart';
+import 'editor_text_controller.dart';
 
-/// 带搜索关键词高亮的文本控制器（复用 core/search_terms.dart 单源词表）。
-class SearchHighlightController extends TextEditingController {
-  String? _query;
-  String? _scope;
-
-  void setSearch(String? query, String? scope) {
-    final nextQ = (query == null || query.trim().isEmpty) ? null : query.trim();
-    final nextS = scope ?? 'all';
-    if (_query == nextQ && _scope == nextS) return;
-    _query = nextQ;
-    _scope = nextS;
-    notifyListeners();
-  }
-
-  @override
-  TextSpan buildTextSpan({required BuildContext context, TextStyle? style, required bool withComposing}) {
-    final text = value.text;
-    final q = _query;
-    if (q == null || text.isEmpty) return TextSpan(style: style, text: text);
-    final pattern = searchTermsPattern(q);
-    if (pattern == null) return TextSpan(style: style, text: text);
-    final scheme = Theme.of(context).colorScheme;
-    final spans = <TextSpan>[];
-    var cursor = 0;
-    for (final m in pattern.allMatches(text)) {
-      if (m.start > cursor) spans.add(TextSpan(text: text.substring(cursor, m.start)));
-      spans.add(TextSpan(
-        text: text.substring(m.start, m.end),
-        style: TextStyle(backgroundColor: scheme.primary.withValues(alpha: 0.18), color: scheme.primary, fontWeight: FontWeight.w600),
-      ));
-      cursor = m.end;
-    }
-    if (cursor < text.length) spans.add(TextSpan(text: text.substring(cursor)));
-    return TextSpan(style: style, children: spans);
-  }
-}
+export 'editor_text_controller.dart';
 
 /// Round60 章节大纲与正文搜索定位控制器（编辑态与预览态共用）。
 class EditorNavController extends ChangeNotifier {
   EditorNavController(this.content) {
     content.addListener(_onContentChanged);
-    searchBody.addListener(_onSearchBodyChanged);
   }
 
-  final TextEditingController content;
-  final SearchHighlightController searchBody = SearchHighlightController();
+  // 定位只改变高亮，不切换控制器；插入、撤销与输入法始终使用同一选区。
+  final SearchHighlightController content;
   final ScrollController scroll = ScrollController();
 
   NoteSearchNavigation? _nav;
@@ -58,7 +22,6 @@ class EditorNavController extends ChangeNotifier {
   String _lastBody = '';
   String _lastTitle = '';
   List<String> _lastTags = const [];
-  bool _syncing = false;
 
   NoteSearchNavigation? get nav => _nav;
   int? get selectedLine => _selectedLine;
@@ -70,21 +33,11 @@ class EditorNavController extends ChangeNotifier {
     _lastTags = List<String>.from(tags);
     if (query == null || query.trim().isEmpty) return;
     _nav = NoteSearchNavigation(query: query.trim(), scope: scope ?? 'all', body: body, title: title, tags: tags);
-    _syncing = true;
-    searchBody.text = body;
-    searchBody.setSearch(query, scope);
-    _syncing = false;
+    // 初次定位可以先收到命中原文。已有相同正文时不要重置选区和输入法组合区。
+    if (content.text != body) content.text = body;
+    content.setSearch(query, scope);
     _scrollToCurrent(body);
     notifyListeners();
-  }
-
-  void _onSearchBodyChanged() {
-    if (_syncing || _nav == null) return;
-    if (content.text != searchBody.text) {
-      _syncing = true;
-      content.text = searchBody.text;
-      _syncing = false;
-    }
   }
 
   void _onContentChanged() {
@@ -92,13 +45,6 @@ class EditorNavController extends ChangeNotifier {
     if (body == _lastBody) return;
     _lastBody = body;
     if (_nav == null) return;
-    if (searchBody.text != body) {
-      _syncing = true;
-      final sel = searchBody.selection;
-      searchBody.text = body;
-      if (sel.isValid && sel.end <= body.length) searchBody.selection = sel;
-      _syncing = false;
-    }
     _nav = _nav!.refresh(body: body, title: _lastTitle, tags: _lastTags);
     notifyListeners();
   }
@@ -133,7 +79,7 @@ class EditorNavController extends ChangeNotifier {
   void clear() {
     _nav = null;
     _selectedLine = null;
-    searchBody.setSearch(null, null);
+    content.setSearch(null, null);
     notifyListeners();
   }
 
@@ -154,8 +100,6 @@ class EditorNavController extends ChangeNotifier {
   @override
   void dispose() {
     content.removeListener(_onContentChanged);
-    searchBody.removeListener(_onSearchBodyChanged);
-    searchBody.dispose();
     scroll.dispose();
     super.dispose();
   }
@@ -178,6 +122,19 @@ class EditorSearchNavBar extends StatelessWidget {
     required this.onReturn,
     required this.onClear,
   });
+
+  static Widget forController(EditorNavController controller) => ListenableBuilder(
+    listenable: controller,
+    builder: (_, _) => controller.hasNav
+        ? EditorSearchNavBar(
+            nav: controller.nav!,
+            onPrev: () => controller.step(-1),
+            onNext: () => controller.step(1),
+            onReturn: controller.returnToHit,
+            onClear: controller.clear,
+          )
+        : const SizedBox.shrink(),
+  );
 
   final NoteSearchNavigation nav;
   final VoidCallback onPrev;

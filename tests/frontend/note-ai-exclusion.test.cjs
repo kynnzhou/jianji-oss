@@ -2,7 +2,7 @@
 
 /* Round51 守卫③（真实浏览器，本机 Edge 无头）：单篇「不参与 AI」的前端——四个入口、一处写入、界面联动说实话。
  * 页面 = 真实 index.html + 真实 CSS，真实加载 shared.js / events-status.js / ai-entry.js / ai-exclusion.js /
- * events-selection.js（右键菜单、多选状态都是真的），外加 render.js 里逐字截出的 buildSelBar / noteRowInnerHtml；
+ * events-selection.js（右键菜单、多选状态都是真的），外加 render.js 里逐字截出的 buildSelBar / noteRowData；
  * 整页重渲染只保留「重画列表 + renderAiExclusion」。apiFetch 换成记录调用的桩。
  * 钉住的不变量：
  *  1. 写入口只有一种请求：PUT /api/notes/{id}/ai-excluded { excluded }——右键 /「更多」/ 多选工具条 / AI 面板「恢复参与」都走它；
@@ -17,11 +17,11 @@ const { buildPage, fnSource, withPage, until } = require('./_fixture.cjs');
 
 const LOAD = ['shared.js', 'events-status.js', 'ai-entry.js', 'ai-exclusion.js', 'events-selection.js'];
 const extra = [
-  fnSource('frontend/render.js', 'function buildSelBar() {', '// 单行列表项的内层 HTML'),
-  fnSource('frontend/render.js', 'function noteRowInnerHtml(n, showNbName) {', '// 列表行事件改委托'),
+  fnSource('frontend/render.js', 'function buildSelBar() {', '// 单行列表项（'),
+  fnSource('frontend/render.js', 'function noteRowData(n, showNbName, search = false) {', '// 列表行事件改委托'),
   // 真实的换笔记路径：openNote → renderEditor → renderAiExclusion（切笔记不经 renderAll）
   fnSource('frontend/render.js', 'function renderEditor() {', '\nfunction syncPause(ms)'),
-  fnSource('frontend/render.js', 'function openNote(id, hlQuery) {', 'function addNote() {'),
+  fnSource('frontend/render.js', 'function openNote(id, hlQuery) {', '\n}\n') + '\n}',
 ].join('\n');
 
 /* 页面里的桩与状态（在浏览器里执行，不能引用 Node 这边的变量） */
@@ -29,16 +29,10 @@ function setup() {
   const mk = (id, title) => ({ id, title, content: '正文 ' + id, notebookId: 'nb', tags: [], pinned: false, updatedAt: 1, createdAt: 1 });
   function renderNotes() {
     const list = document.getElementById('noteList');
-    list.innerHTML = '';
-    if (selIds.size) list.appendChild(buildSelBar());
-    for (const n of window.state.notes) {
-      const el = document.createElement('button');
-      el.className = 'note-item' + (n.id === window.currentNoteId ? ' active' : '') + (selIds.size ? ' with-cb' : '');
-      el.setAttribute('data-id', n.id);
-      el.draggable = !selIds.size;
-      el.innerHTML = noteRowInnerHtml(n, false);
-      list.appendChild(el);
-    }
+    list.querySelector('.selbar')?.remove();
+    JianjiWorkspace.notes(list,{rows:window.state.notes.map(n => noteRowData(n,false)),
+      current:window.currentNoteId, selecting:!!selIds.size, selected:new Set(selIds)});
+    if (selIds.size) list.prepend(buildSelBar());
   }
   window.__all = []; // 全程发过的请求（种类），最后核对「只有一种写请求」
   window.__failPuts = 0; // 接下来这么多个 PUT 失败
@@ -122,7 +116,7 @@ const ON = Object.assign({}, BASE, { marked: ['a'], markText: '不参与 AI', as
 
 async function browserChecks() {
   await withPage(buildPage({ load: LOAD, init, extra }), 'note-ai-exclusion', async (page) => {
-    await page.waitForFunction(() => typeof setAiExcluded === 'function' && typeof noteRowInnerHtml === 'function');
+    await page.waitForFunction(() => typeof setAiExcluded === 'function' && typeof noteRowData === 'function');
     await prop(page, 'renderAll(); bindContextMenus();');
     assert.deepEqual(await snap(page), OFF, '没设过的笔记：入口照常、无标记');
     assert.deepEqual(await prop(page, `[!!document.querySelector('#btnAiExclude svg use[href="#i-shield"]'),

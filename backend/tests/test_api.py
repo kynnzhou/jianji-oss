@@ -461,20 +461,27 @@ class TestStaticRoot(unittest.TestCase):
         # Round68：admin-registration.js 由 admin.html（控制台「注册」栏）挂载，同理；auth-registration.js
         # 是登录卡片上的，挂在 index.html 里
         # 2026-12-25 湖山界面：admin-details.js（用户详情抽屉，自 admin.js 拆出）由 admin.html 挂载，同理
+        # 2026-12-25 R74–R76 Vue 渐进迁移：vendor/jianji-ui/workspace.js 由 index.html 挂载，admin.js 由 admin.html 挂载
         # Round28 W1：vendor/katex/（公式渲染）与 Round31 W2 新模块一并计入磁盘清单
         on_disk = sorted([p.name for p in root.glob("*.js") if p.name not in ("sw.js", "share.js", "admin.js", "mobile.js", "admin-registration.js", "admin-details.js")] +
                          ["vendor/" + p.name for p in (root / "vendor").glob("*.js")] +
+                         ["vendor/jianji-ui/" + p.name for p in (root / "vendor" / "jianji-ui").glob("*.js") if p.name != "admin.js"] +
                          ["vendor/katex/" + p.name for p in (root / "vendor" / "katex").glob("*.js")])
         self.assertEqual(sorted(listed), on_disk,
                          f"index.html 挂载的脚本与磁盘 .js 不一致：挂载={sorted(listed)} 磁盘={on_disk}")
         # 登记为「控制台专属」的脚本必须真的挂在 admin.html 上——排除元组不能变成漏挂的掩护
         admin_html = (root / "admin.html").read_text(encoding="utf-8")
-        for page_script in ("admin.js", "admin-registration.js", "admin-details.js"):
+        for page_script in ("admin.js", "admin-registration.js", "admin-details.js", "vendor/jianji-ui/admin.js"):
             self.assertIn(f'<script src="{page_script}"', admin_html, f"admin.html 必须挂载 {page_script}")
+        self.assertNotIn("vendor/jianji-ui/workspace.js", admin_html, "admin.html 不得引入工作区 Vue 包")
+        for single_page in ("share.html", "mobile.html"):
+            page_html = (root / single_page).read_text(encoding="utf-8")
+            self.assertNotIn("vendor/jianji-ui/", page_html, f"{single_page} 不得引入 Vue 包")
         self.assertEqual(listed[0], "boot.js", "主题预置必须在 head 最先同步加载（防暗色白闪）")
         self.assertEqual(listed[1], "vendor/hljs.min.js", "本地库先于应用脚本加载（core.js 在其后面第一位）")
         self.assertEqual(listed[2], "vendor/katex/katex.min.js", "KaTeX 本地库在 shared.js 之前（katexEnhance 可选依赖）")
-        self.assertEqual(listed[3], "shared.js", "跨页单源原语（R7 审计 D3-002）先于 core.js")
+        self.assertEqual(listed[3], "vendor/jianji-ui/workspace.js", "工作区 Vue 界面包（R74–R76）在 shared.js 之前加载")
+        self.assertEqual(listed[4], "shared.js", "跨页单源原语（R7 审计 D3-002）先于 core.js")
         # 2026-11 安全专项修复：公式/图表增强自 shared.js 拆出（单文件 300 行上限），必须紧跟其后
         self.assertEqual(listed[listed.index("shared.js") + 1], "markdown-extras.js",
                          "markdown-extras.js 依赖 shared.js 的 esc，必须紧随其后加载")

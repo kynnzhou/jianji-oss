@@ -14,8 +14,8 @@ const assert = require('node:assert/strict');
 const { fe, src, fnSource, buildPage, withPage } = require('./_fixture.cjs');
 
 function wiringChecks() {
-  const core = fe('core.js'), render = fe('render.js');
-  const all = ['shared.js', 'core.js', 'store.js', 'render.js', 'events-list.js', 'events-selection.js',
+  const core = fe('core.js'), render = fe('render.js') + fe('note-preview.js');
+  const all = ['shared.js', 'core.js', 'store.js', 'note-preview.js', 'render.js', 'events-list.js', 'events-selection.js',
     'events-panels.js', 'events-status.js', 'events-toolbar.js', 'events-settings.js', 'events-modals.js',
     'history.js', 'history-diff.js', 'ai-exclusion.js', 'ai-instructions.js'].map(fe).join('\n');
   for (const name of ['searchTerms', 'searchTermsRegExp', 'noteMatchesTerms']) {
@@ -106,7 +106,7 @@ function setup() {
 const init = '(' + setup.toString() + ')();';
 
 async function browserChecks() {
-  await withPage(buildPage({ load: ['shared.js', 'core.js', 'render.js'], init, bare: true }), 'search-terms', async (page) => {
+  await withPage(buildPage({ load: ['shared.js', 'core.js', 'note-preview.js', 'render.js'], init, bare: true }), 'search-terms', async (page) => {
     await page.waitForFunction(() => typeof hl === 'function' && typeof applySearchHighlights === 'function');
     const out = await page.evaluate(() => ({
       multi: hl('项目 预算', '项目的预算 & 计划'),

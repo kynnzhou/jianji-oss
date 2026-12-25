@@ -19,6 +19,17 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g,
 const fe = (f) => read(path.join('frontend', f));
 const src = (f) => read(f);
 
+// 旧的静态结构守卫与两个不启动业务脚本的表单夹具，直接读取实际 SFC 的模板，不复制文案。
+function settingsMarkup() {
+  const template = name => src(`web/workspace/Settings${name}.vue`).split('<template>')[1].split('</template>')[0];
+  const center = template('Center').replace(/<Settings(\w+) [^>]*\/>/g, (_, name) => {
+    if (name === 'Tabs') return '';
+    const pane = template(name);
+    return pane.replace(':hidden="!active"', name === 'Security' ? '' : 'hidden');
+  });
+  return fe('index.html').replace(/(id="userManageModal" hidden>)/, (_, open) => open + center);
+}
+
 /* 取某个源码文件里一个顶层函数的源码（head 起、nextMarker 止） */
 function fnSource(file, head, nextMarker) {
   const code = read(file);
@@ -51,6 +62,7 @@ function apiFetch(p, opts) {
  *   bare：true = 不注入 COMMON 桩。要整份加载 core.js / render.js 时必须用（它们自己声明 $、searchHLMarks，
  *         和桩里的同名声明冲突，整份脚本会以「Identifier has already been declared」拒绝执行）。 */
 function buildPage({ load, init, extra, bare = false }) {
+  load = ['vendor/jianji-ui/workspace.js', ...load];
   const indexHtml = fe('index.html');
   const abs = (p) => 'file:///' + path.join(root, 'frontend', p).replace(/\\/g, '/');
   const missing = load.filter((name) => !indexHtml.includes(`<script src="${name}"></script>`));
@@ -135,4 +147,4 @@ async function openRealPage(browser, origin, respond, opts) {
   return { context, page, calls, errors };
 }
 
-module.exports = { fe, src, fnSource, buildPage, withPage, until, openRealPage, REAL_HOST };
+module.exports = { settingsMarkup, fe, src, fnSource, buildPage, withPage, until, openRealPage, REAL_HOST };

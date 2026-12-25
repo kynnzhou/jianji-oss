@@ -121,7 +121,7 @@ class PendingSubmittedPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final ok = Theme.of(context).brightness == Brightness.dark ? JianjiTokens.darkOk : JianjiTokens.ok;
+    final ok = scheme.successInk;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
       child: Column(children: [

@@ -342,13 +342,13 @@ async function resilience() {
 /* ---------- 源码层：接线、与设计稿一致、前后端错误码对得上 ---------- */
 function sourceInvariants() {
   // 脚本入列在 users.js 之后（用到它的 INVITE_TOKEN / authBusy），并被 SW 预缓存
-  const html = fe('index.html');
+  const html = fe('index.html') + src('web/workspace/AuthCard.vue');
   assert.ok(/<script src="users\.js"><\/script>\s*<script src="auth-registration\.js"><\/script>/.test(html), 'auth-registration.js 必须紧跟在 users.js 之后加载');
   const sw = fe('sw.js');
   for (const f of ['/auth-registration.js', '/admin-registration.js']) assert.ok(sw.includes(`'${f}'`), `sw.js 预缓存清单缺少 ${f}`);
   // users.js 只留转交：注册提交与登录失败的处理不在那里重复实现
   const users = fe('users.js');
-  assert.ok(/async function handleAuthRegister\(\) \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*await submitRegistration\(\);/.test(users), 'handleAuthRegister 只转交给 submitRegistration');
+  assert.ok(/async function handleAuthRegister\(\) \{\s*(?:\/\/[^\n]*\n\s*)*await submitRegistration\(\);\s*\}/.test(users), 'handleAuthRegister 只转交给 submitRegistration');
   assert.ok(!/创建失败：/.test(users), '「创建失败：」的拼接只在 auth-registration.js 一处');
   // 与设计稿逐字一致（design/round68-auth-register.html）
   const draft = src('design/round68-auth-register.html');

@@ -4,11 +4,38 @@
  * 服务端把问答/动手/改写/摘要/周报/转写整理的生效上游收口在 _chat_cfg_for——
  * 本卡只负责读写 /api/ai/personal 与界面态；语音/OCR/语义检索不受本卡影响。
  * Key 永不回传明文（只回掩码），保存语义与全局卡一致：留空 = 不修改。
- * 挂钩：openChatSettings → renderAiPersonal()；saveChatSettings → collectAiPersonal()。
+ * 挂钩：acSwitchTab → loadAiSettingsTab()；saveChatSettings → collectAiPersonal()。
  * ========================================================================= */
 'use strict';
 
 let _aiPersonalLoaded = null; // 打开设置时的快照：只提交真正改过的字段（审计少留痕）
+
+// 设置抽屉的所有入口共用一次表单回填；切换分类不覆盖未保存的输入。
+let aiVisit = null;
+function beginSettingsVisit() {
+  aiVisit = null;
+  _aiPersonalLoaded = null;
+  loadAiPrefs.request = null;
+  for (const el of document.querySelectorAll('#acAi input[type=password], #aiPersonalBaseUrl, #aiPersonalModel')) el.value = '';
+  $('#aiPersonalMode').value = 'global';
+  _syncAiPersonalFields();
+}
+async function loadAiSettingsTab() {
+  if (aiVisit) return;
+  const visit = aiVisit = Symbol();
+  const panel = $('#acAi');
+  panel.setAttribute('aria-busy', 'true');
+  panel.inert = true;
+  $('#aiPersonalMeta').textContent = '个人 AI 服务状态读取中…';
+  try {
+    await Promise.all([loadAiServerConfig(), loadAiPrefs(), renderAiPersonal(visit)]);
+  } finally {
+    if (visit === aiVisit) {
+      panel.inert = false;
+      panel.removeAttribute('aria-busy');
+    }
+  }
+}
 
 function _aiPersonalMetaEl() { return document.getElementById('aiPersonalMeta'); }
 
@@ -21,12 +48,13 @@ function _syncAiPersonalFields() {
   if (testRow) testRow.hidden = !custom;
 }
 
-async function renderAiPersonal() {
+async function renderAiPersonal(visit) {
   const mode = document.getElementById('aiPersonalMode');
   const meta = _aiPersonalMetaEl();
   if (!mode || !meta) return;
   try {
     const d = await apiFetch('/api/ai/personal');
+    if (visit !== aiVisit) return;
     _aiPersonalLoaded = d;
     mode.value = d.mode === 'custom' ? 'custom' : 'global';
     const base = document.getElementById('aiPersonalBaseUrl');
@@ -53,7 +81,10 @@ async function renderAiPersonal() {
       meta.textContent = '当前跟随管理员共享服务' + (d.keySet ? '（个人配置已保留，可随时切回）' : '');
     }
   } catch (e) {
+    if (visit !== aiVisit) return;
     _aiPersonalLoaded = null;
+    mode.value = 'global';
+    _syncAiPersonalFields();
     meta.className = 'modal-info';
     meta.textContent = '个人 AI 服务状态读取失败：' + (e.message || '网络异常');
   }

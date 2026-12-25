@@ -90,7 +90,7 @@ class _ShareSheetBodyState extends State<ShareSheetBody> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Text('公开分享', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+              child: Text('公开分享', style: Theme.of(context).textTheme.titleLarge),
             ),
             if (_loading)
               const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))

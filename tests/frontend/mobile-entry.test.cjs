@@ -10,9 +10,9 @@ const { fe, fnSource, buildPage, withPage, until } = require('./_fixture.cjs');
 
 async function main() {
   // ---- 接线（文本锚点）----
-  const html = fe('index.html');
+  const html = require('./_fixture.cjs').settingsMarkup();
   const order = (a, b) => html.indexOf(a) !== -1 && html.indexOf(a) < html.indexOf(b);
-  assert.ok(order('<div class="ac-pane settings-pane" id="acAbout" hidden>', '<section class="settings-card" id="mobileEntryCard">'), '卡片在「关于与更新」页里');
+  assert.ok(order('<div class="ac-pane settings-pane" id="acAbout" hidden', '<section class="settings-card" id="mobileEntryCard">'), '卡片在「关于与更新」页里');
   assert.ok(order('id="updVerifyHint"', '<section class="settings-card" id="mobileEntryCard">'), '卡片排在「当前版本」之后');
   assert.ok(order('<script src="vendor/qrcode-generator.js"></script>', '<script src="mobile-entry.js"></script>'), '二维码库先于画码脚本');
   assert.ok(order('<script src="shared.js"></script>', '<script src="mobile-entry.js"></script>'), '发布页地址来自 shared.js');

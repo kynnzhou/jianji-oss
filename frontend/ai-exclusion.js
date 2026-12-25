@@ -35,22 +35,14 @@ function selAiExcludeLabel(ids) {
   return allAiExcluded(ids) ? '恢复参与 AI' : '不参与 AI';
 }
 
-// 列表行上的标记：图标 + 文字，不裸用图标（noteRowInnerHtml 的单一数据源在 render.js，这里只出这一段）
-function aiExcludedMarkHtml(n) {
-  if (noteSelfAiExcluded(n)) {
-    return '<span class="no-ai-mark" title="不参与 AI：不会发给 AI，外部应用也读不到"><svg class="ic"><use href="#i-shield"/></svg>不参与 AI</span>';
-  }
-  if (noteAiExcluded(n)) {
-    return '<span class="no-ai-mark" title="所在笔记本已设为不参与 AI"><svg class="ic"><use href="#i-shield"/></svg>随本不参与 AI</span>';
-  }
-  return '';
+// 笔记与笔记本只输出文字和提示，由 PrivacyMark 统一绘制护盾。
+function aiExcludedMark(n) {
+  if (noteSelfAiExcluded(n)) return {text:'不参与 AI', title:'不参与 AI：不会发给 AI，外部应用也读不到'};
+  if (noteAiExcluded(n)) return {text:'随本不参与 AI', title:'所在笔记本已设为不参与 AI'};
+  return null;
 }
-
-// 笔记本栏护盾标记（整本不参与 AI）
-function notebookAiExcludedMarkHtml(nb) {
-  return notebookAiExcluded(nb)
-    ? '<span class="nb-noai-mark" title="整本不参与 AI：问答、摘要、语义检索与外部应用均不会读取"><svg class="ic"><use href="#i-shield"/></svg>不参与 AI</span>'
-    : '';
+function notebookAiExcludedMark(nb) {
+  return notebookAiExcluded(nb) ? {text:'不参与 AI', title:'整本不参与 AI：问答、摘要、语义检索与外部应用均不会读取'} : null;
 }
 
 // 笔记本级「不参与 AI」开关：成功后就地更新笔记本对象并提示可撤销

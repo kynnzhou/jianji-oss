@@ -6,16 +6,16 @@
 // 运行：node tests/frontend/access-hint.test.cjs
 
 const assert = require('node:assert/strict');
-const { fe, fnSource, buildPage, withPage, until } = require('./_fixture.cjs');
+const { fe, src, fnSource, buildPage, withPage, until } = require('./_fixture.cjs');
 
 async function main() {
   // ---- 接线（文本锚点）----
-  const html = fe('index.html');
+  const html = require('./_fixture.cjs').settingsMarkup() + src('web/workspace/AuthCard.vue');
   const order = (a, b) => html.indexOf(a) !== -1 && html.indexOf(a) < html.indexOf(b);
   assert.ok(order('<script src="access-hint.js"></script>', '<script src="access-guide.js"></script>'), '指引弹窗在提醒之后加载（用到它的关闭函数）');
   assert.ok(order('<script src="shared.js"></script>', '<script src="access-hint.js"></script>'), '指引文案用到 shared.js 的 esc');
   assert.ok(order('<div class="http-banner" id="httpBanner" role="status" hidden></div>', '<div class="app chat-hidden" id="app">'), '提示条是 #app 的前一个兄弟节点');
-  assert.ok(order('<div class="auth-hint" id="authHint" role="note" hidden>', '<div id="authLoginView">'), '提醒条在登录输入框上方');
+  assert.ok(order('<div class="auth-hint" id="authHint" role="note" hidden>', '<div id="authLoginView"'), '提醒条在登录输入框上方');
   assert.ok(html.includes('id="btnAccessDoc" href="https://github.com/kynnzhou/jianji-oss/blob/main/docs/https.md" target="_blank" rel="noopener noreferrer"'), '完整说明：公开仓文档，新标签页打开且不带来源');
   assert.ok(fe('users.js').includes("name === 'security' && typeof accessHintOnTabShown === 'function') accessHintOnTabShown()"), '切到「账号与安全」要重取判定');
   const escChain = fnSource('frontend/events.js', "else if (!$('#importModal').hidden) closeImportCenter();", "else if (!$('#userManageModal').hidden)");

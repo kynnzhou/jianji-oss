@@ -156,7 +156,7 @@ function ctxOpen(items, x, y, trigger = document.activeElement) {
   function show(options, parentIndex) {
     menu.replaceChildren();
     back = parentIndex == null ? null : () => show(items);
-    if (back) options = [{ label: '返回上一级', back }, ...options];
+    if (back) options = [{ icon: 'chevron-left', label: '返回上一级', back }, ...options];
     options.forEach((it, i) => {
       if (it === '-') {
         menu.appendChild(document.createElement('div')).className = 'ctx-sep';
@@ -166,6 +166,7 @@ function ctxOpen(items, x, y, trigger = document.activeElement) {
       row.type = 'button';
       row.className = 'ctx-it' + (it.danger ? ' danger' : '');
       row.textContent = it.label;
+      if (it.icon) row.insertAdjacentHTML('afterbegin', `<svg class="ic" aria-hidden="true"><use href="#i-${esc(it.icon)}"/></svg>`);
       if (it.children) {
         row.disabled = !it.children.length;
         row.insertAdjacentHTML('beforeend', '<svg class="ic ic-in" aria-hidden="true"><use href="#i-chevron-right"/></svg>');
@@ -226,8 +227,8 @@ function openNoteActions(id, x, y, trigger) {
     const note = noteById(id);
     if (!note) { toast('这篇笔记已不在列表中'); return; }
     ctxOpen([
-      { label: '打开', fn: () => openListNote(note.id) },
-      { label: note.pinned ? '取消置顶' : '置顶', fn: async () => {
+      { icon: 'note', label: '打开', fn: () => openListNote(note.id) },
+      { icon: 'pin', label: note.pinned ? '取消置顶' : '置顶', fn: async () => {
           try {
             await apiFetch('/api/notes/' + note.id + '/pin', { method: 'PUT', body: { pinned: !note.pinned } });
             note.pinned = !note.pinned;
@@ -235,12 +236,12 @@ function openNoteActions(id, x, y, trigger) {
           } catch (err) { toast(err.message || '操作失败'); }
         } },
       // Round51：不参与 AI（读状态 / 出文字 / 写入全部走 ai-exclusion.js，这里不留分支）
-      { label: selAiExcludeLabel([note.id]), fn: () => setAiExcluded([note.id], !noteAiExcluded(note)) },
-      { label: '移动到笔记本', children: state.notebooks.filter(nb => nb.id !== note.notebookId)
-          .map(nb => ({ label: nb.name, fn: () => moveNotesTo([note.id], nb.id) })) },
-      { label: '复制分享链接', fn: () => copyNoteShareLink(note.id) },
+      { icon: 'sparkles', label: selAiExcludeLabel([note.id]), fn: () => setAiExcluded([note.id], !noteAiExcluded(note)) },
+      { icon: 'folder', label: '移动到笔记本', children: state.notebooks.filter(nb => nb.id !== note.notebookId)
+          .map(nb => ({ icon: 'books', label: nb.name, fn: () => moveNotesTo([note.id], nb.id) })) },
+      { icon: 'link', label: '复制分享链接', fn: () => copyNoteShareLink(note.id) },
       '-',
-      { label: '删除', danger: true, fn: () => deleteNote(note.id) },
+      { icon: 'trash', label: '删除', danger: true, fn: () => deleteNote(note.id) },
     ], x, y, trigger);
 }
 
@@ -251,7 +252,8 @@ function bindContextMenus() {
     const row = e.target.closest('.note-item, .tl-item, .note-more');
     if (!row?.dataset.id) return;
     e.preventDefault();
-    openNoteActions(row.dataset.id, e.clientX, e.clientY, row);
+    // 右键唤起时归还原焦点；从「更多」按钮唤起才回到按钮。
+    openNoteActions(row.dataset.id, e.clientX, e.clientY, document.activeElement);
   });
   const nbList = $('#notebookList');
   if (nbList) nbList.addEventListener('contextmenu', (e) => {
@@ -262,13 +264,10 @@ function bindContextMenus() {
     if (!nb) return;
     const nbOff = notebookAiExcluded(nb);
     ctxOpen([
-      { label: '重命名', fn: async () => {
-          const name = await uiPrompt({ title: '重命名笔记本', label: '新名称（原「' + nb.name + '」）', value: nb.name, confirmText: '重命名' });
-          if (name) renameNotebook(nb.id, name);
-        } },
-      { label: nbOff ? '恢复整本参与 AI' : '整本不参与 AI', fn: () => setNotebookAiExcluded(nb.id, !nbOff) },
+      { icon: 'edit', label: '重命名', fn: () => promptRenameNotebook(nb) },
+      { icon: 'sparkles', label: nbOff ? '恢复整本参与 AI' : '整本不参与 AI', fn: () => setNotebookAiExcluded(nb.id, !nbOff) },
       '-',
-      { label: '删除笔记本', danger: true, fn: () => deleteNotebook(nb.id) },
+      { icon: 'trash', label: '删除笔记本', danger: true, fn: () => deleteNotebook(nb.id) },
     ], e.clientX, e.clientY);
   });
   const tagList = $('#tagList');
@@ -278,13 +277,13 @@ function bindContextMenus() {
     e.preventDefault();
     const tag = row.dataset.tag;
     ctxOpen([
-      { label: '重命名标签', fn: () => {
+      { icon: 'edit', label: '重命名标签', fn: () => {
           uiPrompt({ title: '重命名标签 #' + tag, label: '新标签名', value: tag, confirmText: '重命名' }).then(name => {
             name = String(name || '').trim().replace(/^#/, '');
             if (name && name !== tag) renameTag(tag, name);
           }).catch(() => {});
         } },
-      { label: '删除标签', danger: true, fn: () => { deleteTagEverywhere(tag); } },
+      { icon: 'trash', label: '删除标签', danger: true, fn: () => { deleteTagEverywhere(tag); } },
     ], e.clientX, e.clientY);
   });
   document.addEventListener('pointerdown', e => {

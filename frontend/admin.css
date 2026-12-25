@@ -25,6 +25,7 @@
 .ac-inp { height: 28px; border-radius: var(--r-full); border: 1px solid var(--line-2); background: var(--bg-sub); padding: 0 12px; font-size: var(--fs-2); font-family: inherit; color: var(--text-1); box-shadow: var(--inset-field, inset 0 1px 2px rgba(0,0,0,.05)); outline: none; }
 .ac-inp.grow { flex: 1; min-width: 120px; max-width: 260px; }
 .ac-inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3.5px var(--accent-ring, rgba(0,113,227,.12)); }
+.sel-wrap select.ac-inp { background-image: none; }
 select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: right 12px center, right 8px center; background-size: 4px 4px; background-repeat: no-repeat; cursor: pointer; }
 
 .ac-grid { width: 100%; border-collapse: collapse; background: var(--bg-surface); border: 1px solid var(--line-2); border-radius: var(--r-md); font-size: var(--fs-2); }
@@ -41,7 +42,7 @@ select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-
 .badge.mem { color: var(--text-2); background: var(--bg-sub); border: 1px solid var(--line-2); }
 .badge.dis { color: var(--danger); background: rgba(255, 59, 48, 0.10); }
 .badge.act { color: #1a7f37; background: rgba(52, 199, 89, 0.12); }
-.badge.cur { color: var(--text-3); border: 1px dashed var(--line-2); background: transparent; font-weight: 500; }
+.badge.cur { margin-inline-start: 0.35em; color: var(--text-3); border: 1px dashed var(--line-2); background: transparent; font-weight: 500; }
 :root[data-theme="dark"] .badge.act { color: #6ce08c; background: rgba(48, 209, 88, 0.14); }
 .num { font-variant-numeric: tabular-nums; }
 .dim { color: var(--text-3); }
@@ -74,7 +75,7 @@ select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-
 .logrow { display: flex; gap: 10px; padding: 8px 0; font-size: var(--fs-2); border-bottom: 1px dashed var(--line); }
 .logrow:last-child { border-bottom: none; }
 .logrow .t { flex: none; width: 108px; font-size: var(--fs-meta); color: var(--text-3); font-variant-numeric: tabular-nums; padding-top: 2px; }
-.logrow .a { flex: none; width: 118px; font-family: var(--mono-apple); font-size: var(--fs-meta); color: var(--accent); padding-top: 1px; }
+.logrow .a { overflow-wrap: anywhere; flex: none; width: 118px; font-family: var(--mono-apple); font-size: var(--fs-meta); color: var(--accent); padding-top: 1px; }
 .logrow .d { flex: 1; color: var(--text-2); min-width: 0; word-break: break-all; }
 
 /* 对话框（删除归属表态 / 输入） */
@@ -204,10 +205,30 @@ select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-
   .ac-grid .rowacts:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
   .rowacts .ri, .rowacts .ghost-btn { min-height: 40px; min-width: 40px; }
   .ac-sub { flex-wrap: wrap; }
+  /* 保持时间和动作在前，窄屏给日志正文留一整行；详情抽屉与列表共用。 */
+  .logrow { flex-wrap: wrap; gap: 4px 10px; }
+  .logrow .a { width: auto; max-width: 100%; }
+  .logrow .d { flex-basis: 100%; }
 }
 .admin-body { padding: 0; }
 .admin-body .ac-toast { max-width: min(92vw, 560px); width: max-content; overflow-wrap: anywhere; border-radius: 12px; }
 .ac-nav-it .ic { color: inherit; }
 @media (max-width: 768px) {
   .ac-main .ac-toolbar .ghost-btn { font-size: 13px; padding-inline: 6px; }
+}
+
+/* 中等宽度给表格留空间；图标沿用按钮的名称和悬停提示。 */
+@media (max-width: 900px) {
+  .admin-body .ac-top b { font-size: 16px; white-space: nowrap; letter-spacing: .02em; }
+  .admin-body .ac-top a { padding-inline: 8px; }
+  .admin-body .ac-top { gap: 6px; flex-wrap: wrap; }
+  .ac-nav { width: 60px; padding: 10px 6px; }
+  .ac-nav-it { font-size: 0; gap: 0; justify-content: center; }
+  .ac-nav-grp { display: none; }
+  .ac-nav-ico .ic { width: 20px; height: 20px; }
+  .ac-nav-it:focus-visible { flex-direction: column; font-size: 12px; padding-inline: 0; }
+  .ac-nav-badge { position: absolute; top: 2px; right: 4px; }
+  .ac-main { padding: 12px 12px 40px; }
+  .ac-grid th { white-space: nowrap; }
+  .ac-grid :is(td,th) { padding-inline: 8px; }
 }

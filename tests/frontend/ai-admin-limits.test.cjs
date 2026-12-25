@@ -36,7 +36,7 @@ function cardIn(html) {
 }
 
 function wiringChecks() {
-  const indexHtml = fe('index.html');
+  const indexHtml = require('./_fixture.cjs').settingsMarkup();
   const adminOpen = indexHtml.indexOf('<div id="aiAdminSection" hidden>');
   const adminClose = indexHtml.indexOf('<div class="settings-note">检索与调用均在服务器完成', adminOpen);
   const card = cardIn(indexHtml);
@@ -58,7 +58,7 @@ function wiringChecks() {
     'ai-admin-limits.js 在 chat.js 之后加载（挂钩由 chat.js 运行时调用）');
   const sw = fe('sw.js');
   assert.ok(sw.includes("'/ai-admin-limits.js'"), 'sw.js 预缓存必须含 ai-admin-limits.js');
-  assert.ok(sw.includes('jianji-static-v99'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes('jianji-static-v100'), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   assert.ok(fe('style.css').includes('.settings-note-warn'), 'style.css 必须有打开后的提醒配色');
   const chatJs = fe('chat.js');
   assert.ok(/function renderAiSettingsMeta\(d\) \{[\s\S]*?renderAiAdminLimits\(d && d\.canEdit \? d : null\)/.test(chatJs),
@@ -79,7 +79,7 @@ function wiringChecks() {
 /* 真实 index.html：样式指向真实文件，页面脚本保持相对路径（临时目录下不存在 → 不会加载、不会执行）；
  * 末尾内联真实 ai-admin-limits.js 与 chat.js 的 saveChatSettings，外加可控制先后的 apiFetch 桩 */
 function fixture() {
-  const indexHtml = fe('index.html');
+  const indexHtml = require('./_fixture.cjs').settingsMarkup();
   const chatJs = fe('chat.js');
   const saveFn = chatJs.slice(chatJs.lastIndexOf('async function saveChatSettings()'));
   assert.ok(saveFn.startsWith('async function saveChatSettings()'), 'chat.js 里必须找得到 saveChatSettings');

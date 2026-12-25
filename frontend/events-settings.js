@@ -7,15 +7,11 @@
 
 /* ------------------------- 绑定（由 events.js init() 调用） ------------------------- */
 function initSettingsBindings() {
-  $('#btnUserManage').addEventListener('click', openAccountCenter);
+  $('#btnUserManage').addEventListener('click', () => openAccountCenter());
   $('#userManageModal').addEventListener('click', (e) => {
     const tab = e.target.closest ? e.target.closest('.ac-tab') : null;
     if (tab) {
       acSwitchTab(tab.dataset.ac);
-      if (tab.dataset.ac === 'ai') {
-        loadAiServerConfig(); // Round44-2：模型下拉由 renderModelSelects 统一填充
-        loadAiPrefs();
-      }
       if (tab.dataset.ac === 'dev' && typeof loadMcpWriteLog === 'function') loadMcpWriteLog();
       if (tab.dataset.ac === 'about' && typeof updOnTabShown === 'function') updOnTabShown();
     }
@@ -75,7 +71,8 @@ function initSettingsBindings() {
   $('#btnWebhookSecretCopy').addEventListener('click', copyWebhookSecret);
   $('#btnSecurity').addEventListener('click', openSecurityModal);
   $('#btnSecClose').addEventListener('click', () => { $('#securityModal').hidden = true; });
-  $('#btnSecChangePass').addEventListener('click', handleSecChangePass);
+  $('#securityBox').addEventListener('input', clearPasswordFeedback);
+  bindBusyClick('#btnSecChangePass', handleSecChangePass);
   $('#securityModal').addEventListener('click', (e) => {
     if (e.target.id === 'securityModal') $('#securityModal').hidden = true;
   });

@@ -77,26 +77,7 @@ function renderOutline() {
   const box = $('#outlineList');
   const note = currentNote();
   if (!box) return;
-  if (!note) {
-    box.innerHTML = '<div class="ctx-empty">打开一篇笔记后这里显示大纲</div>';
-    return;
-  }
-  const hs = _outlineHeadings(note.content);
-  if (!hs.length) {
-    box.innerHTML = '<div class="ctx-empty">正文还没有 # 标题<br>在正文里用 ## 书写标题即可生成大纲</div>';
-    return;
-  }
-  box.innerHTML = '';
-  hs.forEach(h => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'o-item' + (h.level === 2 ? ' l2' : h.level === 3 ? ' l3' : '');
-    b.textContent = h.text;
-    b.dataset.line = h.line;
-    b.title = '跳到「' + h.text + '」';
-    b.addEventListener('click', () => _outlineJump(h.line));
-    box.appendChild(b);
-  });
+  JianjiWorkspace.outline(box, {opened:!!note, headings:note ? _outlineHeadings(note.content) : [], jump:_outlineJump});
 }
 
 function _outlineJump(line) {

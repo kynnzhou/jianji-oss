@@ -12,12 +12,28 @@ let importCenterBusy = false;
 const IMPORT_ACCEPTED = /\.(zip|jex|md|markdown|txt|docx|html?|pdf|csv|enex)$/i;
 const IMPORT_TOTAL_MAX = 100 * 1024 * 1024;
 
+function importNoteTotal(reports) {
+  return reports.reduce((n, r) => n + Number(r.notes || 0) + Number(r.trashed || 0), 0);
+}
+
+// 只滚动导入框；标题和底部动作保留在可视区，不影响背景页面。
+function revealImportFeedback() {
+  const box = $('#importBox');
+  const target = box.querySelector('.import-error:not([hidden])') ||
+    box.querySelector(':is(.import-progress,.import-preview,.import-result):not([hidden])');
+  if (!target) return;
+  if (target.id === 'importPreview' && !importCenterBusy) target.focus({ preventScroll: true });
+  const header = box.querySelector('.import-head');
+  box.scrollTop += target.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 12;
+}
+
 function importSetBusy(busy, text) {
   importCenterBusy = !!busy;
   $('#importProgress').hidden = !busy;
   $('#importProgressText').textContent = text || '正在处理…';
-  $('#btnImportApply').disabled = busy || !importPreviewReports.length;
+  $('#btnImportApply').disabled = busy || !importNoteTotal(importPreviewReports);
   $('#btnImportChoose').disabled = busy;
+  $('#importFiles').disabled = busy;
   document.querySelectorAll('.import-source').forEach(b => { b.disabled = busy; });
 }
 
@@ -25,6 +41,7 @@ function importShowError(message) {
   const box = $('#importError');
   box.textContent = message || '导入失败';
   box.hidden = false;
+  revealImportFeedback();
 }
 
 function importClearError() {
@@ -45,9 +62,9 @@ function importPopulateTargets() {
   if ([...select.options].some(o => o.value === previous)) select.value = previous;
 }
 
-function resetImportCenter(keepFiles) {
+function resetImportCenter() {
   importPreviewReports = [];
-  if (!keepFiles) importSelectedFiles = [];
+  importSelectedFiles = [];
   $('#importPreview').hidden = true;
   $('#importResult').hidden = true;
   $('#importResult').textContent = '';
@@ -55,17 +72,16 @@ function resetImportCenter(keepFiles) {
   $('#btnImportApply').textContent = '确认导入';
   importClearError();
   importSetBusy(false);
-  $('#importFileLine').textContent = importSelectedFiles.length
-    ? importSelectedFiles.map(f => f.name).join('、')
-    : '尚未选择文件';
+  $('#importFileLine').textContent = '尚未选择文件';
 }
 
 function openImportCenter() {
   if ($('#userManageModal')) $('#userManageModal').hidden = true;
   $('#importModal').hidden = false;
   importPopulateTargets();
-  resetImportCenter(false);
-  setTimeout(() => $('#importDrop').focus(), 0);
+  resetImportCenter();
+  $('#importBox').scrollTop = 0;
+  $('#importSources .on')?.focus({ preventScroll: true });
 }
 
 function closeImportCenter() {
@@ -74,7 +90,7 @@ function closeImportCenter() {
     return;
   }
   $('#importModal').hidden = true;
-  resetImportCenter(false);
+  resetImportCenter();
   $('#importFiles').value = '';
 }
 
@@ -116,7 +132,7 @@ function renderImportPreview() {
   const total = key => importPreviewReports.reduce((sum, report) => sum + Number(report[key] || 0), 0);
   const warnings = importPreviewReports.flatMap(report => report.warnings || []);
   const items = importPreviewReports.flatMap(report => report.items || []);
-  const noteCount = total('notes') + total('trashed');
+  const noteCount = importNoteTotal(importPreviewReports);
   $('#importNoteCount').textContent = noteCount;
   $('#importNotebookCount').textContent = total('notebooks');
   $('#importTagCount').textContent = total('tags');
@@ -132,14 +148,14 @@ function renderImportPreview() {
     esc((item.deleted ? '回收站 · ' : '') + (item.notebook || '导入')) + '</small></div>').join('') +
     (items.length > 100 ? '<div class="import-item"><small>另有 ' + (items.length - 100) + ' 篇未展开</small></div>' : '');
   $('#importPreview').hidden = false;
-  $('#btnImportApply').disabled = !noteCount;
+  $('#importPreview .import-items').open = false;
 }
 
 async function previewImportFiles(files) {
+  if (importCenterBusy) return;
   files = Array.from(files || []);
-  importClearError();
-  $('#importResult').hidden = true;
   if (!files.length) return;
+  resetImportCenter();
   const unsupported = files.find(file => !IMPORT_ACCEPTED.test(file.name));
   if (unsupported) {
     importShowError('不支持“' + unsupported.name + '”。请选择 ZIP、MD、TXT、DOCX、HTML、PDF、CSV 或 ENEX。');
@@ -151,10 +167,9 @@ async function previewImportFiles(files) {
     return;
   }
   importSelectedFiles = files;
-  importPreviewReports = [];
-  $('#importPreview').hidden = true;
   $('#importFileLine').textContent = files.map(file => file.name + '（' + fmtBytes(file.size) + '）').join('、');
   importSetBusy(true, '正在扫描 1 / ' + files.length + '…');
+  revealImportFeedback();
   try {
     for (let index = 0; index < files.length; index++) {
       $('#importProgressText').textContent = '正在扫描 ' + (index + 1) + ' / ' + files.length + '：' + files[index].name;
@@ -168,15 +183,17 @@ async function previewImportFiles(files) {
     importShowError(error.message || '扫描失败');
   } finally {
     importSetBusy(false);
+    revealImportFeedback();
   }
 }
 
 async function applyImportFiles() {
-  if (importCenterBusy || !importSelectedFiles.length || !importPreviewReports.length) return;
+  if (importCenterBusy || !importSelectedFiles.length || !importNoteTotal(importPreviewReports)) return;
   importClearError();
   $('#importResult').hidden = true;
   const totals = { notes: 0, trashed: 0, notebooks: 0, attachments: 0, duplicatesSkipped: 0 };
   importSetBusy(true, '正在导入 1 / ' + importSelectedFiles.length + '…');
+  revealImportFeedback();
   try {
     for (let index = 0; index < importSelectedFiles.length; index++) {
       const file = importSelectedFiles[index];
@@ -200,6 +217,7 @@ async function applyImportFiles() {
     importShowError(error.message || '导入失败；已完成的文件会保留，当前文件没有写入');
   } finally {
     importSetBusy(false);
+    revealImportFeedback();
   }
 }
 

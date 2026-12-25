@@ -144,38 +144,38 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="简记服务管理" Width="820" Height="650" MinWidth="720" MinHeight="580"
-        WindowStartupLocation="CenterScreen" Background="#EEF3FA" FontFamily="Microsoft YaHei UI">
+        WindowStartupLocation="CenterScreen" Background="#F1F5F4" FontFamily="Microsoft YaHei UI" Foreground="#142E40">
   <Window.Resources>
     <Style TargetType="Button">
       <Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="0,0,9,0"/>
-      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D7E0EA"/>
+      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#CEDBDB"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="#087BF0"/><Setter Property="Foreground" Value="White"/>
-      <Setter Property="BorderBrush" Value="#087BF0"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="#105775"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#105775"/><Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D7E0EA"/>
+      <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#CEDBDB"/>
       <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/>
       <Setter Property="Padding" Value="18"/>
     </Style>
   </Window.Resources>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="44"/></Grid.RowDefinitions>
-    <Border Grid.Row="0" Background="White" BorderBrush="#DFE6EF" BorderThickness="0,0,0,1">
-      <DockPanel Margin="20,0"><Border Width="32" Height="32" CornerRadius="7" Background="#0071E3" VerticalAlignment="Center"><Viewbox Stretch="Uniform"><Canvas Width="64" Height="64"><Path Data="M17.5,15 L17.5,49" Stroke="#FFFFFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path Data="M28.5,32 L36,41 L46.5,17" Stroke="#FFFFFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas></Viewbox></Border><TextBlock Text="简记服务管理" FontWeight="Bold" FontSize="15" Margin="11,0,0,0" VerticalAlignment="Center"/><TextBlock Text="1.0.53" Foreground="#667085" FontSize="12" Margin="8,1,0,0" VerticalAlignment="Center"/></DockPanel>
+    <Border Grid.Row="0" Background="White" BorderBrush="#E0E9E7" BorderThickness="0,0,0,1">
+      <DockPanel Margin="20,0"><Border Width="32" Height="32" CornerRadius="7" Background="#105775" VerticalAlignment="Center"><Viewbox Stretch="Uniform"><Canvas Width="64" Height="64"><Path Data="M17.5,15 L17.5,49" Stroke="#FFFFFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path Data="M28.5,32 L36,41 L46.5,17" Stroke="#FFFFFF" StrokeThickness="7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas></Viewbox></Border><TextBlock Text="简记服务管理" FontWeight="Bold" FontSize="15" Margin="11,0,0,0" VerticalAlignment="Center"/><TextBlock Text="1.0.54" Foreground="#405967" FontSize="12" Margin="8,1,0,0" VerticalAlignment="Center"/></DockPanel>
     </Border>
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Margin="26,22">
-      <DockPanel Margin="0,0,0,18"><Button x:Name="RefreshButton" Content="刷新状态" DockPanel.Dock="Right" Margin="0"/><StackPanel><TextBlock Text="服务运行状态" FontSize="25" FontWeight="Bold"/><TextBlock Text="管理后台服务与自动恢复，不需要打开命令行。" Foreground="#667085" FontSize="13" Margin="0,4,0,0"/></StackPanel></DockPanel>
+      <DockPanel Margin="0,0,0,18"><Button x:Name="RefreshButton" Content="刷新状态" DockPanel.Dock="Right" Margin="0"/><StackPanel><TextBlock Text="服务运行状态" FontFamily="SimSun" FontSize="25" FontWeight="Bold"/><TextBlock Text="管理后台服务与自动恢复，不需要打开命令行。" Foreground="#405967" FontSize="13" Margin="0,4,0,0"/></StackPanel></DockPanel>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="简记服务" FontSize="16" FontWeight="SemiBold"/><Border x:Name="ServiceBadge" DockPanel.Dock="Right" Background="#EAF8F0" CornerRadius="12" Padding="9,5"><TextBlock x:Name="ServiceBadgeText" Text="● 运行中" Foreground="#197847" FontSize="12" FontWeight="Bold"/></Border></DockPanel><TextBlock x:Name="ServiceMetric" Text="端口 8008 正常" FontSize="22" FontWeight="Bold" Margin="0,22,0,7"/><TextBlock x:Name="ServiceMeta" Text="正在读取状态…" Foreground="#667085" FontSize="12" LineHeight="20"/><StackPanel Orientation="Horizontal" Margin="0,23,0,0"><Button x:Name="RestartButton" Content="重新启动" Style="{StaticResource PrimaryButton}"/><Button x:Name="StopButton" Content="停止服务" Foreground="#D92D20"/></StackPanel></StackPanel></Border>
-        <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="自动恢复" FontSize="16" FontWeight="SemiBold"/><Button x:Name="WatchdogToggle" Content="停用看门狗" DockPanel.Dock="Right" Margin="0" Padding="11,5"/></DockPanel><TextBlock x:Name="WatchdogMetric" Text="看门狗已启用" FontSize="22" FontWeight="Bold" Margin="0,22,0,7"/><TextBlock x:Name="WatchdogMeta" Text="正在读取状态…" Foreground="#667085" FontSize="12" LineHeight="20"/><StackPanel Orientation="Horizontal" Margin="0,23,0,0"><Button x:Name="CheckButton" Content="立即检查"/><Button x:Name="LogButton" Content="查看恢复日志"/></StackPanel></StackPanel></Border>
+        <Border Grid.Column="0" Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="简记服务" FontSize="16" FontWeight="SemiBold"/><Border HorizontalAlignment="Right" x:Name="ServiceBadge" DockPanel.Dock="Right" Background="#EAF1F1" CornerRadius="12" Padding="9,5"><TextBlock x:Name="ServiceBadgeText" Text="正在检查" Foreground="#405967" FontSize="12" FontWeight="Bold"/></Border></DockPanel><TextBlock x:Name="ServiceMetric" Text="正在检查端口" FontSize="22" FontWeight="Bold" Margin="0,22,0,7"/><TextBlock x:Name="ServiceMeta" Text="正在读取状态…" Foreground="#405967" FontSize="12" LineHeight="20"/><StackPanel Orientation="Horizontal" Margin="0,23,0,0"><Button x:Name="RestartButton" Content="重新启动" Style="{StaticResource PrimaryButton}"/><Button x:Name="StopButton" Content="停止服务" Foreground="#B53231"/></StackPanel></StackPanel></Border>
+        <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel><DockPanel><TextBlock Text="自动恢复" FontSize="16" FontWeight="SemiBold"/><Button HorizontalAlignment="Right" x:Name="WatchdogToggle" Content="停用自动恢复" DockPanel.Dock="Right" Margin="0" Padding="11,5"/></DockPanel><TextBlock x:Name="WatchdogMetric" Text="正在检查" FontSize="22" FontWeight="Bold" Margin="0,22,0,7"/><TextBlock x:Name="WatchdogMeta" Text="正在读取状态…" Foreground="#405967" FontSize="12" LineHeight="20"/><StackPanel Orientation="Horizontal" Margin="0,23,0,0"><Button x:Name="CheckButton" Content="立即检查"/><Button x:Name="LogButton" Content="查看恢复日志"/></StackPanel></StackPanel></Border>
       </Grid>
-      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="0"><StackPanel><DockPanel Background="#F6F8FB" Margin="1" LastChildFill="False"><TextBlock Text="最近事件" FontWeight="SemiBold" Margin="16,13"/><Button x:Name="OpenLogFolderButton" Content="打开日志文件夹" Foreground="#087BF0" Background="Transparent" BorderThickness="0" DockPanel.Dock="Right" Margin="0,4,8,4"/></DockPanel><ListBox x:Name="EventList" BorderThickness="0" MinHeight="112" Padding="12,5" Foreground="#344054"/></StackPanel></Border>
-      <TextBlock x:Name="FeedbackText" Text="" Foreground="#087BF0" FontSize="12" Margin="2,12,0,0" TextWrapping="Wrap"/>
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="0"><StackPanel><DockPanel Background="#F1F5F4" Margin="1" LastChildFill="False"><TextBlock Text="最近事件" FontWeight="SemiBold" Margin="16,13"/><Button x:Name="OpenLogFolderButton" Content="打开日志文件夹" Foreground="#105775" Background="Transparent" BorderThickness="0" DockPanel.Dock="Right" Margin="0,4,8,4"/></DockPanel><ListBox x:Name="EventList" BorderThickness="0" MinHeight="112" Padding="12,5" Foreground="#405967"/></StackPanel></Border>
+      <TextBlock x:Name="FeedbackText" Text="" Foreground="#105775" FontSize="12" Margin="2,12,0,0" TextWrapping="Wrap"/>
     </StackPanel></ScrollViewer>
-    <Border Grid.Row="2" Background="#FAFBFC" BorderBrush="#DFE6EF" BorderThickness="0,1,0,0"><DockPanel Margin="26,0"><TextBlock x:Name="AddressText" Text="服务地址：http://127.0.0.1:8008" Foreground="#667085" FontSize="12" VerticalAlignment="Center"/><TextBlock Text="管理员权限仅在执行控制操作时请求" DockPanel.Dock="Right" Foreground="#667085" FontSize="12" VerticalAlignment="Center"/></DockPanel></Border>
+    <Border Grid.Row="2" Background="#FBFCF9" BorderBrush="#E0E9E7" BorderThickness="0,1,0,0"><DockPanel Margin="26,0"><TextBlock x:Name="AddressText" Text="服务地址：http://127.0.0.1:8008" Foreground="#405967" FontSize="12" VerticalAlignment="Center"/><TextBlock HorizontalAlignment="Right" Text="管理员权限仅在执行控制操作时请求" DockPanel.Dock="Right" Foreground="#405967" FontSize="12" VerticalAlignment="Center"/></DockPanel></Border>
   </Grid>
 </Window>
 '@
@@ -222,15 +222,15 @@ function Refresh-ManagerState {
     $script:WatchdogEnabled = Get-WatchdogEnabled
     $addressText.Text = "服务地址：http://127.0.0.1:$port"
     if ($healthy) {
-        $serviceBadge.Background = '#EAF8F0'; $serviceBadgeText.Foreground = '#197847'; $serviceBadgeText.Text = '● 运行中'
+        $serviceBadge.Background = '#EAF8F0'; $serviceBadgeText.Foreground = '#20735C'; $serviceBadgeText.Text = '● 运行中'
         $serviceMetric.Text = "端口 $port 正常"; $serviceMeta.Text = "健康检查已通过`n开机启动：已启用"; $stopButton.IsEnabled = $true
     } else {
-        $serviceBadge.Background = '#F2F4F7'; $serviceBadgeText.Foreground = '#596273'; $serviceBadgeText.Text = '● 已停止'
+        $serviceBadge.Background = '#EAF1F1'; $serviceBadgeText.Foreground = '#405967'; $serviceBadgeText.Text = '● 已停止'
         $serviceMetric.Text = '服务当前未运行'; $serviceMeta.Text = "端口 $port 未响应`n可点击「启动服务」恢复"; $stopButton.IsEnabled = $false
     }
     $restartButton.Content = if ($healthy) { '重新启动' } else { '启动服务' }
-    $watchdogMetric.Text = if ($script:WatchdogEnabled) { '看门狗已启用' } else { '看门狗已停用' }
-    $watchdogToggle.Content = if ($script:WatchdogEnabled) { '停用看门狗' } else { '启用看门狗' }
+    $watchdogMetric.Text = if ($script:WatchdogEnabled) { '自动恢复已启用' } else { '自动恢复已停用' }
+    $watchdogToggle.Content = if ($script:WatchdogEnabled) { '停用自动恢复' } else { '启用自动恢复' }
     $watchdogMeta.Text = if ($script:WatchdogEnabled) { '每 1 分钟检查一次健康状态' } else { '服务异常时不会自动恢复' }
     try {
         if (Test-Path -LiteralPath $script:StatusPath) {
@@ -250,9 +250,9 @@ function Invoke-ElevatedManagerAction([string]$Name, [string]$SuccessMessage) {
         $arguments = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Action', $Name)
         $process = Start-Process -FilePath $script:PowerShellExe -Verb RunAs -ArgumentList $arguments -Wait -PassThru
         if ($process.ExitCode -ne 0) { throw "操作未完成（退出码 $($process.ExitCode)），详情见 data\service-manager.log。" }
-        $feedbackText.Foreground = '#197847'; $feedbackText.Text = $SuccessMessage
+        $feedbackText.Foreground = '#20735C'; $feedbackText.Text = $SuccessMessage
     } catch {
-        $feedbackText.Foreground = '#D92D20'; $feedbackText.Text = $_.Exception.Message
+        $feedbackText.Foreground = '#B53231'; $feedbackText.Text = $_.Exception.Message
         [System.Windows.MessageBox]::Show($_.Exception.Message, '简记服务管理', 'OK', 'Error') | Out-Null
     }
     Refresh-ManagerState
@@ -262,12 +262,12 @@ function Invoke-ElevatedManagerAction([string]$Name, [string]$SuccessMessage) {
 $restartButton.Add_Click({ Invoke-ElevatedManagerAction ($(if (Test-JianjiHealth) { 'RestartService' } else { 'StartService' })) '服务已启动并通过健康检查。' })
 $stopButton.Add_Click({
     if ($script:WatchdogEnabled) {
-        $choice = [System.Windows.MessageBox]::Show('看门狗仍在运行。选择「是」将同时停用看门狗并停止服务；选择「否」只暂时停止，约 1 分钟后会自动恢复。', '停止简记服务', 'YesNoCancel', 'Warning')
-        if ($choice -eq 'Yes') { Invoke-ElevatedManagerAction 'StopBoth' '看门狗和服务均已停止。' }
-        elseif ($choice -eq 'No') { Invoke-ElevatedManagerAction 'StopService' '服务已暂时停止，看门狗将在下一次检查时恢复。' }
+        $choice = [System.Windows.MessageBox]::Show('自动恢复已启用。选择「是」将同时停用自动恢复并停止服务；选择「否」只暂时停止，约 1 分钟后会自动恢复。', '停止简记服务', 'YesNoCancel', 'Warning')
+        if ($choice -eq 'Yes') { Invoke-ElevatedManagerAction 'StopBoth' '自动恢复已停用，服务已停止。' }
+        elseif ($choice -eq 'No') { Invoke-ElevatedManagerAction 'StopService' '服务已暂时停止，下次检查时将自动恢复。' }
     } else { Invoke-ElevatedManagerAction 'StopService' '服务已停止。' }
 })
-$watchdogToggle.Add_Click({ if ($script:WatchdogEnabled) { Invoke-ElevatedManagerAction 'DisableWatchdog' '看门狗已停用。' } else { Invoke-ElevatedManagerAction 'EnableWatchdog' '看门狗已启用。' } })
+$watchdogToggle.Add_Click({ if ($script:WatchdogEnabled) { Invoke-ElevatedManagerAction 'DisableWatchdog' '自动恢复已停用。' } else { Invoke-ElevatedManagerAction 'EnableWatchdog' '自动恢复已启用。' } })
 (Find-Control 'CheckButton').Add_Click({ Invoke-ElevatedManagerAction 'CheckNow' '已请求立即健康检查。'; Start-Sleep -Milliseconds 500; Refresh-ManagerState })
 (Find-Control 'LogButton').Add_Click({ if (Test-Path -LiteralPath $script:WatchdogLog) { Start-Process notepad.exe -ArgumentList "`"$script:WatchdogLog`"" } else { $feedbackText.Text = '尚无自动恢复日志。' } })
 (Find-Control 'OpenLogFolderButton').Add_Click({ New-Item -ItemType Directory -Path $script:DataDir -Force | Out-Null; Start-Process explorer.exe -ArgumentList "`"$script:DataDir`"" })

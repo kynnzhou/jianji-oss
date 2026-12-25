@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('@playwright/test');
-const { fe, fnSource, openRealPage, REAL_HOST } = require('./_fixture.cjs');
+const { fe, src, fnSource, openRealPage, REAL_HOST } = require('./_fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FE = path.join(ROOT, 'frontend');
@@ -88,8 +88,8 @@ function sourceInvariants() {
     assert.ok(!/protocol/.test(src), `${name}() 不得按协议决定显示哪个视图`);
   }
   // 标记与样式：按钮在登录视图里、不带 hidden 属性、没有样式表规则藏着它
-  const html = fe('index.html');
-  assert.ok(/<div id="authLoginView">[\s\S]*?<button class="auth-link" id="btnShowRegister">没有账号？创建新用户<\/button>/.test(html),
+  const html = fe('index.html') + src('web/workspace/AuthCard.vue');
+  assert.ok(/<div id="authLoginView"[^>]*>[\s\S]*?<button class="auth-link" id="btnShowRegister">没有账号？创建新用户<\/button>/.test(html),
     '登录视图里必须有「创建新用户」按钮，且不带 hidden 属性');
   for (const f of fs.readdirSync(FE).filter((n) => n.endsWith('.css'))) {
     assert.ok(!fe(f).includes('btnShowRegister'), `${f} 不得用样式藏注册入口`);
