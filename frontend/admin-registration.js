@@ -139,13 +139,10 @@ function regRejectDlg(name) {
       '<div class="ac-dfoot"><button class="ghost-btn" id="dlgNo">取消</button>' +
       '<button class="ghost-btn danger" id="dlgOk">拒绝</button></div></div>');
     const ta = $('#dlgReason', mask);
-    const onKey = (e) => { if (e.key === 'Escape') done(null); };
-    const done = (v) => { document.removeEventListener('keydown', onKey); close(); resolve(v); };
-    document.addEventListener('keydown', onKey);
+    const done = (v) => { close(); resolve(v); };
     $('#dlgNo', mask).onclick = () => done(null);
     $('#dlgOk', mask).onclick = () => done(ta.value.trim());
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) done(ta.value.trim()); });
-    mask.addEventListener('click', (e) => { if (e.target === mask) done(null); });
     ta.focus();
   });
 }

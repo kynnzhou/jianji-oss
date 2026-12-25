@@ -112,7 +112,7 @@ class _ShareSheetBodyState extends State<ShareSheetBody> {
                     Expanded(
                       child: Text(
                         _shared ? '任何人拿到链接都可只读访问这篇笔记' : '开启后生成只读链接，不暴露历史版本与附件原件',
-                        style: TextStyle(fontSize: 12.5, height: 1.6, color: scheme.onSurfaceVariant),
+                        style: TextStyle(fontSize: 13, height: 1.6, color: scheme.onSurfaceVariant),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -137,7 +137,7 @@ class _ShareSheetBodyState extends State<ShareSheetBody> {
                         child: Text(_link,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5)),
+                            style: const TextStyle(fontSize: 13)),
                       ),
                       const SizedBox(width: 8),
                       InkWell(

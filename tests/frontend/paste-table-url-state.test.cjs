@@ -26,7 +26,7 @@ test('接线与 300 行上限守卫（index.html / sw.js / events-editor.js / us
     'url-state.js 必须在 events.js 之前加载'
   );
   assert.ok(sw.includes("'/paste-table.js'") && sw.includes("'/url-state.js'"), 'sw.js 必须预缓存新模块');
-  assert.ok(sw.includes('jianji-static-v98'), 'sw.js 版本必须同步升级至 v95');
+  assert.ok(sw.includes('jianji-static-v99'), 'sw.js 版本必须同步升级至 v95');
   assert.ok(pasteTable && fe('paste-table.js').split(/\r?\n/).length <= 300, 'paste-table.js 不得超过 300 行');
   assert.ok(fe('url-state.js').split(/\r?\n/).length <= 300, 'url-state.js 不得超过 300 行');
   assert.ok(fe('events-editor.js').includes('handleEditorTablePaste(e)'), 'events-editor.js 必须接入表格粘贴');

@@ -261,18 +261,13 @@ class _QuickCapturePageState extends ConsumerState<QuickCapturePage> {
                   const SizedBox(height: 10),
                   Text('离线可用 · 保存后自动同步',
                       maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                      style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
-                    height: 44,
+                    height: 48,
                     child: FilledButton(
                       onPressed: _saving ? null : _save,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: JianjiTokens.accent,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
                       child: _saving
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Text('记下', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),

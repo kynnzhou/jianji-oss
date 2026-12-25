@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../auth/auth_controller.dart';
+import '../../core/theme.dart';
 
 /// 个人 AI 指令页（Round63：全员可用，与 Web 端 /api/ai/prefs customInstructions 同步）。
 class AiInstructionsPage extends ConsumerStatefulWidget {
@@ -110,7 +111,7 @@ class _AiInstructionsPageState extends ConsumerState<AiInstructionsPage> {
                         Align(
                           alignment: Alignment.centerRight,
                           child: Text('$len / ${AiInstructionsPage.maxLength}',
-                              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                              style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 6),

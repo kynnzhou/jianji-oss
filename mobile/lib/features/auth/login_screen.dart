@@ -226,9 +226,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             if (_autoFilled) ...[
               const SizedBox(height: 8),
               Row(children: [
-                Icon(Icons.check_circle_outline, size: 14, color: JianjiTokens.ok),
+                Icon(Icons.check_circle_outline, size: 14, color: Theme.of(context).colorScheme.successInk),
                 const SizedBox(width: 6),
-                Text('服务器地址已自动填好', style: TextStyle(fontSize: 12, color: JianjiTokens.ok)),
+                Text('服务器地址已自动填好', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.successInk)),
               ]),
             ],
             const SizedBox(height: 12),
@@ -238,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               autofillHints: const [AutofillHints.username],
               textInputAction: TextInputAction.next,
               onChanged: (_) => _editLoginStatus(),
-              decoration: const InputDecoration(hintText: '用户名'),
+              decoration: const InputDecoration(labelText: '用户名', hintText: '用户名'),
               validator: (v) => (_name.text.trim().isEmpty) ? '请输入用户名' : null,
             ),
             const SizedBox(height: 10),
@@ -251,6 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               autofillHints: const [AutofillHints.password],
               validator: _validatePass,
               decoration: InputDecoration(
+                labelText: '密码',
                 hintText: _registerMode ? '密码（至少 $kMinPassLen 位）' : '密码',
                 suffixIcon: IconButton(
                   tooltip: _showPass ? '隐藏密码' : '显示密码',
@@ -266,7 +267,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 controller: _pass2,
                 obscureText: !_showPass,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(hintText: '确认密码'),
+                decoration: const InputDecoration(labelText: '确认密码', hintText: '确认密码'),
               ),
               const SizedBox(height: 10),
               RegisterExtras(spec: spec, captcha: _captcha, note: _note, invite: _invite, onDone: _submit),
@@ -274,7 +275,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               LoginStatusBanner(failure: status),
             const SizedBox(height: 14),
             if (error != null) AuthErrorText(error),
-            AuthSubmitButton(label: _registerMode ? spec.submitLabel : '登 录', busy: busy, onPressed: _submit),
+            AuthSubmitButton(label: _registerMode ? spec.submitLabel : '登录', busy: busy, onPressed: _submit),
             AuthFooter(
               switchLabel: _registerMode ? '已有账号？返回登录' : '没有账号？创建新用户',
               onSwitch: busy ? null : () => _switchMode(!_registerMode),

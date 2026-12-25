@@ -84,7 +84,7 @@ class EditorEmptyTeaching extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text('正文支持 Markdown 语法，\n标题写在上面输入框；\n工具条可加粗、插图。',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, height: 1.8, color: scheme.onSurfaceVariant)),
+                    style: TextStyle(fontSize: 13, height: 1.8, color: scheme.onSurfaceVariant)),
               ],
             ),
           ),

@@ -42,7 +42,7 @@ test('wiring: script order, SW v88, 300-line ceiling, and SiYuan/Joplin import s
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]),
     `mcp-write-log.js 加载顺序错误：${order}`);
   assert.ok(sw.includes("'/mcp-write-log.js'"), 'sw.js 必须预缓存 /mcp-write-log.js');
-  assert.ok(sw.includes('jianji-static-v98'), 'sw.js 版本必须同步升级至 v95');
+  assert.ok(sw.includes('jianji-static-v99'), 'sw.js 版本必须同步升级至 v95');
   assert.ok(fe('mcp-write-log.js').split(/\r?\n/).length <= 300, 'mcp-write-log.js 必须不超过 300 行');
   assert.ok(fe('mcp-safety.js').split(/\r?\n/).length <= 300, 'mcp-safety.js 必须不超过 300 行');
   for (const id of ['mcpWriteLogWrap', 'mcpWriteLogList', 'btnMcpLogRefresh']) {

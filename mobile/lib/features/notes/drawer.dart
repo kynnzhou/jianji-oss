@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/brand_mark.dart';
 import '../../core/logout_warning.dart';
 import '../../core/tags.dart';
+import '../../core/theme.dart';
 import '../../data/app_database.dart';
 import '../auth/auth_controller.dart';
 import '../auth/providers.dart';
 import '../settings/settings_screen.dart'; // Round36 复核修正：手机设置回归抽屉（平板 rail 保留常驻入口）
 import '../trash/trash_screen.dart';
+
+part 'drawer_widgets.dart';
 
 /// 抽屉内容，可复用：抽屉（persistent=false，选中后 pop）与平板三栏左栏（persistent=true）。
 class DrawerBody extends ConsumerWidget {
@@ -38,9 +41,9 @@ class DrawerBody extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Row(
             children: [
-              const BrandMark(size: 24),
+              const BrandMark(size: 30),
               const SizedBox(width: 8),
-              Text('简记', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+              Text('简记', style: JianjiType.display.copyWith(fontSize: 22, color: scheme.onSurface)),
             ],
           ),
         ),
@@ -235,64 +238,6 @@ class JianjiDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Drawer(child: SafeArea(child: DrawerBody()));
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.action});
-
-  final String title;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(title.toUpperCase(),
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .06, color: scheme.onSurfaceVariant)),
-          ),
-          ?action,
-        ],
-      ),
-    );
-  }
-}
-
-class _TagChip extends StatelessWidget {
-  const _TagChip({required this.tag, required this.count, required this.selected, required this.onTap});
-
-  final String tag;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Color(0xFF000000 | tagColor(tag));
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.16) : null,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: selected ? color : Colors.black12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 5),
-            Text('$tag · $count', style: const TextStyle(fontSize: 12)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 IconData _themeIcon(ThemeMode m) => switch (m) {

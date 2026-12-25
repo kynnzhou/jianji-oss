@@ -10,6 +10,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:markdown_widget/markdown_widget.dart';
+
+import 'theme.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api_client.dart';
@@ -70,7 +72,9 @@ MarkdownConfig safeMarkdownConfigWith(
 MarkdownConfig safeMarkdownConfig(BuildContext context, bool isDark,
         {JianjiApi? api, AttachmentOpener? openAttachment}) =>
     safeMarkdownConfigWith(
-      isDark ? MarkdownConfig.darkConfig : MarkdownConfig.defaultConfig,
+      (isDark ? MarkdownConfig.darkConfig : MarkdownConfig.defaultConfig).copy(configs: [
+        PConfig(textStyle: JianjiType.reading.copyWith(color: Theme.of(context).colorScheme.onSurface)),
+      ]),
       onBlocked: () => showLinkBlocked(context),
       serverBaseUrl: api?.baseUrl,
       openAttachment: openAttachment,

@@ -23,7 +23,7 @@ class _MarkPainter extends CustomPainter {
 
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(14.4 * s)),
-      Paint()..color = JianjiTokens.accent,
+      Paint()..color = JianjiTokens.brandBlue,
     );
 
     final stroke = Paint()

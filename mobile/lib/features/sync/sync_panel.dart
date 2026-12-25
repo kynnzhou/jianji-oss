@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/app_database.dart';
 import '../../sync/sync_engine.dart';
 import '../auth/providers.dart';
+import '../../core/theme.dart';
 
 /// 同步与恢复面板（对齐设计稿 1E）：状态摘要 + 待同步明细 + 冲突副本三选项 + 立即重试。
 class SyncPanel extends ConsumerWidget {
@@ -35,7 +36,7 @@ class SyncPanel extends ConsumerWidget {
             Text('同步与恢复', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface)),
             const SizedBox(height: 4),
             Text(_summary(status, conflicts, pendingNotes.length),
-                style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             if (conflicts > 0) ...[
               Text('冲突（$conflicts）', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
@@ -50,7 +51,7 @@ class SyncPanel extends ConsumerWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   title: Text(n.title.isEmpty ? '无标题笔记' : n.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text(n.deleted == 1 ? '待删除' : '等待网络', style: const TextStyle(fontSize: 11)),
+                  subtitle: Text(n.deleted == 1 ? '待删除' : '等待网络', style: const TextStyle(fontSize: JianjiType.caption)),
                 ),
             ],
             const SizedBox(height: 8),
@@ -166,11 +167,11 @@ class _ConflictCompareState extends ConsumerState<_ConflictCompare> {
             border: Border.all(color: scheme.outlineVariant.withValues(alpha: .5)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: labelColor)),
+            Text(label, style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, color: labelColor)),
             const SizedBox(height: 3),
             Expanded(
               child: SingleChildScrollView(
-                child: Text(_head(text), style: TextStyle(fontSize: 10.5, height: 1.55, color: scheme.onSurfaceVariant)),
+                child: Text(_head(text), style: TextStyle(fontSize: JianjiType.caption, height: 1.55, color: scheme.onSurfaceVariant)),
               ),
             ),
           ]),

@@ -88,7 +88,7 @@ async function main() {
   assert.ok(indexHtml.includes('<script src="ai-entry.js"></script>'), 'ai-entry.js 必须入列加载');
   const sw = fe('sw.js');
   assert.ok(sw.includes("'/ai-entry.js'"), 'sw.js 预缓存必须含 ai-entry.js');
-  assert.ok(sw.includes("jianji-static-v98"), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
+  assert.ok(sw.includes("jianji-static-v99"), '资产改动必须升 SW 缓存版本（此钉随每次 SW bump 同步更新）');
   const styleCss = fe('style.css');
   assert.ok(styleCss.includes('.ai-off'), 'style.css 必须有 ai-off 收起规则');
   assert.ok(styleCss.includes('.js-ai-entry[hidden]'), 'style.css 必须有入口 [hidden] 压制规则');

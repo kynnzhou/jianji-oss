@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../auth/providers.dart';
 import 'agent_proposal_list.dart';
+import '../../core/theme.dart';
 
 /// Round44：AI 动手模式（移动端）——输入整理指令 → 服务端工具循环检索 →
 /// 提案卡勾选 → 批准执行（可整批撤销）。治理与 Web 同源：只读自主、写需批准。
@@ -198,7 +199,7 @@ class _AgentSheetState extends ConsumerState<AgentSheet> {
               ),
               const SizedBox(height: 4),
               Text('AI 只出提案，你勾选确认后才执行；执行后可整批撤销。',
-                  style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                  style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
             ],
             if (_phase == _Phase.running)
               Padding(
@@ -221,7 +222,7 @@ class _AgentSheetState extends ConsumerState<AgentSheet> {
                       if (_reply.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(_reply, style: const TextStyle(fontSize: 13.5, height: 1.5)),
+                          child: Text(_reply, style: const TextStyle(fontSize: 14, height: 1.5)),
                         ),
                       AgentProposalList(
                         view: _view!,
@@ -263,7 +264,7 @@ class _AgentSheetState extends ConsumerState<AgentSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text('已执行 · 撤销时会保留后续改动',
-                    style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                    style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
               ],
             ],
             if (_phase == _Phase.reverted)
@@ -272,7 +273,7 @@ class _AgentSheetState extends ConsumerState<AgentSheet> {
                 child: Row(children: [
                   Icon(Icons.check_circle_outline, size: 18, color: scheme.primary),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(_revertMessage, style: const TextStyle(fontSize: 13.5))),
+                  Expanded(child: Text(_revertMessage, style: const TextStyle(fontSize: 14))),
                 ]),
               ),
           ],

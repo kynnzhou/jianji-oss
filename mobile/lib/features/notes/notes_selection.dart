@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/providers.dart';
 import '../../core/api_client.dart';
+import '../../core/theme.dart';
 
 /// 当前勾选的笔记 id 集合；非空即处于选择模式。
 class NoteSelection extends Notifier<Set<String>> {
@@ -51,7 +52,7 @@ class NoteBatchBar extends ConsumerWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 19, color: color ?? scheme.onPrimary),
             const SizedBox(height: 2),
-            Text(label, style: TextStyle(fontSize: 10, color: color ?? scheme.onPrimary)),
+            Text(label, style: TextStyle(fontSize: JianjiType.caption, color: color ?? scheme.onPrimary)),
           ]),
         ),
       );
@@ -67,13 +68,13 @@ class NoteBatchBar extends ConsumerWidget {
           child: Row(children: [
             Padding(
               padding: const EdgeInsets.only(left: 8),
-              child: Text('已选 ${sel.length}', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: scheme.onPrimary)),
+              child: Text('已选 ${sel.length}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onPrimary)),
             ),
             const Spacer(),
             act(Icons.push_pin_outlined, '置顶', onTap: () => _pin(context, ref)),
             act(Icons.sell_outlined, '标签', onTap: () => _addTag(context, ref)),
             act(Icons.folder_outlined, '移动', onTap: () => _move(context, ref)),
-            act(Icons.delete_outline, '删除', color: const Color(0xFFFFD7D4), onTap: () => _delete(context, ref)),
+            act(Icons.delete_outline, '删除', color: scheme.brightness == Brightness.light ? const Color(0xFFFFD7D4) : const Color(0xFF691913), onTap: () => _delete(context, ref)),
           ]),
         ),
       ),

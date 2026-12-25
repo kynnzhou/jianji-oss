@@ -30,7 +30,7 @@ function showErr(msg) {
     document.getElementById('card').innerHTML =
       '<h1 class="title">受密码保护的分享</h1>' +
       '<div class="meta">' + esc(hint || '此内容需要访问密码') + '</div>' +
-      '<div class="pass-box"><input id="passInput" type="password" placeholder="输入访问密码" autocomplete="off">' +
+      '<div class="pass-box"><input id="passInput" type="password" aria-label="访问密码" placeholder="输入访问密码" autocomplete="off">' +
       '<button id="passOk">查看</button></div>';
     var input = document.getElementById('passInput');
     var go = function () {

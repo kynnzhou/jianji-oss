@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'update_check.dart';
+import '../../core/theme.dart';
 
 /// 安卓升级前确认与恢复边界（Round63，设计稿 round59-update-safety.html）。
 const List<String> kAndroidUpgradeSafetyPoints = [
@@ -110,21 +111,21 @@ class UpdateAvailableView extends StatelessWidget {
                 ),
                 child: Text('新版本',
                     style: TextStyle(
-                        fontSize: 11, fontWeight: FontWeight.w600, color: scheme.primary)),
+                        fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: scheme.primary)),
               ),
             ],
           ),
           if (info.publishedAt != null) ...[
             const SizedBox(height: 3),
             Text('${info.publishedAt} 发布 · 当前 $current',
-                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
           ],
           if (serverVersion != null &&
               serverVersion!.isNotEmpty &&
               serverVersion != current) ...[
             const SizedBox(height: 2),
             Text('服务器 $serverVersion${updateAvailable ? '（安装本更新后一致）' : ''}',
-                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
           ],
           if (info.notes.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -170,14 +171,14 @@ class UpdateAvailableView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('升级前确认与恢复说明',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 for (final pt in kAndroidUpgradeSafetyPoints)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text('• $pt',
                         style: TextStyle(
-                            fontSize: 11, height: 1.45, color: scheme.onSurfaceVariant)),
+                            fontSize: JianjiType.caption, height: 1.45, color: scheme.onSurfaceVariant)),
                   ),
               ],
             ),
@@ -194,7 +195,7 @@ class UpdateAvailableView extends StatelessWidget {
             dense: true,
             title: const Text('自动升级', style: TextStyle(fontSize: 14)),
             subtitle: const Text('发现新版本后自动下载并拉起安装（保留一次确认）',
-                style: TextStyle(fontSize: 11)),
+                style: TextStyle(fontSize: JianjiType.caption)),
             value: autoInstall,
             onChanged: onAutoInstallChanged,
           ),

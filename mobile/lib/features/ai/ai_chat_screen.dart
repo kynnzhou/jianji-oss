@@ -90,7 +90,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                             const SizedBox(height: 6),
                             Text('管理员未为你开通 AI 助手。\n如需使用，请联系管理员开通。',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 12.5, height: 1.7, color: scheme.onSurfaceVariant)),
+                                style: TextStyle(fontSize: 13, height: 1.7, color: scheme.onSurfaceVariant)),
                           ],
                         ),
                       ),
@@ -148,7 +148,7 @@ class _InputArea extends StatelessWidget {
                 maxLines: 5,
                 keyboardType: TextInputType.multiline,
                 textInputAction: TextInputAction.newline,
-                style: const TextStyle(fontSize: 13.5, height: 1.5),
+                style: const TextStyle(fontSize: 14, height: 1.5),
                 decoration: InputDecoration(
                   hintText: '基于你的笔记提问…',
                   hintStyle: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
@@ -171,7 +171,7 @@ class _InputArea extends StatelessWidget {
                 ? IconButton.filled(
                     tooltip: '停止生成',
                     onPressed: onStop,
-                    style: IconButton.styleFrom(backgroundColor: scheme.primary, foregroundColor: Colors.white),
+                    style: IconButton.styleFrom(backgroundColor: scheme.primary, foregroundColor: scheme.onPrimary),
                     icon: const Icon(Icons.close, size: 20),
                   )
                 : ValueListenableBuilder<TextEditingValue>(
@@ -182,7 +182,7 @@ class _InputArea extends StatelessWidget {
                       style: IconButton.styleFrom(
                         backgroundColor: scheme.primary,
                         disabledBackgroundColor: scheme.surfaceContainer,
-                        foregroundColor: Colors.white,
+                        foregroundColor: scheme.onPrimary,
                       ),
                       icon: const Icon(Icons.send_rounded, size: 19),
                     ),

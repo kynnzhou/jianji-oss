@@ -69,6 +69,7 @@ class _CaptureIntentPageState extends ConsumerState<CaptureIntentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final title = _fetchedTitle ?? (_sourceUrl != null ? '剪藏：网页' : '速记');
     return Scaffold(
       appBar: AppBar(
@@ -87,28 +88,28 @@ class _CaptureIntentPageState extends ConsumerState<CaptureIntentPage> {
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: JianjiTokens.lightBgSub, borderRadius: BorderRadius.circular(8)),
-              child: Text('🔗 来源：$_sourceUrl', style: const TextStyle(fontSize: 11, color: JianjiTokens.lightText3)),
+              decoration: BoxDecoration(color: scheme.surfaceContainer, borderRadius: BorderRadius.circular(8)),
+              child: Text('来源：$_sourceUrl', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
             ),
           if (widget.imagePath != null)
             Container(
               margin: const EdgeInsets.only(bottom: 10),
               height: 160,
               alignment: Alignment.centerLeft,
-              child: const Text('🖼 已附图片（保存后作为附件上传）', style: TextStyle(fontSize: 12, color: JianjiTokens.lightText2)),
+              child: Text('已附图片（保存后作为附件上传）', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
             ),
           TextField(
             controller: _ctrl,
             maxLines: 12,
-            style: const TextStyle(fontSize: 14, height: 1.7),
+            style: JianjiType.reading,
             decoration: JianjiInputs.bare(
               isCollapsed: false,
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             ),
           ),
           const SizedBox(height: 10),
-          const Text('#剪藏 标签自动添加；正文可编辑；保存后自动返回来源应用。',
-              style: TextStyle(fontSize: 11, color: JianjiTokens.lightText3)),
+          Text('#剪藏 标签自动添加；正文可编辑；保存后自动返回来源应用。',
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
         ],
       ),
     );

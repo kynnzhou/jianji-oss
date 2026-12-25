@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/tags.dart';
+import '../../core/theme.dart';
 import '../../data/app_database.dart';
 import '../../sync/sync_engine.dart';
 import '../auth/providers.dart';
@@ -84,7 +85,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
           : AppBar(
               leading: width >= 840
                   ? null
-                  : Builder(builder: (c) => IconButton(icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(c).openDrawer())),
+                  : Builder(builder: (c) => IconButton(tooltip: '笔记本与设置', icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(c).openDrawer())),
               title: _HeaderTitle(notebookId: nbId, tag: tag),
               actions: [
                 // Round36 C：搜索升为列表页显式搜索框（原 AppBar 图标入口退役）
@@ -120,6 +121,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
         ),
       ]),
       floatingActionButton: selecting ? null : FloatingActionButton(
+        tooltip: '新建笔记',
         onPressed: () => wide ? _openEditorWide(null) : _openEditorNarrow(null),
         child: const Icon(Icons.add),
       ),
@@ -146,7 +148,7 @@ class _SelectionAppBar extends ConsumerWidget implements PreferredSizeWidget {
       backgroundColor: scheme.primary,
       foregroundColor: scheme.onPrimary,
       leading: IconButton(icon: const Icon(Icons.close), tooltip: '退出选择', onPressed: onExit),
-      title: Text('已选 $count', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+      title: Text('已选 $count', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: scheme.onPrimary)),
       actions: [
         TextButton(
           onPressed: () {

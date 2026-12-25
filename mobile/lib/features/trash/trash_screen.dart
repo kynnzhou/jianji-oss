@@ -158,7 +158,7 @@ class _TrashCard extends StatelessWidget {
                   ),
                   child: Text(remainDays > 0 ? '剩 $remainDays 天' : '即将清除',
                       style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: JianjiType.caption,
                           fontWeight: FontWeight.w700,
                           color: urgent ? JianjiTokens.warn : const Color(0xFF1F7A38))),
                 ),
@@ -166,7 +166,7 @@ class _TrashCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text('移入于 ${d.year}-${two(d.month)}-${two(d.day)} · ${item.charLen} 字',
-                style: TextStyle(fontSize: 11, color: scheme.outline)),
+                style: TextStyle(fontSize: JianjiType.caption, color: scheme.outline)),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -202,7 +202,7 @@ class _TrashCard extends StatelessWidget {
             children: [
               Icon(icon, size: 14, color: fg),
               const SizedBox(width: 5),
-              Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: fg)),
+              Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg)),
             ],
           ),
         ),

@@ -133,7 +133,7 @@ class AgentProposalList extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(view.summary(view.actions[i]),
-                      style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+                      style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
                 ),
               ]),
             ),

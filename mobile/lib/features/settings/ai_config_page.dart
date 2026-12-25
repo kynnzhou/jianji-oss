@@ -113,7 +113,7 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
         padding: const EdgeInsets.all(12),
         children: [
           if (_error != null)
-            Padding(padding: const EdgeInsets.all(4), child: Text(_error!, style: TextStyle(fontSize: 12.5, color: scheme.error))),
+            Padding(padding: const EdgeInsets.all(4), child: Text(_error!, style: TextStyle(fontSize: 13, color: scheme.error))),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
@@ -124,7 +124,7 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
                   Row(children: [
                     Expanded(
                         child: Text('服务状态',
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface))),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: scheme.onSurface))),
                     Text(
                       _cfg == null ? '…' : (_cfg!['configured'] == true ? '已配置' : '未配置'),
                       style: TextStyle(
@@ -136,7 +136,7 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
                   if (_cfg != null) ...[
                     const SizedBox(height: 6),
                     Text('当前模型：${_cfg!['model'] ?? '—'} · 每日限额：${_cfg!['dailyLimit'] ?? '—'}',
-                        style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                        style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
                   ],
                 ],
               ),
@@ -150,10 +150,10 @@ class _AiConfigPageState extends ConsumerState<AiConfigPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('修改配置', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+                  Text('修改配置', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: scheme.onSurface)),
                   const SizedBox(height: 4),
                   Text('Key 留空 = 不修改现有 Key（防误清空）；查看侧为脱敏显示。',
-                      style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                      style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
                   const SizedBox(height: 10),
                   TextField(controller: _key, obscureText: true, decoration: const InputDecoration(hintText: 'API Key（留空不改）')),
                   const SizedBox(height: 8),

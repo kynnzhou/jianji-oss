@@ -21,7 +21,7 @@ test('Round65 4 项新增 UI 接线、SW v94 预缓存与 300 行上限守卫', 
   assert.ok(index.includes('<script src="chat-history.js"></script>'), 'index.html 必须挂载 chat-history.js');
   assert.ok(index.includes('<script src="mcp-tools-admin.js"></script>'), 'index.html 必须挂载 mcp-tools-admin.js');
   assert.ok(sw.includes("'/chat-history.js'") && sw.includes("'/mcp-tools-admin.js'"), 'sw.js 必须预缓存两个新模块');
-  assert.ok(sw.includes('jianji-static-v98'), 'sw.js 必须升至 v95');
+  assert.ok(sw.includes('jianji-static-v99'), 'sw.js 必须升至 v95');
   assert.ok(users.includes('loadMcpAdminTools()'), 'users.js 切换 dev 页签驱动 loadMcpAdminTools()');
   assert.ok(users.includes('clearMcpAdminToolsUi()') && users.includes('resetConvModalUi()'), '登出清理 MCP 开关与对话搜索态');
   assert.ok(index.includes('id="convSearch"') && index.includes('data-conv-filter="archived"'), '历史会话搜索与已归档切换');

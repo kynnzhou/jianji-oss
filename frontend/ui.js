@@ -17,13 +17,17 @@ function _uiDialog(opts) {
     const mask = document.createElement('div');
     mask.className = 'modal-mask ui-dlg-mask';
     mask.id = id;
+    const trigger = document.activeElement;
+    mask.setAttribute('role', 'dialog');
+    mask.setAttribute('aria-modal', 'true');
+    mask.setAttribute('aria-label', opts.title || '确认');
 
     let html = '<div class="modal ui-dlg">';
     if (opts.danger) html += '<span class="ui-dlg-warn"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>';
     html += '<h3>' + (opts.icon ? '<svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#' + opts.icon + '"/></svg> ' : '') + esc(opts.title || '确认') + '</h3>';
     if (opts.message) html += '<p class="ui-dlg-msg">' + esc(opts.message).replace(/\n/g, '<br>') + '</p>';
     html += '<div class="ui-dlg-body" id="' + id + 'Body"></div>';
-    html += '<div class="ui-dlg-err" id="' + id + 'Err"></div>';
+    html += '<div class="ui-dlg-err" role="alert" id="' + id + 'Err"></div>';
     html += '<div class="modal-actions">';
     (opts.actions || []).forEach((a, idx) => {
       html += '<button class="ghost-btn' + (a.danger ? ' danger' : a.primary ? ' primary' : '') +
@@ -55,6 +59,8 @@ function _uiDialog(opts) {
       if (f.label) {
         const lb = document.createElement('label');
         lb.className = 'modal-label';
+        input.id = id + 'Field' + inputs.length;
+        lb.htmlFor = input.id;
         lb.textContent = f.label;
         body.appendChild(lb);
       }
@@ -65,6 +71,7 @@ function _uiDialog(opts) {
     const done = (val) => {
       document.removeEventListener('keydown', onKey, true);
       mask.remove();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
       resolve(val);
     };
     const confirmAct = () => {

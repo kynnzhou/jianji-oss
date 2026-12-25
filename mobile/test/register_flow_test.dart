@@ -347,7 +347,7 @@ void main() {
       expect(api.captchas, 2, reason: '提交成功不用再换图');
 
       await _tap(tester, find.text('返回登录'));
-      expect(find.text('登 录'), findsOneWidget);
+      expect(find.text('登录'), findsOneWidget);
       expect(find.text('申请已提交'), findsNothing);
       expect(_textOf(tester, '用户名'), 'zhangsan', reason: '用户名已填好');
       expect(_textOf(tester, '密码'), isEmpty, reason: '密码不留');
@@ -362,7 +362,7 @@ void main() {
         ..loginCode = 'registration_pending'
         ..loginDetail = _pendingDetail;
       await _fill(tester, '密码', 'pass1234');
-      await _submit(tester, '登 录');
+      await _submit(tester, '登录');
       expect(find.text(_pendingDetail), findsOneWidget);
       expect(find.byType(LoginStatusBanner), findsOneWidget);
       expect(_banner(tester).tone, AuthBannerTone.warn);
@@ -375,14 +375,14 @@ void main() {
       api
         ..loginCode = 'registration_rejected'
         ..loginDetail = _rejectedDetail;
-      await _submit(tester, '登 录');
+      await _submit(tester, '登录');
       expect(find.text(_rejectedDetail), findsOneWidget);
       expect(_banner(tester).tone, AuthBannerTone.bad);
 
       api
         ..loginCode = ''
         ..loginDetail = '用户名或密码错误';
-      await _submit(tester, '登 录');
+      await _submit(tester, '登录');
       expect(find.text('用户名或密码错误'), findsOneWidget);
       expect(find.byType(AuthBanner), findsNothing, reason: '没有错误码的老后端照旧走红字');
 

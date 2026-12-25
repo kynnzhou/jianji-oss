@@ -74,7 +74,7 @@ class EditorToolbar extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.add_circle_outline, size: 17, color: scheme.primary),
                     const SizedBox(width: 4),
-                    Text('插入', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: scheme.primary)),
+                    Text('插入', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: scheme.primary)),
                   ]),
                   tooltip: '插入删除线、内链、表格或图片',
                   onTap: () => _insertSheet(context)),

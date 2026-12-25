@@ -136,7 +136,7 @@ class _NoteTile extends ConsumerWidget {
         padding: const EdgeInsets.only(right: 20),
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         decoration: BoxDecoration(color: scheme.error, borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.delete_outline, color: Colors.white),
+        child: Icon(Icons.delete_outline, color: scheme.onError),
       ),
       confirmDismiss: (_) async {
         // messenger/engine 在 await 前抓取：tile 随流重建随时销毁，撤销回调里
@@ -165,8 +165,8 @@ class _NoteTile extends ConsumerWidget {
       },
       child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      color: highlighted ? scheme.primary.withValues(alpha: 0.06) : null,
-      shape: highlighted ? RoundedRectangleBorder(side: BorderSide(color: scheme.primary)) : null,
+      color: highlighted ? scheme.secondaryContainer : null,
+      shape: highlighted ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: scheme.primary)) : null,
       child: ListTile(
         leading: selecting
             ? Checkbox(value: checked, onChanged: (_) => selNotifier.toggle(note.id))
@@ -177,13 +177,13 @@ class _NoteTile extends ConsumerWidget {
         title: Row(
           children: [
             if (note.pinned == 1)
-              const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.push_pin, size: 14, color: Color(0xFF0071E3))),
+              Padding(padding: const EdgeInsets.only(right: 4), child: Icon(Icons.push_pin, size: 14, color: scheme.primary)),
             Expanded(
               child: Text(note.title.isEmpty ? '无标题笔记' : note.title,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
             ),
             if (note.dirty == 1)
-              const Icon(Icons.cloud_upload_outlined, size: 14, color: Color(0xFFB45309)),
+              Icon(Icons.cloud_upload_outlined, size: 14, color: scheme.warningInk),
           ],
         ),
         subtitle: tags.isEmpty
@@ -196,7 +196,7 @@ class _NoteTile extends ConsumerWidget {
           icon: Icon(
             note.pinned == 1 ? Icons.push_pin : Icons.push_pin_outlined,
             size: 18,
-            color: note.pinned == 1 ? const Color(0xFF0071E3) : scheme.onSurfaceVariant,
+            color: note.pinned == 1 ? scheme.primary : scheme.onSurfaceVariant,
           ),
           onPressed: () => _confirmPin(context, ref),
         ),

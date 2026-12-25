@@ -14,15 +14,18 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: child),
-            ),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: child,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// 品牌标记 + 名称 + 标语。
@@ -31,24 +34,64 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(children: [
-      const Center(child: BrandMark(size: 64)),
-      const SizedBox(height: 14),
-      Center(
-        child: Text('简记', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 138),
+      padding: const EdgeInsets.all(18),
+      alignment: Alignment.bottomLeft,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: JianjiTokens.darkBgPage,
+        image: const DecorationImage(
+          image: AssetImage('assets/lake.webp'),
+          fit: BoxFit.cover,
+        ),
       ),
-      const SizedBox(height: 4),
-      Center(
-        child: Text('三栏笔记 · 多用户 · AI 助手', style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xE6103046),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const BrandMark(size: 32),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '简记',
+                      style: JianjiType.display.copyWith(
+                        fontSize: 22,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const Text(
+                      '三栏笔记 · 多用户 · AI 助手',
+                      style: TextStyle(fontSize: 12, color: Color(0xFFD2E4ED)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    ]);
+    );
   }
 }
 
 /// 登录 / 注册之间的切换 + 底部那句固定的说明。
 class AuthFooter extends StatelessWidget {
-  const AuthFooter({super.key, required this.switchLabel, required this.onSwitch});
+  const AuthFooter({
+    super.key,
+    required this.switchLabel,
+    required this.onSwitch,
+  });
 
   final String switchLabel;
   final VoidCallback? onSwitch;
@@ -56,23 +99,30 @@ class AuthFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(children: [
-      const SizedBox(height: 6),
-      TextButton(onPressed: onSwitch, child: Text(switchLabel)),
-      Center(
-        child: Text(
-          '忘记密码请联系管理员重置；登录令牌仅存本机 Keystore；内网 http 为明文连接，公网访问请部署 HTTPS',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+    return Column(
+      children: [
+        const SizedBox(height: 6),
+        TextButton(onPressed: onSwitch, child: Text(switchLabel)),
+        Center(
+          child: Text(
+            '忘记密码请联系管理员重置；登录令牌仅存本机 Keystore；内网 http 为明文连接，公网访问请部署 HTTPS',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
 /// 提交按钮：忙时转圈、不可点。
 class AuthSubmitButton extends StatelessWidget {
-  const AuthSubmitButton({super.key, required this.label, required this.busy, required this.onPressed});
+  const AuthSubmitButton({
+    super.key,
+    required this.label,
+    required this.busy,
+    required this.onPressed,
+  });
 
   final String label;
   final bool busy;
@@ -80,11 +130,18 @@ class AuthSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton(
-        onPressed: busy ? null : onPressed,
-        child: busy
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-            : Text(label),
-      );
+    onPressed: busy ? null : onPressed,
+    child: busy
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: Colors.white,
+            ),
+          )
+        : Text(label),
+  );
 }
 
 /// 表单下面那句红字。
@@ -95,9 +152,15 @@ class AuthErrorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13)),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      text,
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.error,
+        fontSize: 13,
+      ),
+    ),
+  );
 }
 
 enum AuthBannerTone { info, warn, bad }
@@ -129,7 +192,7 @@ class AuthBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (ink, tint) = switch (tone) {
       AuthBannerTone.info => (scheme.primary, scheme.primary),
-      AuthBannerTone.warn => (JianjiTokens.warn, JianjiTokens.warn),
+      AuthBannerTone.warn => (scheme.warningInk, scheme.warningInk),
       AuthBannerTone.bad => (scheme.error, scheme.error),
     };
     final style = TextStyle(fontSize: 13, height: 1.5, color: scheme.onSurface);
@@ -139,14 +202,28 @@ class AuthBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(tint.withValues(alpha: tone == AuthBannerTone.warn ? 0.10 : 0.08), scheme.surface),
+          color: Color.alphaBlend(
+            tint.withValues(alpha: tone == AuthBannerTone.warn ? 0.10 : 0.08),
+            scheme.surface,
+          ),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 16, color: ink)),
-          const SizedBox(width: 8),
-          Expanded(child: Text.rich(TextSpan(children: boldSpans(text, bold, style)), style: style)),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 16, color: ink),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: boldSpans(text, bold, style)),
+                style: style,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -155,13 +232,20 @@ class AuthBanner extends StatelessWidget {
 /// 把 [text] 里每一处 [keyword] 加粗。只切字符串，不拼接任何标记。
 List<TextSpan> boldSpans(String text, String? keyword, TextStyle style) {
   final spans = <TextSpan>[];
-  if (keyword == null || keyword.isEmpty || !text.contains(keyword)) return [TextSpan(text: text)];
+  if (keyword == null || keyword.isEmpty || !text.contains(keyword)) {
+    return [TextSpan(text: text)];
+  }
   var rest = text;
   while (true) {
     final i = rest.indexOf(keyword);
     if (i < 0) break;
     if (i > 0) spans.add(TextSpan(text: rest.substring(0, i)));
-    spans.add(TextSpan(text: keyword, style: const TextStyle(fontWeight: FontWeight.w700)));
+    spans.add(
+      TextSpan(
+        text: keyword,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
     rest = rest.substring(i + keyword.length);
   }
   if (rest.isNotEmpty) spans.add(TextSpan(text: rest));

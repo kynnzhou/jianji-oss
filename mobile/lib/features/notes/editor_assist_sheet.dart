@@ -69,7 +69,7 @@ class _AssistSheetBodyState extends State<AssistSheetBody> {
                   children: [
                     SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                     SizedBox(height: 12),
-                    Text('正在按标题与正文生成…', style: TextStyle(fontSize: 12.5)),
+                    Text('正在按标题与正文生成…', style: TextStyle(fontSize: 13)),
                   ],
                 ),
               )
@@ -87,7 +87,7 @@ class _AssistSheetBodyState extends State<AssistSheetBody> {
             else ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: Text(_summary ?? '（无摘要）', style: TextStyle(fontSize: 13.5, height: 1.8, color: scheme.onSurface)),
+                child: Text(_summary ?? '（无摘要）', style: TextStyle(fontSize: 14, height: 1.8, color: scheme.onSurface)),
               ),
               if (_tags != null && _tags!.isNotEmpty)
                 Padding(
@@ -98,7 +98,7 @@ class _AssistSheetBodyState extends State<AssistSheetBody> {
                     children: [
                       for (final t in _tags!)
                         FilterChip(
-                          label: Text('#$t', style: const TextStyle(fontSize: 12.5)),
+                          label: Text('#$t', style: const TextStyle(fontSize: 13)),
                           selected: _picked.contains(t),
                           onSelected: (on) => setState(() => on ? _picked.add(t) : _picked.remove(t)),
                         ),

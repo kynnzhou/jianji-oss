@@ -10,10 +10,11 @@
 <link rel="stylesheet" href="dark.css">
 <link rel="stylesheet" href="admin.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14.4' fill='%230071e3'/><path d='M17.5 15v34' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/><path d='M28.5 32 36 41 46.5 17' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="lake.css">
 </head>
 <body class="admin-body">
   <div class="ac-top">
-    <span class="ac-mark">简</span>
+    <svg class="ac-mark" aria-hidden="true"><use href="#i-mark"/></svg>
     <b>简记 · 管理控制台</b>
     <span class="ac-sp"></span>
     <span id="whoami" class="ac-who"></span>
@@ -23,11 +24,11 @@
     <nav class="ac-nav">
       <div class="ac-nav-grp">管理</div>
       <!-- 图标自带一层标签 .ac-nav-ico：窄屏下靠它放大（原来的 ::first-letter 写法对按钮不生效，手机上导航一直是空白） -->
-      <button class="ac-nav-it on" data-view="users"><span class="ac-nav-ico">👥</span> 用户</button>
-      <button class="ac-nav-it" data-view="invites"><span class="ac-nav-ico">✉️</span> 邀请</button>
+      <button class="ac-nav-it on" data-view="users" title="用户"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span> 用户</button>
+      <button class="ac-nav-it" data-view="invites" title="邀请"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span> 邀请</button>
       <!-- Round68：「注册」栏——谁可以注册 + 待审核的申请；有待审核时导航上显示数字（admin-registration.js） -->
-      <button class="ac-nav-it" data-view="register"><span class="ac-nav-ico">📝</span> 注册<span class="ac-nav-badge" id="navRegBadge" hidden></span></button>
-      <button class="ac-nav-it" data-view="audit"><span class="ac-nav-ico">📜</span> 审计日志</button>
+      <button class="ac-nav-it" data-view="register" title="注册"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span> 注册<span class="ac-nav-badge" id="navRegBadge" hidden></span></button>
+      <button class="ac-nav-it" data-view="audit" title="审计日志"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span> 审计日志</button>
     </nav>
     <main class="ac-main">
       <section id="viewUsers">
@@ -35,8 +36,8 @@
           <input class="ac-inp grow" id="uSearch" placeholder="搜索用户名…">
           <span class="sel-wrap"><select class="ac-inp" id="uRole"><option value="">角色：全部</option><option value="admin">管理员</option><option value="user">成员</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
           <span class="sel-wrap"><select class="ac-inp" id="uStatus"><option value="">状态：全部</option><option value="active">正常</option><option value="disabled">已停用</option></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-          <button class="ghost-btn" id="btnNewUser">＋ 新建用户</button>
-          <button class="ghost-btn primary" id="btnNewInvite">✉️ 生成邀请链接</button>
+          <button class="ghost-btn" id="btnNewUser"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> 新建用户</button>
+          <button class="ghost-btn primary" id="btnNewInvite"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> 生成邀请链接</button>
         </div>
         <table class="ac-grid">
           <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>笔记</th><th>最后活跃</th><th>加入</th><th></th></tr></thead>
@@ -49,7 +50,7 @@
         <div class="ac-toolbar">
           <span class="ac-hint">受邀人打开链接即进入注册页；一次性、可撤销、到期自动失效。</span>
           <span class="ac-sp"></span>
-          <button class="ghost-btn primary" id="btnNewInvite2">✉️ 生成邀请链接</button>
+          <button class="ghost-btn primary" id="btnNewInvite2"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> 生成邀请链接</button>
         </div>
         <table class="ac-grid">
           <thead><tr><th>备注</th><th>链接</th><th>有效期</th><th>状态</th><th>使用者</th><th></th></tr></thead>
@@ -98,9 +99,29 @@
   <!-- 通用弹窗（详情抽屉 / 删除确认 / 输入框）由 admin.js 注入此容器 -->
   <div id="acDialogs"></div>
   <div class="ac-toast" id="acToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-  <svg display="none"><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+  <svg width="0" height="0" aria-hidden="true">
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="#0071e3"/><path d="M17.5 15v34" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M28.5 32 36 41 46.5 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.9 15.5a2 2 0 0 0-1.4-1.4l-6.2-1.6a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4l1.6-6.1a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.2 1.6a.5.5 0 0 1 0 1L15.5 13a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"/></symbol>
+    <symbol id="i-sparkles-off" viewBox="0 0 24 24"><path d="M3 3l18 18M8 8l-1 2-5 2 6 2 2 6 2-5m3-4 3-1-6-2-2-6-1 3m9-3v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
   <!-- shared.js（R7 审计 D3-002）：esc 等跨页原语单源，defer 保证先于 admin.js 执行 -->
   <script src="shared.js?v=2" defer></script>
+  <script src="admin-details.js" defer></script>
   <script src="admin.js" defer></script>
   <!-- Round68：「注册」栏。排在 admin.js 之后——admin.js 的 switchView / boot 用 typeof 守卫调用这里的函数 -->
   <script src="admin-registration.js" defer></script>

@@ -89,6 +89,9 @@ async function toRegisterTab(app) {
 }
 const currentMode = (app) => app.page.evaluate(() => { const o = document.querySelector('#regModes .ac-opt.on'); return o ? o.dataset.m : ''; });
 const toastText = (app) => app.page.locator('#acToast').textContent();
+/* 读提示之前先等它换成新文字：选项高亮是点了就先画的，提示要等服务器回了才弹——
+ * 只等高亮就去读，慢机器上读到的还是上一条（2026-12-25 发版流水线在云端红过一次，本机一直绿） */
+const toastSays = (app, text, msg) => until(app.page, (t) => document.getElementById('acToast').textContent === t, text, msg);
 const navBadge = (app) => app.page.evaluate(() => ({ text: document.getElementById('navRegBadge').textContent, hidden: document.getElementById('navRegBadge').hidden }));
 
 async function switching(browser) {
@@ -110,6 +113,7 @@ async function switching(browser) {
   await app.page.locator('#regModes .ac-opt[data-m="approve"]').click();
   await until(app.page, () => document.querySelector('#regModes .ac-opt.on').dataset.m === 'approve', null, '切到需审核');
   assert.equal(await app.page.locator('.ac-mask').count(), 0, '切到需审核不弹确认');
+  await toastSays(app, '注册方式已改为「需管理员审核」', '切到需审核后的提示');
   assert.equal(st.mode, 'approve');
   assert.equal(await toastText(app), '注册方式已改为「需管理员审核」');
   assert.equal(await app.page.locator('#regModeNote').textContent(), NOTE.approve);
@@ -141,6 +145,7 @@ async function switching(browser) {
   await app.page.locator('.ac-dlg').waitFor({ timeout: 5000 });
   await app.page.locator('.ac-dlg #dlgOk').click();
   await until(app.page, () => document.querySelector('#regModes .ac-opt.on').dataset.m === 'open', null, '确认后切到自由注册');
+  await toastSays(app, '注册方式已改为「自由注册」', '切到自由注册后的提示');
   assert.equal(puts().length, before + 1);
   assert.deepEqual(puts().at(-1).body, { mode: 'open' });
   assert.equal(st.mode, 'open');
@@ -294,7 +299,7 @@ async function gate(browser) {
 function sourceInvariants() {
   const html = fe('admin.html');
   // 入口与容器一一对应；窄屏下图标靠自带的一层标签放大
-  assert.ok(/<button class="ac-nav-it" data-view="register"><span class="ac-nav-ico">📝<\/span> 注册<span class="ac-nav-badge" id="navRegBadge" hidden><\/span><\/button>/.test(html), '导航里必须有「注册」项与待审核数字');
+  assert.ok(/<button class="ac-nav-it" data-view="register" title="注册"><span class="ac-nav-ico"><svg class="ic" aria-hidden="true"><use href="#i-edit"\/><\/svg><\/span> 注册<span class="ac-nav-badge" id="navRegBadge" hidden><\/span><\/button>/.test(html), '导航里必须有「注册」项与待审核数字');
   assert.equal((html.match(/<span class="ac-nav-ico">/g) || []).length, 4, '四个导航项的图标都包在 .ac-nav-ico 里');
   assert.ok(html.includes('<section id="viewRegister" hidden>'), '必须有「注册」栏的容器，初始隐藏');
   assert.ok(/<script src="admin\.js" defer><\/script>\s*(?:<!--[^\n]*\n\s*)?<script src="admin-registration\.js" defer><\/script>/.test(html), 'admin-registration.js 必须排在 admin.js 之后');

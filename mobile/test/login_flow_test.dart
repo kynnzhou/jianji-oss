@@ -99,22 +99,22 @@ void main() {
       child: const JianjiApp(),
     ));
     await _pumpFrames(tester, 4); // 启动 → 恢复会话（没有令牌）→ 登录页
-    expect(find.text('登 录'), findsOneWidget);
+    expect(find.text('登录'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField).at(0), '周可');
     await tester.enterText(find.byType(TextFormField).at(1), 'wrong-pass');
-    await tester.tap(find.widgetWithText(FilledButton, '登 录'));
+    await tester.tap(find.widgetWithText(FilledButton, '登录'));
 
     await _pumpFrames(tester, 3); // 服务器还没回
     expect(repo.failing.logins, 1);
     expect(find.byType(LoginScreen), findsOneWidget, reason: '服务器还没回：登录页不能被启动画面顶掉');
-    expect(find.text('登 录'), findsNothing, reason: '按钮在转圈');
+    expect(find.text('登录'), findsNothing, reason: '按钮在转圈');
     expect(find.text('没有账号？创建新用户'), findsOneWidget);
 
     gate.complete(); // 服务器回了：密码不对
     await _pumpFrames(tester, 5);
     expect(find.text('用户名或密码错误'), findsOneWidget, reason: '失败原因必须显示');
     expect(tester.widget<EditableText>(find.byType(EditableText).at(0)).controller.text, '周可', reason: '刚填的用户名不该被清掉');
-    expect(find.text('登 录'), findsOneWidget, reason: '按钮从转圈恢复成可点');
+    expect(find.text('登录'), findsOneWidget, reason: '按钮从转圈恢复成可点');
   });
 
   testWidgets('恢复会话进行中显示启动画面；登录进行中登录页留在原地', (tester) async {

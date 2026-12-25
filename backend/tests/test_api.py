@@ -420,7 +420,11 @@ class TestStaticRoot(unittest.TestCase):
         root = BACKEND.parent / "frontend"
         self.assertTrue(root.is_dir(), "frontend/ 必须存在：启动脚本与 watchdog 都依赖它")
         allowed = {".html", ".css", ".js", ".json", ".png"}  # 阶段三：PWA（manifest/图标）属合法前端静态资源
-        offenders = sorted(p.name for p in root.iterdir() if p.is_file() and p.suffix.lower() not in allowed)
+        # 2026-12-25 湖山界面：登录页插画（lake.webp）与页标（lake-sun.svg）只放行这两个文件名——
+        # frontend/ 根目录是无鉴权对外发布的静态根，别的 .webp / .svg 仍算越界
+        named = {"lake.webp", "lake-sun.svg"}
+        offenders = sorted(p.name for p in root.iterdir()
+                           if p.is_file() and p.suffix.lower() not in allowed and p.name not in named)
         self.assertEqual(offenders, [], f"frontend/ 只应放前端静态资源，发现 {offenders}")
         # 阶段1：vendor/ 放本地第三方库（hljs 等零构建依赖）；
         # Round28 W1：vendor/katex/（公式渲染本地库）为白名单子目录，内含 js/css/woff2。
@@ -456,12 +460,17 @@ class TestStaticRoot(unittest.TestCase):
         # Round67：mobile.js 由 mobile.html（「手机上用」扫码落地页）挂载，同理不进 index 的序列
         # Round68：admin-registration.js 由 admin.html（控制台「注册」栏）挂载，同理；auth-registration.js
         # 是登录卡片上的，挂在 index.html 里
+        # 2026-12-25 湖山界面：admin-details.js（用户详情抽屉，自 admin.js 拆出）由 admin.html 挂载，同理
         # Round28 W1：vendor/katex/（公式渲染）与 Round31 W2 新模块一并计入磁盘清单
-        on_disk = sorted([p.name for p in root.glob("*.js") if p.name not in ("sw.js", "share.js", "admin.js", "mobile.js", "admin-registration.js")] +
+        on_disk = sorted([p.name for p in root.glob("*.js") if p.name not in ("sw.js", "share.js", "admin.js", "mobile.js", "admin-registration.js", "admin-details.js")] +
                          ["vendor/" + p.name for p in (root / "vendor").glob("*.js")] +
                          ["vendor/katex/" + p.name for p in (root / "vendor" / "katex").glob("*.js")])
         self.assertEqual(sorted(listed), on_disk,
                          f"index.html 挂载的脚本与磁盘 .js 不一致：挂载={sorted(listed)} 磁盘={on_disk}")
+        # 登记为「控制台专属」的脚本必须真的挂在 admin.html 上——排除元组不能变成漏挂的掩护
+        admin_html = (root / "admin.html").read_text(encoding="utf-8")
+        for page_script in ("admin.js", "admin-registration.js", "admin-details.js"):
+            self.assertIn(f'<script src="{page_script}"', admin_html, f"admin.html 必须挂载 {page_script}")
         self.assertEqual(listed[0], "boot.js", "主题预置必须在 head 最先同步加载（防暗色白闪）")
         self.assertEqual(listed[1], "vendor/hljs.min.js", "本地库先于应用脚本加载（core.js 在其后面第一位）")
         self.assertEqual(listed[2], "vendor/katex/katex.min.js", "KaTeX 本地库在 shared.js 之前（katexEnhance 可选依赖）")

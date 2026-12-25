@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme.dart';
+import 'core/brand_mark.dart';
 import 'features/ai/ai_chat_screen.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
@@ -143,7 +144,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: IconButton(
                     tooltip: '新建笔记',
-                    icon: const Icon(Icons.add_circle, size: 30, color: JianjiTokens.accent),
+                    icon: Icon(Icons.add_circle, size: 30, color: Theme.of(context).colorScheme.primary),
                     onPressed: () => ref.read(selectedNoteProvider.notifier).create(),
                   ),
                 ),
@@ -191,7 +192,7 @@ class _Splash extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.description_outlined, size: 56, color: JianjiTokens.accent),
+              BrandMark(size: 56),
               SizedBox(height: 16),
               SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5)),
             ],

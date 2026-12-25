@@ -1,0 +1,117 @@
+/* 湖山 · 四个入口共用的语义色、字阶、控件和浮层。旧 WebView 保留基础色。 */
+:root {
+  color-scheme: light dark;
+  --serif: 'Songti SC', 'STZhongsong', 'Noto Serif SC', SimSun, serif;
+  --sans: 'Inter Variable', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --r-xs: 5px; --r-sm: 8px; --r-md: 12px; --r-lg: 18px;
+  --fs-meta: 12px; --fs-1: 12px; --fs-2: 14px; --fs-3: 14px; --fs-4: 16px;
+  --fs-5: 20px; --fs-title: 24px; --fs-display: 38px; --fs-read: 17px;
+  --lh-read: 1.8824; --lh-normal: 1.5714;
+  --track-head: .01em; --track-display: .025em; --track-eyebrow: .06em;
+  --fw-med: 550; --fw-semi: 600; --fw-bold: 700;
+  --primary: #105775; --primary-hover: #08435f; --on-primary: #fff;
+  --art-shade: transparent; --sun: #ed7949; --rail: #0e3046; --mask: #0b283f52;
+  --inset-field: none; --edge-hi: none;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+@supports (color: light-dark(black, white)) {
+  :root, :root:not([data-theme="light"]), :root[data-theme="light"] {
+    --bg-page: light-dark(#f1f5f5, #0e202b); --bg-sub: light-dark(#edf3f4, #1b3443);
+    --bg-surface: light-dark(#fffefa, #142935); --bg-elevated: light-dark(#fffefa, #19323f);
+    --text-1: light-dark(#142e40, #f2ece0); --text-2: light-dark(#344e5c, #cedeeb);
+    --text-3: light-dark(#536976, #acc1cc); --line: light-dark(#dce5e7, #2c4655);
+    --line-2: light-dark(#bdcdd3, #496776); --line-faint: var(--line);
+    --accent: light-dark(#0f607c, #91d4e8); --accent-hover: light-dark(#08435f, #c2edfa);
+    --accent-soft: light-dark(#e1eef1, #234150); --primary: light-dark(#105775, #256783);
+    --primary-hover: light-dark(#08435f, #1c5874); --code-tint: light-dark(#96512b, #ffc599);
+    --danger: light-dark(#b53231, #ff9c94); --warn: light-dark(#8c5413, #efba76); --ok: light-dark(#20735c, #79d6b2);
+    --hover: light-dark(#1057750d, #d5efff12); --hover-strong: light-dark(#10577519, #d5efff20);
+    --art-shade: light-dark(transparent, #041d3560);
+    --mask: light-dark(#0b283f52, #030e18a8); --inset-field: none;
+    --lift-1: 0 2px 6px #081f350f, 0 1px 2px #081f3509;
+    --lift-2: 0 10px 36px #081f3521, 0 2px 8px #081f3512;
+    --lift-3: 0 22px 76px #081f3530, 0 3px 12px #081f3511;
+    --float-pop: var(--lift-3);
+  }
+}
+body { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--text-1); }
+button, input, select, textarea { font-family: inherit; font-variant-numeric: inherit; accent-color: var(--accent); }
+.ic { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:is(button, a, [role="button"], [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(button, a, input, select, textarea):disabled { cursor: not-allowed; }
+.ghost-btn, .auth-btn, .pass-box button {
+  border-radius: var(--r-sm); font-size: 14px; letter-spacing: .01em; font-weight: 550; line-height: 20px;
+  transition: background-color .14s, color .14s, border-color .14s, box-shadow .14s;
+}
+.ghost-btn:not(.sm) { min-height: 36px; }
+.ghost-btn.primary, .auth-btn, .pass-box button, .qc-send, #btnAddNote, .ac-nav-badge {
+  background: var(--primary); border-color: transparent; color: var(--on-primary);
+}
+.ghost-btn.primary:hover, .auth-btn:hover, .pass-box button:hover, .qc-send:hover, #btnAddNote:hover {
+  background: var(--primary-hover); color: var(--on-primary);
+}
+.icon-btn { border-radius: var(--r-sm); }
+:is(.modal-input, .settings-textarea, .auth-input, .ac-inp2, .ac-inp, .pass-box input, .sel) {
+  border: 1px solid var(--line-2); border-radius: var(--r-sm); background-color: var(--bg-surface); color: var(--text-1);
+}
+:is(.modal-input, .ac-inp, .ac-inp2, .pass-box input, .sel) { min-height: 40px; font-size: 14px; }
+:is(.modal-input, .settings-textarea, .auth-input, .ac-inp2, .ac-inp, .pass-box input, .sel):focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--text-3); opacity: 1; }
+.modal-mask, .ac-mask, .cmdk-mask { background: var(--mask); backdrop-filter: blur(5px); }
+.modal, .ac-dlg, .ac-drawer, .settings-center, .cmdk-panel {
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--float-pop);
+}
+.modal > h3, .ac-dlg h3, .ac-drawer .dhead .nm, .settings-head h2 {
+  font-size: 20px; line-height: 30px; letter-spacing: .01em; font-weight: 650; overflow-wrap: anywhere;
+}
+.modal > h3 .ic { color: var(--accent); vertical-align: -.12em; }
+.modal-actions, .settings-actions { gap: 8px; flex-wrap: wrap; }
+.modal-info, .ui-dlg-msg, .ac-dlg .info { overflow-wrap: anywhere; line-height: 1.65; }
+.ctx-menu, .sync-panel, .theme-menu { border-radius: var(--r-md); box-shadow: var(--lift-2); }
+/* 独立的公开阅读页与手机引导页，不依赖工作区布局。 */
+.lake-share { background: var(--bg-page); padding: clamp(20px,5vw,64px) 16px; }
+.lake-share header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; font: 700 22px/32px var(--serif); letter-spacing: .08em; }
+.lake-share .card { max-width: 816px; padding: clamp(22px,5vw,60px); background: var(--bg-surface); box-shadow: var(--lift-1); }
+.lake-share .card:has(.err) { max-width: 456px; margin-block: auto; padding: 32px 20px; }
+.lake-share .err { padding: 12px 0; line-height: 1.65; overflow-wrap: anywhere; }
+.lake-share .pass-box input { min-width: 0; }
+.lake-share .pass-box button { flex: none; }
+.lake-share h1.title { font: 700 clamp(26px,4vw,38px)/1.37 var(--serif); letter-spacing: .025em; }
+.lake-share .meta { padding-block: 14px 22px; margin-bottom: 24px; }
+.lake-share .body { font-size: var(--fs-read); line-height: var(--lh-read); letter-spacing: .015em; }
+.lake-share .body code { color: var(--code-tint); letter-spacing: 0; }
+.lake-share .body pre code { color: inherit; }
+.lake-share .body table { display: block; overflow-x: auto; border-collapse: collapse; }
+.lake-share .body :is(th, td) { padding: 6px 10px; border: 1px solid var(--line); }
+.lake-share .foot { font-size: 12px; text-align: center; margin-top: 24px; }
+.lake-share .foot::before { display: block; content: ''; width: 36px; height: 26px; background: url(lake-sun.svg) center/contain no-repeat; margin: 0 auto 10px; }
+body:has(> .m-page) { height: auto; overflow: auto; padding: 0 0 env(safe-area-inset-bottom); background: var(--bg-page); }
+.m-page { background: var(--bg-surface); max-width: 424px; padding: 0 24px 28px; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--lift-1); }
+.m-page::before { content: ''; height: 152px; margin: 0 -24px -24px; box-shadow: inset 0 0 0 200px var(--art-shade); background: url(lake.webp) center/cover; }
+.m-page .m-brand { width: 48px; height: 48px; box-shadow: 0 0 0 4px var(--bg-surface); border-radius: 11px; }
+.m-page h1 { font-family: var(--serif); }
+.m-page .m-addr { background: var(--bg-page); }
+@media (max-width: 440px) {
+  .m-page { min-height: 100dvh; border-radius: 0; }
+  .modal:not(.wide), .ac-dlg { padding: 20px; }
+  .modal-actions > .ghost-btn { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+.lake-share .card:has(.pass-box) { max-width: 460px; padding: 32px 24px; margin-block: auto; }
+.lake-share .card:has(.pass-box) h1 { font-size: 24px; }
+.lake-share .body :is(h1, h2) { font-family: var(--serif); line-height: 1.45; letter-spacing: .01em; }
+.lake-share .body li.task { list-style: none; margin-inline-start: -1.5em; }
+.lake-share .body li.task input { margin-right: .4em; }
+.lake-share .body blockquote { background: var(--hover); }
+.modal-actions .ghost-btn, .ac-dfoot .ghost-btn, .ac-toolbar .ghost-btn, .settings-actions .ghost-btn { padding-inline: 14px; }
+.modal-actions .ghost-btn.danger, .ac-dfoot .ghost-btn.danger { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.modal-actions .ghost-btn.danger:hover, .ac-dfoot .ghost-btn.danger:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.ghost-btn:disabled, .auth-btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 768px) {
+  :is(.modal-input, .auth-input, .pass-box input, .settings-textarea, .ac-inp, .ac-inp2) { font-size: 16px; }
+}

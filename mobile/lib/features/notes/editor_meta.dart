@@ -26,12 +26,14 @@ class EditorMetaLine extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 5, bottom: 10),
-      child: Row(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 4,
         children: [
           ValueListenableBuilder<int>(
             valueListenable: draft.version,
             builder: (_, _, _) => Text('更新于 ${draft.updatedAt == 0 ? '刚刚' : relativeTime(draft.updatedAt)}',
-                style: TextStyle(fontSize: 11, color: muted)),
+                style: TextStyle(fontSize: JianjiType.caption, color: muted)),
           ),
           _dot(scheme),
           // 本机段：改动是否已安全落到本机库（与网络无关）
@@ -40,7 +42,7 @@ class EditorMetaLine extends ConsumerWidget {
             builder: (_, saved, _) => Text(
               saved ? '已存本机' : '保存中…',
               style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w600, color: saved ? ok : scheme.primary),
+                  fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: saved ? ok : scheme.primary),
             ),
           ),
           _dot(scheme),
@@ -50,7 +52,7 @@ class EditorMetaLine extends ConsumerWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: draft.content,
             builder: (_, v, _) => Text('${v.text.length} 字',
-                style: TextStyle(fontSize: 11, color: muted)),
+                style: TextStyle(fontSize: JianjiType.caption, color: muted)),
           ),
         ],
       ),
@@ -76,7 +78,7 @@ class _SyncSegment extends ConsumerWidget {
       SyncPhase.idle => ('已同步', muted, null),
     };
     final text = Text(label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color));
+        style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w600, color: color));
     if (tap == null) return text;
     return GestureDetector(onTap: tap, behavior: HitTestBehavior.opaque, child: text);
   }

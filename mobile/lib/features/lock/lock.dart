@@ -155,7 +155,7 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF20242B),
+      backgroundColor: JianjiTokens.darkBgPage,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -169,18 +169,18 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
             const Text('简记已锁定', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
             if (!_usePin) ...[
               const SizedBox(height: 4),
-              const Text('验证指纹 / 面容继续', style: TextStyle(color: Colors.white70, fontSize: 11)),
+              const Text('验证指纹 / 面容继续', style: TextStyle(color: Colors.white70, fontSize: JianjiType.caption)),
               const SizedBox(height: 16),
               OutlinedButton(
                 onPressed: () => setState(() => _usePin = true),
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
                 child: const Text('使用 PIN 解锁'),
               ),
-              TextButton(onPressed: _tryBiometric, child: const Text('重试验证', style: TextStyle(color: Colors.white60, fontSize: 11))),
+              TextButton(onPressed: _tryBiometric, child: const Text('重试验证', style: TextStyle(color: Colors.white60, fontSize: JianjiType.caption))),
             ] else ...[
               const SizedBox(height: 10),
               Text(_pin.padRight(6, '·'), style: const TextStyle(color: Colors.white, fontSize: 22, letterSpacing: 8)),
-              if (_error.isNotEmpty) Text(_error, style: const TextStyle(color: JianjiTokens.danger, fontSize: 11)),
+              if (_error.isNotEmpty) Text(_error, style: const TextStyle(color: JianjiTokens.darkDanger, fontSize: JianjiType.caption)),
               const SizedBox(height: 8),
               _pinPad(),
             ],

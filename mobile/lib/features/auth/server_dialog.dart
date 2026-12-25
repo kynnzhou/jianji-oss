@@ -125,7 +125,7 @@ class _ServerDialogState extends ConsumerState<ServerDialog> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(_healthLine!,
-                    style: TextStyle(fontSize: 12, color: _healthOk ? JianjiTokens.ok : scheme.error)),
+                    style: TextStyle(fontSize: 12, color: _healthOk ? scheme.successInk : scheme.error)),
               ),
             if (remembered.isNotEmpty) ...[
               const SizedBox(height: 12),

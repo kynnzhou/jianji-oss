@@ -35,7 +35,7 @@ class EditorPaper extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(color: scheme.shadow.withValues(alpha: 0.04), blurRadius: 14, offset: const Offset(0, 4)),
             BoxShadow(color: scheme.shadow.withValues(alpha: 0.04), blurRadius: 2, offset: const Offset(0, 1)),
@@ -49,7 +49,7 @@ class EditorPaper extends StatelessWidget {
               controller: draft.title,
               autofocus: isNewNote,
               onChanged: (_) => draft.scheduleSave(),
-              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.3),
+              style: JianjiType.display,
               decoration: JianjiInputs.bare(hintText: '标题'),
             ),
             EditorMetaLine(draft: draft),
@@ -82,7 +82,7 @@ class EditorPaper extends StatelessWidget {
                           expands: true,
                           textAlignVertical: TextAlignVertical.top,
                           keyboardType: TextInputType.multiline,
-                          style: const TextStyle(fontSize: 15, height: 1.75),
+                          style: JianjiType.reading,
                           decoration: JianjiInputs.bare(hintText: '开始写…（支持 Markdown 与 #标签）'),
                         ),
             ),

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/registration_policy.dart';
+import '../../core/theme.dart';
 
 /// 图片验证码（Round68）：状态与取图 + 图在左、输入框在右的那一行。
 /// 网页与安卓用的是服务端同一张图（GET /api/auth/captcha，5 分钟有效、用一次作废）。
@@ -169,7 +170,7 @@ class _CaptchaImage extends StatelessWidget {
       face = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Text('验证码加载失败\n点此重试',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 11, height: 1.3, color: scheme.onSurfaceVariant)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: JianjiType.caption, height: 1.3, color: scheme.onSurfaceVariant)),
       );
     } else {
       face = const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)));

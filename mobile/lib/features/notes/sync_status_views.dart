@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/providers.dart';
 import '../../sync/sync_engine.dart';
 import '../sync/sync_panel.dart';
+import '../../core/theme.dart';
 
 /// 顶栏同步入口：syncing=旋转 · offline=琥珀云 · conflict=红点+徽标 ·
 /// error=红叹号 · 干净=绿点。点开「同步与恢复」面板（入口行为与原 _SyncDot 一致）。
@@ -94,7 +95,7 @@ class _DotWithBadge extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
               decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
               constraints: const BoxConstraints(minWidth: 14),
-              child: Text('$count', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 9, height: 1.2)),
+              child: Text('$count', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onError, fontSize: JianjiType.caption, height: 1.2)),
             ),
           ),
       ],
@@ -126,7 +127,7 @@ class OfflineBanner extends StatelessWidget {
           children: [
             Icon(Icons.cloud_off, size: 14, color: fg),
             const SizedBox(width: 8),
-            Expanded(child: Text('离线中，改动已存本地，联网后自动同步', style: TextStyle(fontSize: 11.5, color: fg))),
+            Expanded(child: Text('离线中，改动已存本地，联网后自动同步', style: TextStyle(fontSize: JianjiType.caption, color: fg))),
             IconButton(
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.close, size: 15, color: fg.withValues(alpha: .7)),
@@ -165,9 +166,9 @@ class ConflictAlertCard extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('$conflicts 条冲突待处理', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: scheme.onErrorContainer)),
+                    Text('$conflicts 条冲突待处理', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: scheme.onErrorContainer)),
                     const SizedBox(height: 1),
-                    Text('本机草稿已保留，点击逐条处置', style: TextStyle(fontSize: 11, color: scheme.onErrorContainer.withValues(alpha: .8))),
+                    Text('本机草稿已保留，点击逐条处置', style: TextStyle(fontSize: JianjiType.caption, color: scheme.onErrorContainer.withValues(alpha: .8))),
                   ]),
                 ),
                 Icon(Icons.chevron_right, size: 18, color: scheme.onErrorContainer.withValues(alpha: .7)),

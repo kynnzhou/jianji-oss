@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="dark.css">
   <!-- Round28 W1：公式渲染（本地 vendor，CSP self 合规；shared.js katexEnhance 的样式依赖） -->
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="lake.css">
+  <link rel="stylesheet" href="lake-workspace.css">
 </head>
 <body>
   <!-- SVG 线性图标集（阶段四：替换全部 emoji；第十一轮 P2：全站 stroke 统一 1.75px） -->
@@ -181,6 +183,7 @@
     <section class="pane pane-notes" id="paneNotes" aria-label="笔记列表与视图">
       <header class="notes-header">
         <button class="icon-btn" id="btnToggleNotebooks" title="显示/隐藏笔记本栏" aria-label="显示/隐藏笔记本栏" aria-controls="paneNotebooks" aria-expanded="true"><svg class="ic"><use href="#i-panel"/></svg></button>
+        <h2 id="noteListTitle">笔记</h2>
         <div class="notes-actions">
           <div class="view-switch" id="viewSwitch" title="中栏视图：列表 / 时间轴 / 日历（搜索/筛选时自动回列表）">
             <button data-view="list" class="on" aria-pressed="true" title="列表视图"><svg class="ic"><use href="#i-list"/></svg></button>
@@ -193,7 +196,7 @@
       </header>
       <!-- 阶段3：快速捕获（memos 式输入框优先，Ctrl+Enter 即存） -->
       <div class="quick-capture" id="quickCapture">
-        <textarea id="qcText" rows="1" placeholder="有什么想记的？直接写，Ctrl+Enter 保存（支持 Markdown 与 #标签）"></textarea>
+        <textarea id="qcText" rows="1" aria-label="速记" placeholder="有什么想记的？" title="支持 Markdown 与 #标签，Ctrl+Enter 保存"></textarea>
         <div class="qc-foot">
           <span class="sel-wrap"><select id="qcNotebook" class="qc-nb sel" title="保存到哪个笔记本"></select><svg class="ic sel-chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
           <button class="qc-mic" id="qcMic" title="语音速记：查看录音状态或配置指引" aria-label="语音速记" data-voice-state="unknown"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
@@ -378,7 +381,7 @@
     <section class="settings-center" id="userManageBox" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <header class="settings-head">
         <div>
-          <h2 id="settingsTitle"><svg class="ic"><use href="#i-gear"/></svg>简记设置</h2>
+          <h2 id="settingsTitle"><svg class="ic"><use href="#i-mark"/></svg>简记设置</h2>
           <p>管理账号、智能服务、数据和外部连接</p>
         </div>
         <button class="icon-btn" id="btnUserClose" title="关闭设置" aria-label="关闭设置"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -789,10 +792,12 @@
   </div>
 
   <!-- 登录 / 注册界面 -->
-  <div class="auth-mask" id="authScreen" hidden>
+  <div class="auth-mask" id="authScreen" aria-label="简记账号" hidden>
     <div class="auth-card">
-      <div class="auth-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg></div>
-      <h2>简记</h2>
+      <div class="auth-logo"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>简记</div>
+      <h2 class="login-heading">登录</h2>
+      <h2 class="register-heading">创建账号</h2>
+      <h2 class="forgot-heading">忘记密码</h2>
       <p class="auth-sub">三栏笔记 · 多用户 · AI 助手</p>
       <!-- Round67：公网地址 + 未加密时的提醒条（不拦登录；「怎么加密？」在卡片内展开）。access-hint.js 控制 -->
       <div class="auth-hint" id="authHint" role="note" hidden>
@@ -806,9 +811,11 @@
         </div>
       </div>
       <div id="authLoginView">
-        <input class="auth-input" id="authName" placeholder="用户名" autocomplete="username">
-        <input class="auth-input" type="password" id="authPass" placeholder="密码" autocomplete="current-password">
-        <button class="auth-btn" id="btnAuthLogin">登 录</button>
+        <label for="authName">用户名</label>
+        <input class="auth-input" id="authName" placeholder="请输入用户名" autocomplete="username">
+        <label for="authPass">密码</label>
+        <input class="auth-input" type="password" id="authPass" placeholder="请输入密码" autocomplete="current-password">
+        <button class="auth-btn" id="btnAuthLogin">登录</button>
         <button class="auth-link" id="btnShowRegister">没有账号？创建新用户</button>
         <button class="auth-link" id="btnShowForgot">忘记密码？</button>
       </div>
@@ -818,15 +825,20 @@
           <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>
           <div class="tx" id="regModeText"></div>
         </div>
+        <label for="regName">用户名</label>
         <input class="auth-input" id="regName" placeholder="新用户名" autocomplete="username">
+        <label for="regPass">密码</label>
         <input class="auth-input" type="password" id="regPass" placeholder="密码（至少 8 位）" autocomplete="new-password">
+        <label for="regPass2">确认密码</label>
         <input class="auth-input" type="password" id="regPass2" placeholder="确认密码" autocomplete="new-password">
         <!-- 图片验证码：需审核 / 自由注册两档才显示；图在左、输入框在右，点图片换一张 -->
         <div class="reg-captcha" id="regCaptcha" hidden>
           <button type="button" class="cap-img" id="capImg" title="看不清？点一下换一张" aria-label="验证码图片，看不清就点一下换一张"><img id="capPic" alt="验证码图片" width="180" height="60" hidden><span id="capFail" hidden>验证码加载失败<br>点此重试</span></button>
+          <label for="regCap">验证码</label>
           <input class="auth-input" id="regCap" placeholder="验证码" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4">
         </div>
         <div class="cap-tip" id="capTip" hidden><span id="capTipHow">看不清？点图片换一张</span><span>不区分大小写</span></div>
+        <label for="regNote">申请说明（可选）</label>
         <textarea class="auth-input auth-textarea" id="regNote" rows="2" maxlength="200" placeholder="申请说明（可选）：给管理员看的一句话，比如你的名字" hidden></textarea>
         <button class="auth-btn" id="btnAuthRegister">创建并进入</button>
         <button class="auth-link" id="btnShowLogin">已有账号？返回登录</button>
@@ -850,7 +862,7 @@
         <svg class="ic" aria-hidden="true"><use id="authNoteUse" href="#i-clock"/></svg>
         <div class="tx" id="authNoteText"></div>
       </div>
-      <div class="auth-error" id="authError"></div>
+      <div class="auth-error" id="authError" role="alert"></div>
     </div>
   </div>
 
@@ -931,7 +943,9 @@
   <!-- 公开分享弹窗（阶段二） -->
   <div class="modal-mask" id="shareModal" hidden>
     <div class="modal" id="shareBox">
-      <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-share"/></svg> 分享笔记 · <span id="shareNoteTitle">—</span></h3>
+      <h3><svg class="ic" style="width:16px;height:16px;vertical-align:-3px"><use href="#i-share"/></svg> 分享笔记</h3>
+      <button class="icon-btn" id="btnShareClose" title="关闭分享窗口" aria-label="关闭分享窗口"><svg class="ic"><use href="#i-x"/></svg></button>
+      <p id="shareNoteTitle">—</p>
       <div class="modal-info" id="shareStatus">查询分享状态…</div>
       <div class="share-row" id="shareRow" hidden>
         <div class="share-url" id="shareUrl"></div>
@@ -952,7 +966,6 @@
       <div class="modal-actions">
         <button class="ghost-btn danger" id="btnShareRevoke" hidden>撤销分享</button>
         <button class="ghost-btn primary" id="btnShareCreate" hidden>创建公开链接</button>
-        <button class="ghost-btn" id="btnShareClose"><svg class="ic"><use href="#i-x"/></svg>关闭</button>
       </div>
     </div>
   </div>

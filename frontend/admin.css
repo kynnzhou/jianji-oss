@@ -150,3 +150,64 @@ select.ac-inp { appearance: none; padding-right: 26px; background-image: linear-
   .ac-grid.reg-req th:nth-child(4), .ac-grid.reg-req td:nth-child(4) { display: none; }
   .ac-grid.reg-req th:nth-child(5), .ac-grid.reg-req td:nth-child(5) { display: table-cell; }
 }
+
+/* 湖山 · 控制台沿用公共控件与图标尺寸。 */
+.ac-top .ac-mark { width: 30px; height: 30px; flex: none; background: none; }
+.ac-top b { font-size: 16px; font-weight: 650; }
+.ac-top .ac-who { max-width: 24vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-nav-it { min-height: 42px; }
+.ac-nav-ico { display: inline-flex; align-items: center; }
+.ac-nav-it.on { background: var(--accent-soft); color: var(--accent); }
+.ac-main { background: var(--bg-page); }
+.ac-main section { max-width: 1320px; margin-inline: auto; }
+.ac-grid { border-collapse: separate; border-spacing: 0; border-color: var(--line); overflow: hidden; }
+.ac-grid td { overflow-wrap: anywhere; }
+.ac-grid tr.dim td { opacity: 1; }
+.badge { border-radius: var(--r-xs); }
+.badge.act { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.rowacts, .ac-dfoot { flex-wrap: wrap; }
+.ri { width: 32px; height: 32px; color: var(--text-2); }
+.ri .ic { width: 16px; height: 16px; }
+.ri:hover { background: var(--accent-soft); color: var(--accent); }
+.ac-dlg { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.ac-dlg select.ac-inp, .ac-dlg input.ac-inp2 { max-width: calc(100% - 27px); }
+.ac-dlg #dlgInp { max-width: 100%; }
+.ac-sub h3 { font-size: 18px; line-height: 28px; }
+.ac-opt { line-height: 1.6; }
+@media (min-width: 769px) {
+  .ac-nav { width: 202px; padding: 18px 12px; }
+  .ac-main { padding: 24px clamp(20px, 3vw, 48px); }
+  .ac-toolbar { margin-bottom: 20px; }
+  .ac-grid td { padding-block: 14px; }
+  .ac-grid td:last-child:not([colspan]) { min-width: 124px; }
+}
+@media (max-width: 768px) {
+  .ac-top { padding: 10px 12px; gap: 8px; }
+  .ac-top .ac-who, .ac-nav-grp { display: none; }
+  .ac-top b { font-size: 14px; }
+  .ac-nav-it { justify-content: center; gap: 0; }
+  .ac-nav-ico .ic { width: 20px; height: 20px; }
+  .ac-toolbar .ac-sp { display: none; }
+  .ac-toolbar .ac-inp.grow { max-width: none; flex-basis: 100%; }
+  .ac-main .ac-grid, .ac-grid tbody { display: block; border: none; background: none; }
+  .ac-grid thead { position: absolute; left: 0; top: 0; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ac-grid tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; background: var(--bg-surface); border: 1px solid var(--line); border-radius: var(--r-md); margin-bottom: 10px; }
+  .ac-main .ac-grid tbody tr td { display: block; padding: 0; max-width: 100%; border: 0; white-space: normal; }
+  .ac-grid td:first-child, .ac-grid td:last-child, #iRows td:nth-child(2), #reqRows td:nth-child(2) { flex-basis: 100%; }
+  .ac-grid td:first-child { font-weight: 600; }
+  .ac-grid td.dim { font-size: 12px; }
+  #uRows td:nth-child(4)::after { content: ' 篇笔记'; }
+  #uRows td:nth-child(5)::before { content: '最后活跃：'; }
+  #uRows td:nth-child(6)::before { content: '加入：'; }
+  #reqRows td:nth-child(3)::before { content: '申请时间：'; }
+  #reqRows td:nth-child(4)::before { content: '来源地址：'; }
+  .ac-grid .rowacts:not(:empty) { padding-top: 8px; border-top: 1px solid var(--line); }
+  .rowacts .ri, .rowacts .ghost-btn { min-height: 40px; min-width: 40px; }
+  .ac-sub { flex-wrap: wrap; }
+}
+.admin-body { padding: 0; }
+.admin-body .ac-toast { max-width: min(92vw, 560px); width: max-content; overflow-wrap: anywhere; border-radius: 12px; }
+.ac-nav-it .ic { color: inherit; }
+@media (max-width: 768px) {
+  .ac-main .ac-toolbar .ghost-btn { font-size: 13px; padding-inline: 6px; }
+}

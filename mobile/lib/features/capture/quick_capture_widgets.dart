@@ -14,10 +14,10 @@ Widget captureChip(String label, ColorScheme scheme, {bool on = false, VoidCallb
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: on ? JianjiTokens.accent : scheme.outlineVariant),
-          color: on ? JianjiTokens.accent.withValues(alpha: .1) : null,
+          border: Border.all(color: on ? scheme.primary : scheme.outlineVariant),
+          color: on ? scheme.primary.withValues(alpha: .1) : null,
         ),
-        child: Text(label, style: TextStyle(fontSize: 11, color: on ? JianjiTokens.accent : scheme.onSurfaceVariant)),
+        child: Text(label, style: TextStyle(fontSize: JianjiType.caption, color: on ? scheme.primary : scheme.onSurfaceVariant)),
       ),
     );
 
@@ -28,14 +28,14 @@ Widget captureMicButton(ColorScheme scheme,
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
       child: Container(
-        width: 34,
-        height: 34,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: recording ? JianjiTokens.danger : JianjiTokens.accent.withValues(alpha: .1),
+          color: recording ? JianjiTokens.danger : scheme.primary.withValues(alpha: .1),
         ),
         child: transcribing
-            ? const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2, color: JianjiTokens.accent))
-            : Icon(recording ? Icons.stop : Icons.mic, size: 17, color: recording ? Colors.white : JianjiTokens.accent),
+            ? Padding(padding: const EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary))
+            : Icon(recording ? Icons.stop : Icons.mic, size: 17, color: recording ? Colors.white : scheme.primary),
       ),
     );

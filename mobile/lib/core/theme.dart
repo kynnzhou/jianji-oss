@@ -1,32 +1,66 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 令牌镜像 frontend/theme.css（亮色）与 frontend/dark.css（暗色）。
-/// oklch 值已按标准公式换算为 sRGB 十六进制（2026-09-29），改令牌先改 CSS 再同步这里。
+/// 湖山：与 frontend/lake.css 共用色值，品牌蓝只用于标志。
 abstract final class JianjiTokens {
-  static const accent = Color(0xFF0071E3);
-  static const accentHover = Color(0xFF0077ED);
-  static const danger = Color(0xFFFF3B30);
-  /// 错误文案用红（浅底 4.5:1 达标；#FF3B30 只有 3.3:1，Round27 v3 探测器实测修正）
-  static const dangerText = Color(0xFFD70015);
-  static const warn = Color(0xFFB45309);
-  static const ok = Color(0xFF34C759);
+  static const brandBlue = Color(0xFF0071E3);
+  static const accent = Color(0xFF0F607C);
+  static const accentHover = Color(0xFF08435F);
+  static const danger = Color(0xFFB53231);
+  static const dangerText = danger;
+  static const warn = Color(0xFF8C5413);
+  static const ok = Color(0xFF20735C);
+  static const lightBgPage = Color(0xFFF1F5F5);
+  static const lightBgSurface = Color(0xFFFFFEFA);
+  static const lightBgSub = Color(0xFFEDF3F4);
+  static const lightText1 = Color(0xFF142E40);
+  static const lightText2 = Color(0xFF344E5C);
+  static const lightText3 = Color(0xFF536976);
+  static const darkAccent = Color(0xFF91D4E8);
+  static const darkBgPage = Color(0xFF0E202B);
+  static const darkBgSurface = Color(0xFF142935);
+  static const darkBgSub = Color(0xFF1B3443);
+  static const darkText1 = Color(0xFFF2ECE0);
+  static const darkText2 = Color(0xFFCEDEEB);
+  static const darkText3 = Color(0xFFACC1CC);
+  static const darkDanger = Color(0xFFFF9C94);
+  static const darkOk = Color(0xFF79D6B2);
+  static const darkWarn = Color(0xFFEFBA76);
+}
 
-  static const lightBgPage = Color(0xFFF8F6F3);
-  static const lightBgSurface = Color(0xFFFFFFFF);
-  static const lightBgSub = Color(0xFFF2F0ED);
-  static const lightText1 = Color(0xFF201F1D);
-  static const lightText2 = Color(0xFF6A655F);
-  static const lightText3 = Color(0xFF6F6B65);
+abstract final class JianjiType {
+  static const caption = 12.0;
+  static const label = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: .14,
+  );
+  static const title = TextStyle(
+    fontSize: 20,
+    height: 1.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: .2,
+  );
+  static const display = TextStyle(
+    fontFamily: 'serif',
+    fontSize: 26,
+    height: 1.38,
+    fontWeight: FontWeight.w700,
+    letterSpacing: .65,
+  );
+  static const reading = TextStyle(
+    fontSize: 16,
+    height: 1.875,
+    letterSpacing: .24,
+  );
+}
 
-  static const darkAccent = Color(0xFF0A84FF);
-  static const darkBgPage = Color(0xFF121110);
-  static const darkBgSurface = Color(0xFF1A1917);
-  static const darkBgSub = Color(0xFF292725);
-  static const darkText1 = Color(0xFFF6F5F3);
-  static const darkText2 = Color(0xFF9B9891);
-  static const darkText3 = Color(0xFF95928B);
-  static const darkDanger = Color(0xFFFF453A);
-  static const darkOk = Color(0xFF30D158);
+extension JianjiPalette on ColorScheme {
+  Color get warningInk => brightness == Brightness.light
+      ? JianjiTokens.warn
+      : JianjiTokens.darkWarn;
+  Color get successInk =>
+      brightness == Brightness.light ? JianjiTokens.ok : JianjiTokens.darkOk;
 }
 
 /// 写作面/阅读面输入框基座：三态边框显式 none + 透明填充，断掉全局主题
@@ -38,18 +72,17 @@ abstract final class JianjiInputs {
     TextStyle? hintStyle,
     bool isCollapsed = true,
     EdgeInsetsGeometry? contentPadding,
-  }) =>
-      InputDecoration(
-        hintText: hintText,
-        hintStyle: hintStyle,
-        isCollapsed: isCollapsed,
-        contentPadding: contentPadding,
-        filled: true,
-        fillColor: Colors.transparent,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-      );
+  }) => InputDecoration(
+    hintText: hintText,
+    hintStyle: hintStyle,
+    isCollapsed: isCollapsed,
+    contentPadding: contentPadding,
+    filled: true,
+    fillColor: Colors.transparent,
+    border: InputBorder.none,
+    enabledBorder: InputBorder.none,
+    focusedBorder: InputBorder.none,
+  );
 }
 
 ThemeData jianjiLightTheme() => _jianjiTheme(Brightness.light);
@@ -57,49 +90,191 @@ ThemeData jianjiDarkTheme() => _jianjiTheme(Brightness.dark);
 
 ThemeData _jianjiTheme(Brightness brightness) {
   final light = brightness == Brightness.light;
-  final scheme = ColorScheme(
-    brightness: brightness,
-    primary: light ? JianjiTokens.accent : JianjiTokens.darkAccent,
-    onPrimary: Colors.white,
-    secondary: light ? JianjiTokens.accent : JianjiTokens.darkAccent,
-    onSecondary: Colors.white,
-    error: light ? JianjiTokens.danger : JianjiTokens.darkDanger,
-    onError: Colors.white,
-    surface: light ? JianjiTokens.lightBgSurface : JianjiTokens.darkBgSurface,
-    onSurface: light ? JianjiTokens.lightText1 : JianjiTokens.darkText1,
-    surfaceContainerLowest: light ? JianjiTokens.lightBgSurface : JianjiTokens.darkBgSurface,
-    surfaceContainerLow: light ? JianjiTokens.lightBgPage : JianjiTokens.darkBgPage,
-    surfaceContainer: light ? JianjiTokens.lightBgSub : JianjiTokens.darkBgSub,
-    onSurfaceVariant: light ? JianjiTokens.lightText2 : JianjiTokens.darkText2,
-    outline: light ? JianjiTokens.lightText3 : JianjiTokens.darkText3,
-    outlineVariant: Colors.transparent,
+  final action = light ? const Color(0xFF105775) : const Color(0xFF256783);
+  final ink = light ? JianjiTokens.lightText1 : JianjiTokens.darkText1;
+  final accent = light ? JianjiTokens.accent : JianjiTokens.darkAccent;
+  final selection = light ? const Color(0xFFE1EEF1) : const Color(0xFF234150);
+  final surface = light
+      ? JianjiTokens.lightBgSurface
+      : JianjiTokens.darkBgSurface;
+  final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness)
+      .copyWith(
+        primary: accent,
+        onPrimary: light ? Colors.white : JianjiTokens.darkBgPage,
+        primaryContainer: selection,
+        onPrimaryContainer: ink,
+        secondary: accent,
+        onSecondary: light ? Colors.white : JianjiTokens.darkBgPage,
+        secondaryContainer: selection,
+        onSecondaryContainer: ink,
+        error: light ? JianjiTokens.danger : JianjiTokens.darkDanger,
+        onError: light ? Colors.white : JianjiTokens.darkBgPage,
+        surface: surface,
+        surfaceTint: Colors.transparent,
+        onSurface: ink,
+        surfaceContainerLowest: surface,
+        surfaceContainerLow: light
+            ? JianjiTokens.lightBgPage
+            : JianjiTokens.darkBgPage,
+        surfaceContainer: light
+            ? JianjiTokens.lightBgSub
+            : JianjiTokens.darkBgSub,
+        surfaceContainerHigh: selection,
+        surfaceContainerHighest: selection,
+        onSurfaceVariant: light
+            ? JianjiTokens.lightText2
+            : JianjiTokens.darkText2,
+        outline: light ? JianjiTokens.lightText3 : JianjiTokens.darkText3,
+        outlineVariant: light
+            ? const Color(0xFFDCE5E7)
+            : const Color(0xFF2C4655),
+      );
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: scheme.surfaceContainerLow,
   );
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, scaffoldBackgroundColor: scheme.surfaceContainerLow);
+  final control = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+  );
+  final card = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  final input = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(8),
+    borderSide: BorderSide(
+      color: light ? const Color(0xFFBDCDD3) : const Color(0xFF496776),
+    ),
+  );
+  final type = base.textTheme
+      .apply(bodyColor: ink, displayColor: ink)
+      .copyWith(
+        titleLarge: JianjiType.title.copyWith(color: ink),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          height: 1.5,
+          fontWeight: FontWeight.w600,
+          color: ink,
+          letterSpacing: .16,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 16,
+          height: 1.5,
+          letterSpacing: 0,
+          color: ink,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          height: 22 / 14,
+          letterSpacing: 0,
+          color: ink,
+        ),
+        bodySmall: TextStyle(
+          fontSize: JianjiType.caption,
+          height: 1.5,
+          letterSpacing: 0,
+          color: scheme.onSurfaceVariant,
+        ),
+        labelLarge: JianjiType.label.copyWith(color: ink),
+      );
   return base.copyWith(
+    textTheme: type,
+    iconTheme: IconThemeData(color: scheme.onSurfaceVariant, size: 22),
+    appBarTheme: AppBarThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      foregroundColor: ink,
+      titleTextStyle: type.titleLarge,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: surface,
+      indicatorColor: selection,
+      elevation: 0,
+      labelTextStyle: WidgetStatePropertyAll(type.bodySmall),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: surface,
+      indicatorColor: selection,
+    ),
+    cardTheme: CardThemeData(
+      color: surface,
+      elevation: 0,
+      shape: card.copyWith(side: BorderSide(color: scheme.outlineVariant)),
+    ),
+    listTileTheme: ListTileThemeData(
+      titleTextStyle: type.titleMedium,
+      subtitleTextStyle: type.bodyMedium?.copyWith(
+        color: scheme.onSurfaceVariant,
+      ),
+      selectedTileColor: selection,
+      selectedColor: accent,
+      iconColor: scheme.onSurfaceVariant,
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: surface,
+      selectedColor: selection,
+      labelStyle: type.bodySmall,
+      side: BorderSide(color: scheme.outlineVariant),
+      shape: control,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      titleTextStyle: type.titleLarge,
+      contentTextStyle: type.bodyMedium,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      elevation: 8,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surface,
+      modalBackgroundColor: surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: scheme.surfaceContainer,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: light ? const Color(0x14000000) : const Color(0x29FFFFFF)),
+      fillColor: surface,
+      border: input,
+      enabledBorder: input,
+      focusedBorder: input.copyWith(
+        borderSide: BorderSide(color: accent, width: 1.5),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: scheme.primary, width: 1.5),
-      ),
+      errorBorder: input.copyWith(borderSide: BorderSide(color: scheme.error)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: action,
+      foregroundColor: Colors.white,
+      shape: card,
+      elevation: 3,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        minimumSize: const Size(64, 48),
+        backgroundColor: action,
+        foregroundColor: Colors.white,
+        shape: control,
+        textStyle: JianjiType.label,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: scheme.primary),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        foregroundColor: accent,
+        shape: control,
+        textStyle: JianjiType.label,
+      ),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(64, 48),
+        shape: control,
+        textStyle: JianjiType.label,
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: card,
+    ),
   );
 }

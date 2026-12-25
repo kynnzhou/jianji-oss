@@ -54,7 +54,12 @@ $e2e = Get-Content (Join-Path $root 'tests\e2e\smoke.test.cjs') -Raw -Encoding U
 Need ($e2e.Contains('JIANJI_DATA_DIR: dataDir')) '回归：e2e 壳未隔离 JIANJI_DATA_DIR，跑一次会污染真实 backend/data/'
 
 # ---- 前端↔后端契约：管理员升权/降级必须打到 /role，不能把 {role} 发给裸 PUT /api/users/{id} ----
-$adm = Get-Content (Join-Path $root 'frontend\admin.js') -Raw -Encoding UTF8
+# 2026-12-25 湖山界面：用户详情抽屉（含会话管理）自 admin.js 拆到 admin-details.js。控制台 = admin.html 挂载的三个脚本
+# （三者都必须挂在该页上，由 backend/tests/test_api.py::test_32 钉着），锚点按合并后的全文匹配——
+# 代码拆到哪个文件里都不该躲开回归守卫
+$adm = (@('admin.js', 'admin-details.js', 'admin-registration.js') | ForEach-Object {
+    Get-Content (Join-Path $root ('frontend\' + $_)) -Raw -Encoding UTF8
+}) -join "`n"
 Need ($adm.Contains("/role', { method: 'PUT', body: { role:")) '回归：admin.js 升权/降级未调用 /role 端点（改角色会静默失效）'
 Need (-not $adm.Contains("u.id), { method: 'PUT', body: { role:")) '回归：admin.js 仍在把 role 发给不处理它的裸 PUT /api/users/{id}'
 $um = Get-Content (Join-Path $root 'backend\main.py') -Raw -Encoding UTF8

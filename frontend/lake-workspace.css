@@ -1,0 +1,171 @@
+/* 湖山 · 入口、书架与书页。布局开关仍由 workflow.css / workspace-layout.js 控制。 */
+#authScreen {
+  display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: stretch;
+  padding: 0; overflow: auto; background: var(--bg-surface); color: var(--text-1);
+}
+#authScreen::before {
+  position: sticky; inset: auto; top: 0; opacity: 1; height: 100dvh;
+  box-shadow: inset 0 0 0 100vmax var(--art-shade);
+  background: var(--rail) url(lake.webp) 41.5% 52% / cover no-repeat;
+}
+#authScreen .auth-card {
+  width: min(364px, 100% - 48px); margin: auto; padding: 36px 0;
+  text-align: start; background: transparent; box-shadow: none; border: 0;
+}
+.auth-card .auth-logo {
+  margin: 0 0 36px; width: auto; height: 32px; gap: 12px; justify-content: start;
+  font: 700 24px/32px var(--serif); letter-spacing: .08em;
+}
+.auth-card .auth-logo .brand-mark, .brand .brand-logo { width: 32px; height: 32px; }
+.auth-card h2 { font: 700 36px/48px var(--serif); margin: 0 0 6px; }
+.auth-card:not(:has(#authLoginView:not([hidden]))) .login-heading,
+.auth-card:not(:has(#authRegisterView:not([hidden]))) .register-heading,
+.auth-card:not(:has(#authForgotView:not([hidden]))) .forgot-heading,
+.auth-card label:has(+ [hidden]) { display: none; }
+.auth-card label { display: block; font-size: 14px; line-height: 22px; font-weight: 550; margin-bottom: 6px; }
+.auth-card .auth-sub { color: var(--text-3); line-height: 22px; margin-bottom: 28px; }
+.auth-card .auth-input { margin-bottom: 16px; }
+.auth-card .auth-btn { margin-top: 8px; font-size: 16px; }
+.auth-card .auth-link { margin: 14px 0 0; min-height: 36px; }
+#authLoginView { display: flex; flex-wrap: wrap; justify-content: space-between; }
+#authLoginView label { width: 100%; }
+.auth-card .auth-done { text-align: center; }
+.auth-card .reg-captcha { display: grid; grid-template-columns: minmax(110px, 180px) minmax(104px, 1fr); gap: 6px 10px; }
+.reg-captcha label { grid-column: 1/-1; margin: 0; }
+.auth-card .reg-captcha input { margin: 0; }
+.reg-captcha .cap-img, .reg-captcha .cap-img img { width: 100%; object-fit: contain; }
+/* 侧栏反色限定在导航内容，避免影响同步弹窗与菜单。 */
+#app .pane-notebooks { background: linear-gradient(165deg, #123b54, var(--rail) 58%, #092537); border: 0; backdrop-filter: none; }
+#app.pane-dim .pane-notebooks { opacity: 1; }
+#paneNotebooks > :not(.pane-foot), #paneNotebooks .pane-foot > :not(.sync-panel) {
+  --text-1: #f6f9fb; --text-2: #d2e4ed; --text-3: #abc6d4; --accent: #a2def1;
+  --line: #ffffff26; --bg-sub: #23465b; --bg-surface: #173d54; --accent-soft: #ffffff20;
+  --hover: #ffffff12; --hover-strong: #ffffff22; --ok: #7ed9be; --danger: #ffa89a; --warn: #ffca8e;
+}
+#paneNotebooks .brand { padding: 20px 18px; gap: 12px; }
+.brand-name { font: 700 22px/32px var(--serif); letter-spacing: .08em; }
+#paneNotebooks :is(.all-notes-btn, .notebook-item, .tag-item, .sv-item).active {
+  color: var(--text-1); background: var(--hover-strong); box-shadow: inset 3px 0 var(--sun);
+}
+#paneNotebooks .pane-foot { background: transparent; border-color: #ffffff21; }
+#paneNotebooks .conn-indicator { background: #ffffff08; }
+#paneNotebooks .conn-indicator:hover { background: var(--hover); }
+#paneNotebooks .avatar { background: #f5e4cc; color: #173447; }
+#app .pane-notes, #app .notes-header { background: var(--bg-page); }
+#app .pane-notes { border-right-color: var(--line); }
+#btnAddNote { width: 32px; height: 32px; box-shadow: var(--lift-1); }
+#app #btnAddNote .ic { color: inherit; }
+.pane-notes .search-wrap input { border: 1px solid var(--line); background-color: var(--bg-surface); border-radius: var(--r-sm); }
+.pane-notes .search-wrap input { height: 40px; }
+.note-row .note-item { border-radius: var(--r-sm); }
+.note-row .note-item.active, .note-row .tl-item.active .tl-card { box-shadow: inset 3px 0 var(--accent); }
+.note-row .note-title { line-height: 22px; letter-spacing: .01em; font-weight: 600; }
+.note-row .note-snippet { line-height: 20px; color: var(--text-2); }
+.note-row .note-foot { line-height: 18px; }
+
+#app .editor-header, #app .pane-chat .ctx-head { background: var(--bg-surface); border-color: var(--line); }
+.pane-editor .title-input { font-family: var(--serif); font-size: clamp(26px, 2.65vw, 38px); line-height: 1.37; }
+.editor-top::before { content: ''; width: 36px; height: 26px; background: url(lake-sun.svg) center/contain no-repeat; }
+.preview-inner, .body-input { letter-spacing: .015em; }
+.preview-inner :is(h1,h2) { font-family: var(--serif); letter-spacing: .01em; line-height: 1.45; }
+.preview-inner blockquote { border-color: var(--accent); background: var(--hover); }
+.preview-inner :is(pre, code) { letter-spacing: 0; }
+.settings-content, .settings-actions { background: var(--bg-surface); }
+.settings-nav { background: var(--bg-page); }
+.settings-nav-item.on { background: var(--accent-soft); box-shadow: none; }
+.settings-head h2 .ic { width: 24px; height: 24px; stroke: none; }
+.settings-page-title h3 { font-size: 24px; line-height: 34px; font-weight: 650; }
+.settings-pane > :is(.settings-card, .um-section) { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 20px 0 8px; box-shadow: none; }
+.settings-card-head h4, .settings-pane > .um-section h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.settings-hint-row #aiCustomInstructionsCount { flex: none; white-space: nowrap; }
+@media (min-width: 769px) {
+  .settings-center { width: min(1024px, 100vw - 48px); min-height: min(520px, 100dvh - 48px); }
+  .settings-layout { grid-template-columns: 202px minmax(0, 1fr); }
+  .editor-header { min-height: 56px; }
+}
+@media (max-width: 768px) {
+  #authScreen { display: flex; flex-direction: column; justify-content: start; }
+  #authScreen::before { position: static; flex: none; height: min(152px, 24dvh); background-position: center; }
+  #authScreen .auth-card { margin: 0 auto; padding: 24px 0 calc(24px + env(safe-area-inset-bottom)); }
+  .auth-card .auth-logo { margin-bottom: 20px; }
+  .auth-card h2 { font-size: 30px; line-height: 40px; }
+  .auth-card .auth-link { min-height: 44px; }
+  .settings-center { border-radius: 0; border: 0; }
+  #app .pane-notebooks .pane-foot { background: #092537; }
+  .preview-inner { font-size: 16px; }
+}
+@media (max-height: 680px), (max-width: 768px) {
+  .editor-top::before { display: none; }
+  #paneNotebooks .brand { padding-block: 10px; }
+}
+@media print {
+  .editor-top::before { display: none; }
+
+}
+
+/* 在整行导航中给真实笔记本名让位，悬停时才占用尾部编辑空间。 */
+#paneNotebooks .book { gap: 4px; }
+#paneNotebooks .book .notebook-item { gap: 7px; min-height: 38px; }
+#paneNotebooks .nb-name { min-width: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .book:not(:hover):not(:focus-within) .nb-hide[aria-pressed="false"] { opacity: 0; }
+  .book .notebook-item:not(:hover):not(:focus-visible) :is(.nb-edit, .nb-del) { display: none; }
+  .book .notebook-item:is(:hover, :focus-visible) .nb-count { display: none; }
+  .book .notebook-item:focus-visible :is(.nb-edit, .nb-del) { visibility: visible; }
+}
+#app .notes-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px 12px 10px; gap: 8px; }
+#noteListTitle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 21px/32px var(--serif); letter-spacing: .025em; }
+.notes-header .notes-actions { display: contents; }
+.notes-header #btnAddNote { grid-area: 1/3; }
+.notes-header #viewSwitch { grid-area: 2/1/3/3; width: max-content; border: 0; gap: 4px; background: transparent; padding: 0; }
+#viewSwitch button { width: 32px; height: 30px; border-radius: 7px; }
+#viewSwitch button .ic { width: 16px; height: 16px; }
+#viewSwitch button.on { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+#btnReview { grid-area: 2/3; }
+#quickCapture { border-color: var(--line); border-radius: 10px; gap: 8px; padding: 10px 12px; }
+#quickCapture:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+#qcNotebook { font-size: 12px; min-height: 32px; height: 32px; max-width: 100px; }
+.qc-foot { gap: 6px; }
+.qc-foot .qc-send { min-height: 32px; font-size: 13px; padding-inline: 10px; }
+#app .note-title .pin-mark { display: inline-block; vertical-align: -1px; color: var(--accent); }
+#app .note-row .note-tag { color: var(--text-3); background: none; border: none; border-radius: 0; }
+.note-row .note-tags { gap: 8px; }
+.note-row .note-item:not(.active) { border-bottom: 1px solid var(--line); border-radius: 0; }
+#app .mode-switch { background: transparent; padding: 0; gap: 8px; }
+#app .mode-switch button { padding: 8px; border-radius: 0; border-bottom: 2px solid transparent; }
+#app .mode-switch button.active { color: var(--text-1); background: transparent; box-shadow: none; border-bottom-color: var(--accent); }
+#app .mode-switch button:hover { color: var(--accent); }
+#app .editor-header { width: 100%; flex-wrap: wrap; backdrop-filter: none; }
+#app .editor-toolbar { background: var(--bg-surface); border-color: var(--line); }
+#app :is(.editor-actions, .editor-toolbar, .ctx-tabs) .ic { color: inherit; }
+#app .editor-actions > .ghost-btn:not(.danger), #btnEditorMore { font-weight: 500; color: var(--text-2); }
+#app .chip[style*="--th"] { background: var(--hover); color: var(--accent); border: 0; border-radius: var(--r-xs); }
+#app .chip .chip-x { color: var(--text-2); }
+#app :is(.preview-inner, .markdown-body) :not(pre) > code { color: var(--code-tint); }
+#app .mobile-nav { background: var(--bg-surface); }
+/* 与显示列表开关同一目的地，不重复占用一整行。 */
+#app #btnBackToList { display: none; }
+#shareBox { width: 464px; position: relative; }
+#shareBox h3 { margin: 0 36px 8px 0; }
+#btnShareClose { position: absolute; right: 16px; top: 18px; }
+#shareNoteTitle { font-size: 14px; line-height: 22px; margin-bottom: 18px; color: var(--text-3); overflow-wrap: anywhere; }
+#shareBox .share-exp-row { flex-direction: column; gap: 6px; align-items: stretch; margin-top: 16px; }
+#shareBox .share-exp-row label { color: var(--text-1); font-weight: 600; }
+#shareBox .share-exp-row select { width: 100%; }
+#shareBox .modal-actions { margin-top: 24px; }
+.settings-pane .um-section > .modal-info:not(.warn):not(.bad) { padding: 4px 0 8px; border: none; background: none; color: var(--text-3); font-size: 14px; }
+@media (min-width: 1250px) {
+  #app.chat-hidden:not(.focus-mode) .editor-top { padding-top: 36px; gap: 10px; }
+}
+@media (max-width: 768px) {
+  #app .notes-header { padding-top: 10px; }
+  #app .mode-switch { gap: 4px; }
+  #app .editor-header { justify-content: space-between; }
+  #app .editor-actions { gap: 6px; }
+  #app .editor-actions > .ghost-btn, #app #btnEditorMore { gap: 4px; }
+  #app .editor-actions > .ghost-btn .ic, #app #btnEditorMore .ic { width: 16px; height: 16px; }
+}
+@media (max-height: 640px) {
+  #app .notes-header { padding-block: 5px; row-gap: 0; }
+  #quickCapture { padding-block: 6px; gap: 4px; }
+}

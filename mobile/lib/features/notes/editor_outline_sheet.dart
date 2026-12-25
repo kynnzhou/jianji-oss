@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/note_outline.dart';
+import '../../core/theme.dart';
 
 /// 正文第 line 行（0 起）在原文中的 UTF-16 偏移；越界则钳制到文末。
 int offsetForLine(String body, int line) {
@@ -103,7 +104,7 @@ Future<int?> showNoteOutlineSheet(
                                 '${isCurrent ? '当前 · ' : ''}第 ${h.line + 1} 行',
                                 style: TextStyle(
                                   color: isCurrent ? scheme.primary : scheme.onSurfaceVariant,
-                                  fontSize: 11.5,
+                                  fontSize: JianjiType.caption,
                                 ),
                               ),
                             ],

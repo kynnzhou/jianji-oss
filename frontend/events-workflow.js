@@ -46,6 +46,12 @@ function renderNoteWorkflow(renderContent) {
   const focused = list.contains(active) ? active : null;
   const scroll = list.scrollTop;
   renderContent();
+  const heading = $('#noteListTitle');
+  if (heading) {
+    const scope = activeTag ? '标签筛选' : showAllNotes ? '全部笔记' : currentNotebook()?.name;
+    heading.textContent = searchQuery.trim() ? '搜索结果' : scope || '笔记';
+    heading.title = heading.textContent;
+  }
   const rows = visibleNoteRows();
   const ids = new Set(rows.map(r => r.dataset.id));
   for (const id of selIds) if (!ids.has(id)) selIds.delete(id);

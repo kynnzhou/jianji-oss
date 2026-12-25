@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../auth/providers.dart';
+import '../../core/theme.dart';
 
 /// 版本历史：左列表（每篇最多 20 版）+ 右预览 + 回滚（二次确认，回滚前服务端自动存当前版）。
 class RevisionsScreen extends ConsumerStatefulWidget {
@@ -179,7 +180,7 @@ class _RevCard extends StatelessWidget {
                   children: [
                     Text('版本 $index',
                         style: TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: selected ? scheme.primary : scheme.onSurface)),
                     const SizedBox(width: 8),
@@ -191,15 +192,15 @@ class _RevCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text('当前预览',
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: scheme.primary)),
+                            style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, color: scheme.primary)),
                       ),
                     const Spacer(),
-                    Text('共 $total 版', style: TextStyle(fontSize: 10.5, color: scheme.outline)),
+                    Text('共 $total 版', style: TextStyle(fontSize: JianjiType.caption, color: scheme.outline)),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text('${_fmtT(revision.createdAt)} · ${revision.charLen} 字',
-                    style: TextStyle(fontSize: 11, color: scheme.outline)),
+                    style: TextStyle(fontSize: JianjiType.caption, color: scheme.outline)),
                 const SizedBox(height: 9),
                 Row(
                   children: [
@@ -208,7 +209,7 @@ class _RevCard extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(34),
                           padding: EdgeInsets.zero,
-                          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                         onPressed: onTap,
                         child: const Text('预览'),
@@ -222,7 +223,7 @@ class _RevCard extends StatelessWidget {
                           padding: EdgeInsets.zero,
                           backgroundColor: scheme.primary.withValues(alpha: 0.10),
                           foregroundColor: scheme.primary,
-                          textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                         onPressed: onRestore,
                         child: const Text('回滚到此版'),

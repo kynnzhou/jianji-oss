@@ -45,7 +45,7 @@ class AiEmptyState extends ConsumerWidget {
               const SizedBox(height: 6),
               Text('自动检索最相关的笔记片段\n回答逐字流式生成，支持多轮追问',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, height: 1.7, color: scheme.onSurfaceVariant)),
+                  style: TextStyle(fontSize: 13, height: 1.7, color: scheme.onSurfaceVariant)),
             ],
           ),
         ),
@@ -119,7 +119,7 @@ class AiMessageBubble extends StatelessWidget {
             ),
           ),
           child: Text(message.content,
-              style: const TextStyle(fontSize: 13.5, height: 1.55, color: Colors.white)),
+              style: TextStyle(fontSize: 14, height: 1.57, color: scheme.onPrimary)),
         ),
       );
     }
@@ -140,7 +140,7 @@ class AiMessageBubble extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(message.content,
-                  style: TextStyle(fontSize: 12.5, height: 1.6, color: dangerText)),
+                  style: TextStyle(fontSize: 13, height: 1.6, color: dangerText)),
             ),
           ],
         ),
@@ -214,7 +214,7 @@ class AiSourceChips extends StatelessWidget {
       children: [
         for (final s in sources)
           ActionChip(
-            label: Text(s.title.isEmpty ? '笔记' : s.title, style: TextStyle(fontSize: 11.5, color: scheme.primary)),
+            label: Text(s.title.isEmpty ? '笔记' : s.title, style: TextStyle(fontSize: JianjiType.caption, color: scheme.primary)),
             backgroundColor: scheme.primary.withValues(alpha: 0.10),
             side: BorderSide.none,
             visualDensity: VisualDensity.compact,

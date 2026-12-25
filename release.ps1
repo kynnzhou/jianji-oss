@@ -168,6 +168,11 @@ try {
         node tests/frontend/admin-registration.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '控制台「注册」栏守卫失败（三选一 / 通过拒绝 / 导航数字 / 窄屏图标 / 非管理员）。' }
 
+        # 2026-12-25：界面改版「湖山」——登录 / 设置 / 弹窗 / 控制台 / 分享页 / 手机入口页，浅色与深色、窄屏都不横向溢出，
+        # 弹窗两级取消后焦点回到原处；离线资源清单含湖山样式与插画
+        node tests/frontend/lake-ui.test.cjs
+        if ($LASTEXITCODE -ne 0) { throw '湖山界面守卫失败（横向溢出 / 两档主题 / 弹窗取消 / 离线资源）。' }
+
         node tests/e2e/smoke.test.cjs
         if ($LASTEXITCODE -ne 0) { throw '浏览器端核心流程测试失败。' }
 

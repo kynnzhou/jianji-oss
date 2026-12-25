@@ -12,6 +12,8 @@ import '../update/update_check.dart';
 import 'ai_config_page.dart';
 import 'ai_instructions_page.dart';
 
+part 'settings_entries.dart';
+
 /// 设置页（Round27 批4，design/round27-mobile-features.html §二）：三组入口。
 /// 备份与存储/Webhook 待服务端补只读端点后随 P2 加入，不放假卡。
 class SettingsScreen extends ConsumerWidget {
@@ -23,69 +25,16 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider);
     final isAdmin = user is AuthAuthenticated && user.user.role == 'admin';
 
-    Widget group(String title, List<Widget> rows) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
-                child: Text(title,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .05, color: scheme.onSurfaceVariant)),
-              ),
-              ...rows,
-            ],
-          ),
-        );
-
-    Widget entry({
-      required IconData icon,
-      required Color tint,
-      required String title,
-      required String desc,
-      required VoidCallback onTap,
-    }) =>
-        Material(
-          color: scheme.surfaceContainerLowest,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline.withValues(alpha: 0.10)))),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(9)),
-                    child: Icon(icon, size: 18, color: Colors.white),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 1),
-                      Text(desc, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
-                    ]),
-                  ),
-                  Icon(Icons.chevron_right, size: 18, color: scheme.outline),
-                ],
-              ),
-            ),
-          ),
-        );
-
     return Scaffold(
       appBar: AppBar(title: const Text('设置')),
       body: ListView(
         padding: const EdgeInsets.only(top: 4, bottom: 20),
         children: [
-          group('账号与安全', [
+          _settingsGroup(scheme, '账号与安全', [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: entry(
+              child: _settingsEntry(scheme,
                 icon: Icons.shield_outlined,
-                tint: scheme.primary,
                 title: '账号安全',
                 desc: '修改密码 · 活跃会话管理',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const _AccountSecurityPage())),
@@ -94,21 +43,19 @@ class SettingsScreen extends ConsumerWidget {
             // Round29 A1：生物锁（冷启必锁 + 后台超时重锁 + PIN 回退）
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: entry(
+              child: _settingsEntry(scheme,
                 icon: Icons.lock_outline,
-                tint: JianjiTokens.ok,
                 title: '应用锁',
                 desc: '指纹 / 面容 · PIN 回退 · 锁定时机',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LockSettingsPage())),
               ),
             ),
           ]),
-          group('AI', [
+          _settingsGroup(scheme, 'AI', [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: entry(
+              child: _settingsEntry(scheme,
                 icon: Icons.tune_outlined,
-                tint: scheme.primary,
                 title: '个人 AI 指令',
                 desc: '给 AI 的长期要求，多端同步生效',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiInstructionsPage())),
@@ -117,21 +64,19 @@ class SettingsScreen extends ConsumerWidget {
             if (isAdmin)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: entry(
+                child: _settingsEntry(scheme,
                   icon: Icons.key_outlined,
-                  tint: JianjiTokens.warn,
                   title: 'AI 设置',
                   desc: '服务端 Key 配置 · 模型 · 连通测试',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiConfigPage())),
                 ),
               ),
           ]),
-          group('关于', [
+          _settingsGroup(scheme, '关于', [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: entry(
+              child: _settingsEntry(scheme,
                 icon: Icons.info_outline,
-                tint: scheme.primary,
                 title: '检查更新',
                 desc: '当前安装的应用版本与服务端对照',
                 onTap: () async {
@@ -250,10 +195,10 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('修改密码', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: scheme.onSurface)),
+                  Text('修改密码', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: scheme.onSurface)),
                   const SizedBox(height: 4),
                   Text('修改成功后所有会话需重新登录（本机也不例外）。',
-                      style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+                      style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant)),
                   const SizedBox(height: 10),
                   TextField(controller: _old, obscureText: true, decoration: const InputDecoration(hintText: '当前密码')),
                   const SizedBox(height: 8),
@@ -271,12 +216,12 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
             ),
           ),
           const SizedBox(height: 14),
-          Text('活跃会话', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .05, color: scheme.onSurfaceVariant)),
+          Text('活跃会话', style: TextStyle(fontSize: JianjiType.caption, fontWeight: FontWeight.w700, letterSpacing: .05, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 6),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.all(4),
-              child: Text(_error!, style: TextStyle(fontSize: 12.5, color: scheme.error)),
+              child: Text(_error!, style: TextStyle(fontSize: 13, color: scheme.error)),
             ),
           if (_sessions == null)
             const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
@@ -292,11 +237,11 @@ class _AccountSecurityPageState extends ConsumerState<_AccountSecurityPage> {
                       s['current'] == true ? '本机（当前会话）' : deviceLabel(s['ua']?.toString() ?? ''),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       '${relativeTime((s['lastUsedAt'] as num?)?.toInt() ?? 0)} · ${s['ip'] ?? ''}',
-                      style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+                      style: TextStyle(fontSize: JianjiType.caption, color: scheme.onSurfaceVariant),
                     ),
                     trailing:
                         s['current'] == true ? null : TextButton(onPressed: () => _revoke(s['sid'] as String), child: const Text('吊销')),
